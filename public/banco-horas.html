@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Banco de horas</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f6f8;
+      color: #1f2937;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #17324d;
+      color: white;
+      padding: 22px 40px;
+    }
+
+    .cabecalho {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: white;
+    }
+
+    main {
+      display: grid;
+      gap: 22px;
+      max-width: 1400px;
+      margin: 30px auto;
+      padding: 0 20px 40px;
+    }
+
+    .card {
+      padding: 22px;
+      border-radius: 10px;
+      background: white;
+      box-shadow:
+        0 2px 10px
+        rgb(0 0 0 / 8%);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .controles {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    select,
+    input {
+      min-width: 145px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 11px;
+    }
+
+    #pesquisa {
+      min-width: 280px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      font-weight: bold;
+      padding: 12px 18px;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .botao-imprimir {
+      background: #17324d;
+    }
+
+    button:disabled {
+      cursor: wait;
+      background: #94a3b8;
+    }
+
+    .mensagem {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+    }
+
+    .mensagem.erro {
+      display: block;
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .aviso {
+      margin-bottom: 18px;
+      padding: 13px;
+      border-left: 4px solid #2563eb;
+      border-radius: 5px;
+      color: #1e3a8a;
+      background: #eff6ff;
+      line-height: 1.5;
+    }
+
+    .resumos {
+      display: grid;
+      grid-template-columns:
+        repeat(
+          auto-fit,
+          minmax(190px, 1fr)
+        );
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .resumo {
+      min-height: 100px;
+      padding: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .resumo small {
+      display: block;
+      margin-bottom: 10px;
+      color: #64748b;
+    }
+
+    .resumo strong {
+      font-size: 25px;
+    }
+
+    .positivo {
+      color: #15803d;
+    }
+
+    .negativo {
+      color: #dc2626;
+    }
+
+    .tabela {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 11px 9px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: #334155;
+      background: #eef2f6;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    td {
+      font-size: 12px;
+    }
+
+    .numero {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .tag-ativo {
+      color: #166534;
+      background: #dcfce7;
+    }
+
+    .tag-inativo {
+      color: #475569;
+      background: #e2e8f0;
+    }
+
+    .pendencia {
+      color: #92400e;
+    }
+
+    .sem-resultados {
+      padding: 24px;
+      color: #64748b;
+      text-align: center;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+
+      body {
+        background: white;
+      }
+
+      header,
+      .card-controles,
+      .filtros {
+        display: none !important;
+      }
+
+      main {
+        display: block;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .card {
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .resumos {
+        grid-template-columns:
+          repeat(3, 1fr);
+      }
+
+      .resumo {
+        min-height: 60px;
+        padding: 8px;
+      }
+
+      .resumo strong {
+        font-size: 15px;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      tr {
+        page-break-inside: avoid;
+      }
+
+      th,
+      td {
+        padding: 4px;
+        font-size: 8px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/lj-core.css">
+  <link rel="stylesheet" href="/assets/lj-core-rh.css">
+  <link rel="stylesheet" href="/assets/banco-horas-lj-core.css">
+</head>
+
+<body class="lj-pagina-banco-horas">
+  <div class="lj-app">
+    <aside class="lj-sidebar">
+      <div class="lj-marca"><img src="/assets/lj-core-logo.png" alt="LJ Core"></div>
+      <nav class="lj-menu">
+        <a href="/"><span class="lj-menu-sigla">IN</span>Início</a>
+        <a class="ativo" href="/rh.html"><span class="lj-menu-sigla">RH</span>Recursos Humanos</a>
+        <a href="/equipes.html"><span class="lj-menu-sigla">OP</span>Operacional</a>
+
+        <a href="/rastreador.html"><span class="lj-menu-sigla">RT</span>Rastreador</a>
+        <a href="/relatorio-mensal.html"><span class="lj-menu-sigla">RL</span>Relatórios</a>
+        <a href="/configuracoes.html"><span class="lj-menu-sigla">CF</span>Configurações</a>
+      </nav>
+      <div class="lj-sidebar-rodape"><strong>LJ Core</strong><br>LJ Core<br><br>Soluções hoje.<br>Um ambiente melhor amanhã.</div>
+    </aside>
+    <div class="lj-conteudo">
+      <header class="lj-topo">
+        <div class="lj-topo-esquerda">
+          <button class="lj-botao-menu" type="button" data-abrir-menu>☰</button>
+          <div class="lj-contexto"><small>ÁREA ATUAL</small></div>
+        </div>
+        <div class="lj-usuario"></div>
+      </header>
+      <main>
+        <section class="lj-cabecalho-pagina">
+          <h1>Banco de horas</h1>
+          <p>Acompanhe saldos consolidados e a projeção de horas por colaborador.</p>
+        </section>
+    <section class="card card-controles">
+      <h2>Banco de horas consolidado</h2>
+
+      <div class="controles">
+        <label>
+          Mês da projeção
+
+          <select id="mes">
+            <option value="1">Janeiro</option>
+            <option value="2">Fevereiro</option>
+            <option value="3">Março</option>
+            <option value="4">Abril</option>
+            <option value="5">Maio</option>
+            <option value="6">Junho</option>
+            <option value="7">Julho</option>
+            <option value="8">Agosto</option>
+            <option value="9">Setembro</option>
+            <option value="10">Outubro</option>
+            <option value="11">Novembro</option>
+            <option value="12">Dezembro</option>
+          </select>
+        </label>
+
+        <label>
+          Ano
+
+          <input
+            id="ano"
+            type="number"
+            min="2000"
+            max="2100"
+          >
+        </label>
+
+        <button
+          id="consultar"
+          type="button"
+        >
+          Consultar
+        </button>
+
+        <button
+          id="imprimir"
+          class="botao-imprimir"
+          type="button"
+          disabled
+        >
+          Imprimir
+        </button>
+      </div>
+
+      <div
+        id="mensagem"
+        class="mensagem"
+      ></div>
+    </section>
+
+    <section class="card">
+      <h2 id="titulo-competencia">
+        Banco de horas
+      </h2>
+
+      <div class="aviso">
+        O saldo oficial considera somente competências fechadas.
+        A projeção do mês atual utiliza dados em D-1 e ainda pode
+        mudar até o fechamento.
+      </div>
+
+      <div
+        id="resumos"
+        class="resumos"
+      ></div>
+
+      <div
+        class="controles filtros"
+        style="margin-bottom: 18px;"
+      >
+        <label>
+          Pesquisar funcionário
+
+          <input
+            id="pesquisa"
+            type="text"
+            placeholder="Nome ou folha"
+          >
+        </label>
+
+        <label>
+          Departamento
+
+          <select id="departamento">
+            <option value="">
+              Todos
+            </option>
+          </select>
+        </label>
+
+        <label>
+          Situação
+
+          <select id="situacao">
+            <option value="">
+              Todos
+            </option>
+
+            <option value="ativo">
+              Ativos
+            </option>
+
+            <option value="inativo">
+              Inativos
+            </option>
+          </select>
+        </label>
+      </div>
+
+      <div
+        id="tabela"
+        class="tabela"
+      >
+        <div class="sem-resultados">
+          Carregando banco de horas...
+        </div>
+      </div>
+    </section>
+      </main>
+    </div>
+    <div class="lj-overlay" data-fechar-menu></div>
+  </div>
+
+  <script>
+    const nomesMeses = [
+      "Janeiro",
+      "Fevereiro",
+      "Março",
+      "Abril",
+      "Maio",
+      "Junho",
+      "Julho",
+      "Agosto",
+      "Setembro",
+      "Outubro",
+      "Novembro",
+      "Dezembro",
+    ];
+
+    const seletorMes =
+      document.querySelector("#mes");
+
+    const campoAno =
+      document.querySelector("#ano");
+
+    const botaoConsultar =
+      document.querySelector("#consultar");
+
+    const botaoImprimir =
+      document.querySelector("#imprimir");
+
+    const mensagem =
+      document.querySelector("#mensagem");
+
+    const pesquisa =
+      document.querySelector("#pesquisa");
+
+    const seletorDepartamento =
+      document.querySelector("#departamento");
+
+    const seletorSituacao =
+      document.querySelector("#situacao");
+
+    const tabela =
+      document.querySelector("#tabela");
+
+    let bancoHorasAtual =
+      null;
+
+    const hoje =
+      new Date();
+
+    seletorMes.value =
+      String(
+        hoje.getMonth() + 1
+      );
+
+    campoAno.value =
+      String(
+        hoje.getFullYear()
+      );
+
+    function escapar(valor) {
+      return String(valor ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatarDataIso(
+      data
+    ) {
+      if (!data) {
+        return "-";
+      }
+
+      return data
+        .split("-")
+        .reverse()
+        .join("/");
+    }
+
+    function classeSaldo(
+      minutos
+    ) {
+      if (minutos > 0) {
+        return "positivo";
+      }
+
+      if (minutos < 0) {
+        return "negativo";
+      }
+
+      return "";
+    }
+
+    function montarResumo(
+      titulo,
+      valor,
+      classe
+    ) {
+      return `
+        <div class="resumo">
+          <small>
+            ${escapar(titulo)}
+          </small>
+
+          <strong class="${classe}">
+            ${escapar(valor)}
+          </strong>
+        </div>
+      `;
+    }
+
+    function atualizarDepartamentos(
+      itens
+    ) {
+      const departamentos =
+        Array.from(
+          new Set(
+            itens
+              .map(
+                (item) =>
+                  item.departamento
+              )
+              .filter(Boolean)
+          )
+        ).sort(
+          (a, b) =>
+            a.localeCompare(
+              b,
+              "pt-BR"
+            )
+        );
+
+      seletorDepartamento.innerHTML = `
+        <option value="">
+          Todos
+        </option>
+
+        ${departamentos
+          .map(
+            (departamento) => `
+              <option value="${escapar(
+                departamento
+              )}">
+                ${escapar(
+                  departamento
+                )}
+              </option>
+            `
+          )
+          .join("")}
+      `;
+    }
+
+    function obterItensFiltrados() {
+      if (!bancoHorasAtual) {
+        return [];
+      }
+
+      const texto =
+        pesquisa.value
+          .trim()
+          .toLocaleLowerCase(
+            "pt-BR"
+          );
+
+      const departamento =
+        seletorDepartamento.value;
+
+      const situacao =
+        seletorSituacao.value;
+
+      return bancoHorasAtual.itens.filter(
+        (item) => {
+          const correspondeTexto =
+            !texto ||
+            item.nome
+              .toLocaleLowerCase(
+                "pt-BR"
+              )
+              .includes(texto) ||
+            String(
+              item.numeroFolha
+            ).includes(texto);
+
+          const correspondeDepartamento =
+            !departamento ||
+            item.departamento ===
+              departamento;
+
+          const correspondeSituacao =
+            !situacao ||
+            (
+              situacao === "ativo"
+                ? item.ativo
+                : !item.ativo
+            );
+
+          return (
+            correspondeTexto &&
+            correspondeDepartamento &&
+            correspondeSituacao
+          );
+        }
+      );
+    }
+
+    function renderizarTabela() {
+      const itens =
+        obterItensFiltrados();
+
+      if (itens.length === 0) {
+        tabela.innerHTML = `
+          <div class="sem-resultados">
+            Nenhum funcionário encontrado.
+          </div>
+        `;
+
+        return;
+      }
+
+      const linhas =
+        itens.map(
+          (item) => {
+            const pendencias =
+              item
+                .pendenciasCompetenciaAtual
+                .length > 0
+                ? item
+                    .pendenciasCompetenciaAtual
+                    .join("; ")
+                : "-";
+
+            return `
+              <tr>
+                <td>
+                  ${escapar(
+                    item.numeroFolha
+                  )}
+                </td>
+
+                <td>
+                  <strong>
+                    ${escapar(
+                      item.nome
+                    )}
+                  </strong>
+                </td>
+
+                <td>
+                  ${escapar(
+                    item.departamento ??
+                    "-"
+                  )}
+                </td>
+
+                <td>
+                  <span class="
+                    tag
+                    ${item.ativo
+                      ? "tag-ativo"
+                      : "tag-inativo"
+                    }
+                  ">
+                    ${item.ativo
+                      ? "Ativo"
+                      : "Inativo"
+                    }
+                  </span>
+                </td>
+
+                <td class="numero">
+                  ${item
+                    .quantidadeFechamentos}
+                </td>
+
+                <td>
+                  ${escapar(
+                    item
+                      .ultimaCompetenciaFechada ??
+                    "-"
+                  )}
+                </td>
+
+                <td class="
+                  numero
+                  ${classeSaldo(
+                    item
+                      .saldoOficialMinutos
+                  )}
+                ">
+                  <strong>
+                    ${escapar(
+                      item
+                        .saldoOficialFormatado
+                    )}
+                  </strong>
+                </td>
+
+                <td class="
+                  numero
+                  ${classeSaldo(
+                    item
+                      .projecaoAtualMinutos
+                  )}
+                ">
+                  ${escapar(
+                    item
+                      .projecaoAtualFormatada
+                  )}
+                </td>
+
+                <td class="
+                  numero
+                  ${classeSaldo(
+                    item
+                      .saldoProjetadoMinutos
+                  )}
+                ">
+                  <strong>
+                    ${escapar(
+                      item
+                        .saldoProjetadoFormatado
+                    )}
+                  </strong>
+                </td>
+
+                <td
+                  class="pendencia"
+                  title="${escapar(
+                    pendencias
+                  )}"
+                >
+                  ${escapar(
+                    pendencias
+                  )}
+                </td>
+              </tr>
+            `;
+          }
+        ).join("");
+
+      tabela.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Folha</th>
+              <th>Funcionário</th>
+              <th>Departamento</th>
+              <th>Situação</th>
+              <th class="numero">
+                Fechamentos
+              </th>
+              <th>Último fechamento</th>
+              <th class="numero">
+                Saldo oficial
+              </th>
+              <th class="numero">
+                Projeção atual
+              </th>
+              <th class="numero">
+                Saldo projetado
+              </th>
+              <th>Pendências</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${linhas}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderizarBancoHoras(
+      dados
+    ) {
+      bancoHorasAtual =
+        dados;
+
+      const competencia =
+        dados.competenciaProjecao;
+
+      const nomeMes =
+        nomesMeses[
+          competencia.mes - 1
+        ];
+
+      document.querySelector(
+        "#titulo-competencia"
+      ).textContent =
+        `Banco de horas — ${nomeMes} de ${competencia.ano} — ` +
+        `projeção até ${formatarDataIso(
+          competencia.dataCorte
+        )}`;
+
+      const totais =
+        dados.totais;
+
+      document.querySelector(
+        "#resumos"
+      ).innerHTML =
+        montarResumo(
+          "Saldo oficial",
+          totais
+            .saldoOficialFormatado,
+          classeSaldo(
+            totais
+              .saldoOficialMinutos
+          )
+        ) +
+        montarResumo(
+          "Projeção do mês",
+          totais
+            .projecaoAtualFormatada,
+          classeSaldo(
+            totais
+              .projecaoAtualMinutos
+          )
+        ) +
+        montarResumo(
+          "Saldo projetado",
+          totais
+            .saldoProjetadoFormatado,
+          classeSaldo(
+            totais
+              .saldoProjetadoMinutos
+          )
+        );
+
+      atualizarDepartamentos(
+        dados.itens
+      );
+
+      pesquisa.value = "";
+
+      renderizarTabela();
+
+      botaoImprimir.disabled =
+        false;
+    }
+
+    async function consultar() {
+      const ano =
+        Number(
+          campoAno.value
+        );
+
+      const mes =
+        Number(
+          seletorMes.value
+        );
+
+      botaoConsultar.disabled =
+        true;
+
+      botaoConsultar.textContent =
+        "Consultando...";
+
+      mensagem.className =
+        "mensagem";
+
+      mensagem.style.display =
+        "none";
+
+      try {
+        const resposta =
+          await fetch(
+            `/api/banco-horas/${ano}/${mes}`
+          );
+
+        const dados =
+          await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(
+            dados.erro ||
+            "Não foi possível consultar o banco de horas."
+          );
+        }
+
+        renderizarBancoHoras(
+          dados
+        );
+      } catch (error) {
+        mensagem.className =
+          "mensagem erro";
+
+        mensagem.textContent =
+          error.message ||
+          "Não foi possível consultar o banco de horas.";
+
+        mensagem.style.display =
+          "block";
+
+        botaoImprimir.disabled =
+          true;
+      } finally {
+        botaoConsultar.disabled =
+          false;
+
+        botaoConsultar.textContent =
+          "Consultar";
+      }
+    }
+
+    botaoConsultar.addEventListener(
+      "click",
+      consultar
+    );
+
+    botaoImprimir.addEventListener(
+      "click",
+      () => {
+        window.print();
+      }
+    );
+
+    pesquisa.addEventListener(
+      "input",
+      renderizarTabela
+    );
+
+    seletorDepartamento.addEventListener(
+      "change",
+      renderizarTabela
+    );
+
+    seletorSituacao.addEventListener(
+      "change",
+      renderizarTabela
+    );
+
+    void consultar();
+  </script>
+  <script src="/assets/lj-core.js"></script>
+</body>
+
+</html>

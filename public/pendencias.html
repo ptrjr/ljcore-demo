@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Pendências de ponto</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f6f8;
+      color: #1f2937;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 22px 40px;
+      background: #17324d;
+      color: white;
+    }
+
+    .cabecalho {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: white;
+    }
+
+    main {
+      display: grid;
+      gap: 22px;
+      max-width: 1450px;
+      margin: 30px auto;
+      padding: 0 20px 40px;
+    }
+
+    .card {
+      padding: 22px;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .controles {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      min-width: 150px;
+      padding: 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: white;
+    }
+
+    #pesquisa {
+      min-width: 280px;
+    }
+
+    button {
+      cursor: pointer;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:disabled {
+      cursor: wait;
+      background: #94a3b8;
+    }
+
+    .botao-secundario {
+      background: #17324d;
+    }
+
+    .mensagem {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 6px;
+    }
+
+    .mensagem.erro {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .mensagem.sucesso {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .resumos {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .resumo {
+      padding: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .resumo small {
+      display: block;
+      margin-bottom: 8px;
+      color: #64748b;
+    }
+
+    .resumo strong {
+      font-size: 25px;
+    }
+
+    .filtros {
+      margin-bottom: 18px;
+    }
+
+    .tabela {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1100px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      background: #17324d;
+      color: white;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 20px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 10px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .tag-sem-cartao {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .referencia {
+      display: block;
+      margin-top: 5px;
+      color: #475569;
+      font-size: 11px;
+    }
+
+    .mensagem-pendencia {
+      min-width: 360px;
+      white-space: normal;
+      line-height: 1.4;
+    }
+
+    .botao-copiar {
+      padding: 8px 11px;
+      white-space: nowrap;
+      background: #15803d;
+      font-size: 11px;
+    }
+
+    .acoes-pendencia {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .botao-ignorar {
+      padding: 8px 11px;
+      background: #b45309;
+      font-size: 11px;
+    }
+
+    .botao-ignorar:hover {
+      background: #92400e;
+    }
+
+    .botao-reabrir {
+      padding: 8px 11px;
+      background: #2563eb;
+      font-size: 11px;
+    }
+
+    .botao-reabrir:hover {
+      background: #1d4ed8;
+    }
+
+    .sem-resultados {
+      padding: 30px;
+      color: #64748b;
+      text-align: center;
+    }
+
+    .aviso-remessas {
+      margin: 0 0 16px;
+      padding: 12px;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      line-height: 1.4;
+    }
+
+    .cabecalho-remessas {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cabecalho-remessas h2 {
+      margin-bottom: 0;
+    }
+
+    .lista-remessas {
+      display: grid;
+      gap: 14px;
+    }
+
+    .remessa {
+      padding: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .remessa-topo {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .acoes-remessa {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .botao-whatsapp {
+      padding: 8px 11px;
+      background: #15803d;
+      font-size: 11px;
+    }
+
+    .botao-whatsapp:hover {
+      background: #166534;
+    }
+
+    .botao-confirmar-envio {
+      padding: 8px 11px;
+      background: #0369a1;
+      font-size: 11px;
+    }
+
+    .botao-confirmar-envio:hover {
+      background: #075985;
+    }
+
+    .botao-simular {
+      padding: 8px 11px;
+      background: #7c3aed;
+      font-size: 11px;
+    }
+
+    .botao-simular:hover {
+      background: #6d28d9;
+    }
+
+    .remessa-topo h3 {
+      margin: 0 0 7px;
+      font-size: 17px;
+    }
+
+    .remessa-meta {
+      display: flex;
+      gap: 8px 18px;
+      flex-wrap: wrap;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    .remessa-destino {
+      margin: 12px 0 0;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    .tag-status {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .tag-status-enviado {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tag-status-erro {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    details {
+      margin-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: #17324d;
+      font-weight: bold;
+    }
+
+    .mensagens-remessa {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mensagem-remessa {
+      padding: 10px;
+      border-left: 3px solid #cbd5e1;
+      background: white;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 800px) {
+      header {
+        padding: 20px;
+      }
+
+      .cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/lj-core.css">
+  <link rel="stylesheet" href="/assets/lj-core-rh.css">
+  <link rel="stylesheet" href="/assets/pendencias-lj-core.css">
+</head>
+
+<body class="lj-pagina-pendencias">
+  <div class="lj-app">
+    <aside class="lj-sidebar">
+      <div class="lj-marca">
+        <img src="/assets/lj-core-logo.png" alt="LJ Core">
+      </div>
+
+      <nav class="lj-menu">
+        <a href="/"><span class="lj-menu-sigla">IN</span>Início</a>
+        <a class="ativo" href="/rh.html"><span class="lj-menu-sigla">RH</span>Recursos Humanos</a>
+        <a href="/equipes.html"><span class="lj-menu-sigla">OP</span>Operacional</a>
+
+        <a href="/rastreador.html"><span class="lj-menu-sigla">RT</span>Rastreador</a>
+        <a href="/relatorio-mensal.html"><span class="lj-menu-sigla">RL</span>Relatórios</a>
+        <a href="/configuracoes.html"><span class="lj-menu-sigla">CF</span>Configurações</a>
+      </nav>
+
+      <div class="lj-sidebar-rodape">
+        <strong>LJ Core</strong><br>
+        LJ Core<br><br>
+        Soluções hoje.<br>
+        Um ambiente melhor amanhã.
+      </div>
+    </aside>
+
+    <div class="lj-conteudo">
+      <header class="lj-topo">
+        <div class="lj-topo-esquerda">
+          <button class="lj-botao-menu" type="button" data-abrir-menu>☰</button>
+          <div class="lj-contexto">
+            <small>ÁREA ATUAL</small>
+            <strong>Pendências de ponto</strong>
+          </div>
+        </div>
+
+        <div class="lj-usuario">
+        </div>
+      </header>
+
+      <main>
+        <section class="lj-cabecalho-pagina">
+          <h1>Pendências de ponto</h1>
+          <p>Centralize pendências, consulte referências e prepare as notificações das equipes.</p>
+        </section>
+    <section class="card">
+      <h2>Pendências de ponto</h2>
+
+      <div class="controles">
+        <label>
+          Mês
+          <select id="mes"></select>
+        </label>
+
+        <label>
+          Ano
+          <input
+            id="ano"
+            type="number"
+            min="2000"
+            max="2100"
+          >
+        </label>
+
+        <label>
+          Consultar até
+          <input
+            id="data-limite"
+            type="date"
+          >
+        </label>
+
+        <label>
+          Prazo para ajuste
+          <input
+            id="prazo-ajuste"
+            type="date"
+          >
+        </label>
+
+        <label>
+          Status
+          <select id="status">
+            <option value="ABERTA">
+              Abertas
+            </option>
+
+            <option value="IGNORADA">
+              Ignoradas
+            </option>
+
+            <option value="RESOLVIDA">
+              Resolvidas
+            </option>
+          </select>
+        </label>
+
+        <button
+          id="consultar"
+          type="button"
+        >
+          Consultar
+        </button>
+
+        <button
+          id="copiar-todas"
+          class="botao-secundario"
+          type="button"
+          disabled
+        >
+          Copiar mensagens filtradas
+        </button>
+      </div>
+
+      <div
+        id="mensagem"
+        class="mensagem"
+      ></div>
+    </section>
+
+    <section class="card">
+      <div
+        id="resumos"
+        class="resumos"
+      ></div>
+
+      <div class="controles filtros">
+        <label>
+          Pesquisar funcionário
+
+          <input
+            id="pesquisa"
+            type="text"
+            placeholder="Nome ou número da folha"
+          >
+        </label>
+
+        <label>
+          Tipo
+
+          <select id="tipo">
+            <option value="">
+              Todos
+            </option>
+
+            <option value="BATIDAS_INCOMPLETAS">
+              Batidas incompletas
+            </option>
+
+            <option value="SEM_CARTAO">
+              Sem cartão
+            </option>
+          </select>
+        </label>
+
+        <label>
+          Diagnóstico
+
+          <select id="diagnostico">
+            <option value="">
+              Todos
+            </option>
+
+            <option value="COM_REFERENCIA">
+              Com referência Khronos
+            </option>
+
+            <option value="SEM_REFERENCIA">
+              Sem referência Khronos
+            </option>
+          </select>
+        </label>
+      </div>
+
+      <div
+        id="tabela"
+        class="tabela"
+      >
+        <div class="sem-resultados">
+          Clique em consultar para carregar as pendências.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cabecalho-remessas">
+  <h2>
+    Remessas de notificações
+  </h2>
+
+  <div class="acoes-remessa">
+    <button
+      id="preparar-remessa"
+      type="button"
+    >
+      Preparar nova remessa
+    </button>
+
+    <button
+      id="atualizar-remessas"
+      type="button"
+      class="botao-secundario"
+    >
+      Atualizar remessas
+    </button>
+  </div>
+</div>
+
+      <p class="aviso-remessas">
+        Estas mensagens foram apenas preparadas pelo sistema.
+        Nenhuma mensagem desta lista foi enviada
+        automaticamente ao WhatsApp.
+      </p>
+
+      <div
+        id="resumos-remessas"
+        class="resumos"
+      ></div>
+
+      <div
+        id="mensagem-remessas"
+        class="mensagem"
+      ></div>
+
+      <div
+        id="lista-remessas"
+        class="lista-remessas"
+      >
+        <div class="sem-resultados">
+          Carregando remessas...
+        </div>
+      </div>
+    </section>
+      </main>
+    </div>
+
+    <div class="lj-overlay" data-fechar-menu></div>
+  </div>
+
+  <script>
+    const nomesMeses = [
+      "Janeiro",
+      "Fevereiro",
+      "Março",
+      "Abril",
+      "Maio",
+      "Junho",
+      "Julho",
+      "Agosto",
+      "Setembro",
+      "Outubro",
+      "Novembro",
+      "Dezembro",
+    ];
+
+    const campoMes =
+      document.querySelector("#mes");
+
+    const campoAno =
+      document.querySelector("#ano");
+
+    const campoDataLimite =
+      document.querySelector("#data-limite");
+
+    const campoPrazoAjuste =
+      document.querySelector("#prazo-ajuste");
+
+    const campoPesquisa =
+      document.querySelector("#pesquisa");
+
+    const campoTipo =
+      document.querySelector("#tipo");
+
+    const campoDiagnostico =
+      document.querySelector("#diagnostico");
+
+    const campoStatus =
+      document.querySelector("#status");
+
+    const botaoConsultar =
+      document.querySelector("#consultar");
+
+    const botaoCopiarTodas =
+      document.querySelector("#copiar-todas");
+
+    const elementoMensagem =
+      document.querySelector("#mensagem");
+
+    const elementoResumos =
+      document.querySelector("#resumos");
+
+    const elementoTabela =
+      document.querySelector("#tabela");
+
+    const botaoAtualizarRemessas =
+      document.querySelector("#atualizar-remessas");
+
+    const botaoPrepararRemessa =
+      document.querySelector("#preparar-remessa");
+
+    const elementoResumosRemessas =
+      document.querySelector("#resumos-remessas");
+
+    const elementoMensagemRemessas =
+      document.querySelector("#mensagem-remessas");
+
+    const elementoListaRemessas =
+      document.querySelector("#lista-remessas");
+
+    let resultadoAtual = null;
+    let remessasAtuais = [];
+
+    campoMes.innerHTML =
+      nomesMeses.map(
+        (nome, indice) => `
+          <option value="${indice + 1}">
+            ${nome}
+          </option>
+        `
+      ).join("");
+
+    const agora = new Date();
+
+    const ontem = new Date(
+      agora.getFullYear(),
+      agora.getMonth(),
+      agora.getDate() - 1
+    );
+
+    const dataOntem = [
+      ontem.getFullYear(),
+      String(
+        ontem.getMonth() + 1
+      ).padStart(2, "0"),
+      String(
+        ontem.getDate()
+      ).padStart(2, "0"),
+    ].join("-");
+
+    campoMes.value =
+      String(ontem.getMonth() + 1);
+
+    campoAno.value =
+      String(ontem.getFullYear());
+
+    campoDataLimite.value =
+      dataOntem;
+
+    function obterProximoDiaUtil(dataBase) {
+      const data = new Date(
+        dataBase.getFullYear(),
+        dataBase.getMonth(),
+        dataBase.getDate() + 1
+      );
+
+      while (
+        data.getDay() === 0 ||
+        data.getDay() === 6
+      ) {
+        data.setDate(
+          data.getDate() + 1
+        );
+      }
+
+      return [
+        data.getFullYear(),
+        String(
+          data.getMonth() + 1
+        ).padStart(2, "0"),
+        String(
+          data.getDate()
+        ).padStart(2, "0"),
+      ].join("-");
+    }
+
+    campoPrazoAjuste.value =
+      obterProximoDiaUtil(agora);
+
+    function escapar(valor) {
+      return String(valor ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatarData(data) {
+      return data
+        .split("-")
+        .reverse()
+        .join("/");
+    }
+
+    function exibirMensagem(
+      texto,
+      tipo = ""
+    ) {
+      elementoMensagem.textContent =
+        texto;
+
+      elementoMensagem.className =
+        `mensagem ${tipo}`;
+    }
+
+    function exibirMensagemRemessas(
+      texto,
+      tipo = ""
+    ) {
+      elementoMensagemRemessas.textContent =
+        texto;
+
+      elementoMensagemRemessas.className =
+        `mensagem ${tipo}`;
+    }
+
+    function formatarDataHoraBanco(valor) {
+      if (!valor) {
+        return "-";
+      }
+
+      const [
+        data,
+        horario = "",
+      ] = String(valor).split(" ");
+
+      return (
+        `${formatarData(data)} ` +
+        horario.slice(0, 5)
+      ).trim();
+    }
+
+    function obterChaveBase(
+      chave,
+      id
+    ) {
+      if (!chave) {
+        return `SEM-CHAVE-${id}`;
+      }
+
+      return String(chave)
+        .replace(/:\d+$/, "");
+    }
+
+    function agruparRemessas(envios) {
+      const grupos = new Map();
+
+      for (const envio of envios) {
+        const chave =
+          obterChaveBase(
+            envio.chaveExecucao,
+            envio.id
+          );
+
+        if (!grupos.has(chave)) {
+          grupos.set(chave, {
+            chave,
+            tipoEnvio:
+              envio.tipoEnvio,
+            criadoEm:
+              envio.criadoEm,
+            remetente:
+              envio.remetente,
+            destino:
+              envio.destino,
+            envios: [],
+          });
+        }
+
+        grupos
+          .get(chave)
+          .envios
+          .push(envio);
+      }
+
+      for (const remessa of grupos.values()) {
+  remessa.envios.sort((a, b) => {
+    const nomeA = a.funcionarioNome || "";
+    const nomeB = b.funcionarioNome || "";
+
+    const comparacaoPorNome = nomeA.localeCompare(
+      nomeB,
+      "pt-BR",
+      { sensitivity: "base" }
+    );
+
+    if (comparacaoPorNome !== 0) {
+      return comparacaoPorNome;
+    }
+
+    return String(a.dataPendencia || "").localeCompare(
+      String(b.dataPendencia || "")
+    );
+  });
+}
+
+return [
+  ...grupos.values(),
+];
+    }
+
+    function obterStatusRemessa(
+      remessa
+    ) {
+      const status = [
+        ...new Set(
+          remessa.envios.map(
+            (envio) =>
+              envio.status
+          )
+        ),
+      ];
+
+      return status.length === 1
+        ? status[0]
+        : "MISTO";
+    }
+
+    function classeStatusRemessa(
+      status
+    ) {
+      if (status === "ENVIADO") {
+        return "tag-status-enviado";
+      }
+
+      if (status === "ERRO") {
+        return "tag-status-erro";
+      }
+
+      return "tag-status";
+    }
+
+    function renderizarRemessas() {
+      const quantidadeMensagens =
+        remessasAtuais.reduce(
+          (
+            total,
+            remessa
+          ) =>
+            total +
+            remessa.envios.length,
+          0
+        );
+
+      const quantidadePendentes =
+        remessasAtuais.reduce(
+          (
+            total,
+            remessa
+          ) =>
+            total +
+            remessa.envios.filter(
+              (envio) =>
+                envio.status ===
+                "PENDENTE"
+            ).length,
+          0
+        );
+
+      elementoResumosRemessas
+        .innerHTML = `
+          <div class="resumo">
+            <small>
+              Remessas exibidas
+            </small>
+
+            <strong>
+              ${remessasAtuais.length}
+            </strong>
+          </div>
+
+          <div class="resumo">
+            <small>
+              Mensagens preparadas
+            </small>
+
+            <strong>
+              ${quantidadeMensagens}
+            </strong>
+          </div>
+
+          <div class="resumo">
+            <small>
+              Aguardando envio externo
+            </small>
+
+            <strong>
+              ${quantidadePendentes}
+            </strong>
+          </div>
+        `;
+
+      if (
+        remessasAtuais.length === 0
+      ) {
+        elementoListaRemessas
+          .innerHTML = `
+            <div class="sem-resultados">
+              Nenhuma remessa preparada até o momento.
+            </div>
+          `;
+
+        return;
+      }
+
+      elementoListaRemessas.innerHTML =
+        remessasAtuais.map(
+          (
+            remessa,
+            indice
+          ) => {
+            const status =
+              obterStatusRemessa(
+                remessa
+              );
+
+            const tipo =
+              remessa.tipoEnvio ===
+              "AUTOMATICO"
+                ? "Automática"
+                : "Manual";
+
+            const mensagens =
+              remessa.envios.map(
+                (envio) => `
+                  <div class="mensagem-remessa">
+                    <strong>
+                      ${escapar(
+                        envio.funcionarioNome
+                      )}
+                    </strong>
+
+                    —
+                    ${escapar(
+                      formatarData(
+                        envio.dataPendencia
+                      )
+                    )}
+
+                    <br>
+
+                    ${escapar(
+                      envio.mensagem
+                    )}
+                  </div>
+                `
+              ).join("");
+
+            return `
+              <article class="remessa">
+                <div class="remessa-topo">
+                  <div>
+                    <h3>
+                      ${escapar(
+                        remessa.chave
+                      )}
+                    </h3>
+
+                    <div class="remessa-meta">
+                      <span>
+                        <strong>
+                          Tipo:
+                        </strong>
+
+                        ${tipo}
+                      </span>
+
+                      <span>
+                        <strong>
+                          Preparada em:
+                        </strong>
+
+                        ${escapar(
+                          formatarDataHoraBanco(
+                            remessa.criadoEm
+                          )
+                        )}
+                      </span>
+
+                      <span>
+                        <strong>
+                          Mensagens:
+                        </strong>
+
+                        ${remessa.envios.length}
+                      </span>
+
+                      <span
+                        class="tag ${
+                          classeStatusRemessa(
+                            status
+                          )
+                        }"
+                      >
+                        ${escapar(status)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="acoes-remessa">
+                    <button
+                      class="botao-whatsapp botao-copiar-remessa"
+                      type="button"
+                      data-indice="${indice}"
+                    >
+                      Copiar mensagens
+                    </button>
+
+                    <button
+                      class="botao-simular"
+                      type="button"
+                      data-indice="${indice}"
+                    >
+                      Simular envio
+                    </button>
+
+                    ${
+                      status === "PENDENTE"
+                        ? `
+                          <button
+                            class="botao-confirmar-envio"
+                            type="button"
+                            data-indice="${indice}"
+                          >
+                            Marcar como enviada
+                          </button>
+                        `
+                        : ""
+                    }
+                  </div>
+                </div>
+
+                <p class="remessa-destino">
+                  <strong>
+                    Remetente:
+                  </strong>
+
+                  ${escapar(
+                    remessa.remetente ||
+                    "Não configurado"
+                  )}
+
+                  &nbsp;|&nbsp;
+
+                  <strong>
+                    Destino:
+                  </strong>
+
+                  ${escapar(
+                    remessa.destino ||
+                    "Não configurado"
+                  )}
+                </p>
+
+                <details>
+                  <summary>
+                    Ver mensagens da remessa
+                  </summary>
+
+                  <div class="mensagens-remessa">
+                    ${mensagens}
+                  </div>
+                </details>
+              </article>
+            `;
+          }
+        ).join("");
+
+      elementoListaRemessas
+        .querySelectorAll(
+          ".botao-copiar-remessa"
+        )
+        .forEach((botao) => {
+          botao.addEventListener(
+            "click",
+            async () => {
+              const remessa =
+                remessasAtuais[
+                  Number(
+                    botao.dataset.indice
+                  )
+                ];
+
+              const texto =
+                remessa.envios
+                  .map(
+                    (envio) =>
+                      envio.mensagem
+                  )
+                  .join("\n\n");
+
+              await copiarTexto(texto);
+
+exibirMensagemRemessas(
+  "Mensagens copiadas com sucesso.",
+  "sucesso"
+);
+            }
+          );
+        });
+
+      elementoListaRemessas
+        .querySelectorAll(
+          ".botao-simular"
+        )
+        .forEach((botao) => {
+          botao.addEventListener(
+            "click",
+            async () => {
+              const remessa =
+                remessasAtuais[
+                  Number(
+                    botao.dataset.indice
+                  )
+                ];
+
+              const confirmou =
+                window.confirm(
+                  "Deseja simular o envio desta remessa?\n\n" +
+                  `${remessa.chave}\n` +
+                  `${remessa.envios.length} mensagens\n\n` +
+                  "Nenhuma mensagem será enviada externamente."
+                );
+
+              if (!confirmou) {
+                return;
+              }
+
+              botao.disabled = true;
+              exibirMensagemRemessas("");
+
+              try {
+                const resposta =
+                  await fetch(
+                    "/api/notificacoes-ponto/remessas/simular",
+                    {
+                      method: "POST",
+
+                      headers: {
+                        "Content-Type":
+                          "application/json",
+                      },
+
+                      body: JSON.stringify({
+                        chaveExecucao:
+                          remessa.chave,
+                      }),
+                    }
+                  );
+
+                const dados =
+                  await resposta.json();
+
+                if (!resposta.ok) {
+                  throw new Error(
+                    dados.erro ??
+                    "Não foi possível simular a remessa."
+                  );
+                }
+
+                const resultado =
+                  dados.resultado;
+
+                exibirMensagemRemessas(
+                  "Simulação concluída. " +
+                  `${resultado.quantidadeSimulada} mensagens processadas, ` +
+                  `${resultado.quantidadeErros} erros. ` +
+                  "Nenhuma mensagem foi enviada e os registros continuam pendentes.",
+                  "sucesso"
+                );
+              } catch (error) {
+                exibirMensagemRemessas(
+                  error instanceof Error
+                    ? error.message
+                    : "Não foi possível simular a remessa.",
+                  "erro"
+                );
+              } finally {
+                botao.disabled = false;
+              }
+            }
+          );
+        });
+
+      elementoListaRemessas
+        .querySelectorAll(
+          ".botao-confirmar-envio"
+        )
+        .forEach((botao) => {
+          botao.addEventListener(
+            "click",
+            async () => {
+              const remessa =
+                remessasAtuais[
+                  Number(
+                    botao.dataset.indice
+                  )
+                ];
+
+              const confirmou =
+                window.confirm(
+                  "Confirme somente depois de enviar a mensagem no WhatsApp.\n\n" +
+                  `Remessa: ${remessa.chave}\n` +
+                  `Mensagens: ${remessa.envios.length}\n\n` +
+                  "Deseja marcar esta remessa como enviada?"
+                );
+
+              if (!confirmou) {
+                return;
+              }
+
+              botao.disabled = true;
+              exibirMensagemRemessas("");
+
+              try {
+                const resposta =
+                  await fetch(
+                    "/api/notificacoes-ponto/remessas/confirmar-envio-manual",
+                    {
+                      method: "POST",
+
+                      headers: {
+                        "Content-Type":
+                          "application/json",
+                      },
+
+                      body: JSON.stringify({
+                        chaveExecucao:
+                          remessa.chave,
+                      }),
+                    }
+                  );
+
+                const dados =
+                  await resposta.json();
+
+                if (!resposta.ok) {
+                  throw new Error(
+                    dados.erro ??
+                    "Não foi possível confirmar o envio."
+                  );
+                }
+
+                exibirMensagemRemessas(
+                  "Remessa marcada como enviada. " +
+                  `${dados.resultado.quantidadeMarcadaComoEnviada} registros atualizados.`,
+                  "sucesso"
+                );
+
+                await carregarRemessas();
+              } catch (error) {
+                botao.disabled = false;
+
+                exibirMensagemRemessas(
+                  error instanceof Error
+                    ? error.message
+                    : "Não foi possível confirmar o envio.",
+                  "erro"
+                );
+              }
+            }
+          );
+        });
+    }
+
+    async function carregarRemessas() {
+      botaoAtualizarRemessas.disabled =
+        true;
+
+      exibirMensagemRemessas("");
+
+      try {
+        const resposta =
+          await fetch(
+            "/api/notificacoes-ponto/envios?limite=500"
+          );
+
+        const dados =
+          await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(
+            dados.erro ??
+            "Não foi possível consultar as remessas."
+          );
+        }
+
+        remessasAtuais =
+          agruparRemessas(
+            Array.isArray(
+              dados.envios
+            )
+              ? dados.envios
+              : []
+          );
+
+        renderizarRemessas();
+      } catch (error) {
+        remessasAtuais = [];
+
+        elementoResumosRemessas
+          .innerHTML = "";
+
+        elementoListaRemessas
+          .innerHTML = "";
+
+        exibirMensagemRemessas(
+          error instanceof Error
+            ? error.message
+            : "Não foi possível consultar as remessas.",
+          "erro"
+        );
+      } finally {
+        botaoAtualizarRemessas.disabled =
+          false;
+      }
+    }
+
+        function obterPendenciasFiltradas() {
+      if (!resultadoAtual) {
+        return [];
+      }
+
+      const pesquisa =
+        campoPesquisa.value
+          .trim()
+          .toLocaleLowerCase(
+            "pt-BR"
+          );
+
+      const tipo =
+        campoTipo.value;
+
+      const diagnostico =
+        campoDiagnostico.value;
+
+      return resultadoAtual
+        .pendencias
+        .filter(
+          (pendencia) => {
+            const correspondePesquisa =
+              !pesquisa ||
+              pendencia
+                .funcionarioNome
+                .toLocaleLowerCase(
+                  "pt-BR"
+                )
+                .includes(
+                  pesquisa
+                ) ||
+              String(
+                pendencia.numeroFolha
+              ).includes(
+                pesquisa
+              );
+
+            const correspondeTipo =
+              !tipo ||
+              pendencia.tipo === tipo;
+
+            const possuiReferencia =
+              Boolean(
+                pendencia
+                  .sugestaoRastreador
+              );
+
+            const correspondeDiagnostico =
+              !diagnostico ||
+              (
+                diagnostico ===
+                "COM_REFERENCIA"
+                  ? possuiReferencia
+                  : !possuiReferencia
+              );
+
+            return (
+              correspondePesquisa &&
+              correspondeTipo &&
+              correspondeDiagnostico
+            );
+          }
+        );
+    }
+
+    function obterSaudacao() {
+      const hora =
+        new Date().getHours();
+
+      if (hora < 12) {
+        return "Bom dia";
+      }
+
+      if (hora < 18) {
+        return "Boa tarde";
+      }
+
+      return "Boa noite";
+    }
+
+    function formatarPrazoMensagem(
+      dataIso
+    ) {
+      if (!dataIso) {
+        return "o quanto antes";
+      }
+
+      const [
+        ano,
+        mes,
+        dia,
+      ] = dataIso
+        .split("-")
+        .map(Number);
+
+      const data = new Date(
+        ano,
+        mes - 1,
+        dia
+      );
+
+      const diaSemana =
+        new Intl.DateTimeFormat(
+          "pt-BR",
+          { weekday: "long" }
+        ).format(data);
+
+      return (
+        `o fim do dia de ${diaSemana}, ` +
+        `${String(dia).padStart(2, "0")}/` +
+        `${String(mes).padStart(2, "0")}`
+      );
+    }
+
+    function descreverPendencia(
+      pendencia
+    ) {
+      if (
+        pendencia.tipo ===
+        "SEM_CARTAO"
+      ) {
+        return "sem registro de ponto";
+      }
+
+      const descricoes = {
+        ENTRADA_1: "entrada 1",
+        SAIDA_1: "saída 1",
+        ENTRADA_2: "entrada 2",
+        SAIDA_2: "saída 2",
+        INDETERMINADA:
+          "conferir as batidas",
+      };
+
+      return (
+        descricoes[
+          pendencia
+            .batidaProvavelAusente
+        ] ||
+        "conferir as batidas"
+      );
+    }
+
+    function agruparPendenciasPorFuncionario(
+      pendencias
+    ) {
+      const funcionarios =
+        new Map();
+
+      for (const pendencia of pendencias) {
+        const chave =
+          pendencia.funcionarioId;
+
+        if (!funcionarios.has(chave)) {
+          funcionarios.set(chave, {
+            nome:
+              pendencia.funcionarioNome,
+            datas: new Map(),
+          });
+        }
+
+        const funcionario =
+          funcionarios.get(chave);
+
+        if (
+          !funcionario.datas.has(
+            pendencia.data
+          )
+        ) {
+          funcionario.datas.set(
+            pendencia.data,
+            []
+          );
+        }
+
+        const descricao =
+          descreverPendencia(
+            pendencia
+          );
+
+        const descricoes =
+          funcionario.datas.get(
+            pendencia.data
+          );
+
+        if (
+          !descricoes.includes(
+            descricao
+          )
+        ) {
+          descricoes.push(descricao);
+        }
+      }
+
+      return [
+        ...funcionarios.values(),
+      ].sort(
+        (a, b) =>
+          a.nome.localeCompare(
+            b.nome,
+            "pt-BR",
+            { sensitivity: "base" }
+          )
+      );
+    }
+
+    function montarLinhaFuncionario(funcionario) {
+      const dias = [...funcionario.datas.keys()].sort().map(formatarData);
+      return funcionario.nome.toLocaleUpperCase("pt-BR") + ": ajuste necessário em " + dias.join("; ") + ".";
+    }
+
+    function montarMensagemAgrupada(pendencias) {
+      const linhas = agruparPendenciasPorFuncionario(pendencias).map(montarLinhaFuncionario);
+      if (!linhas.length) return "";
+      const competencia = String(campoMes.value).padStart(2, "0") + "/" + campoAno.value;
+      return "Segue quem precisa ajustar os pontos da competência " + competencia + ". Lembrando que esta é a última semana para ajustar os pontos. Contamos com a colaboração de todos.\n\n" + linhas.join("\n\n");
+    }
+
+    async function copiarTexto(
+      texto
+    ) {
+      if (navigator.clipboard) {
+        await navigator.clipboard
+          .writeText(texto);
+
+        return;
+      }
+
+      const campoTemporario =
+        document.createElement(
+          "textarea"
+        );
+
+      campoTemporario.value =
+        texto;
+
+      document.body.appendChild(
+        campoTemporario
+      );
+
+      campoTemporario.select();
+
+      document.execCommand(
+        "copy"
+      );
+
+      campoTemporario.remove();
+    }
+
+    function renderizar() {
+      const pendencias =
+        obterPendenciasFiltradas();
+
+      const funcionarios =
+        new Set(
+          pendencias.map(
+            (pendencia) =>
+              pendencia.funcionarioId
+          )
+        ).size;
+
+      const comReferencia =
+        pendencias.filter(
+          (pendencia) =>
+            pendencia
+              .sugestaoRastreador
+        ).length;
+
+      elementoResumos.innerHTML = `
+        <div class="resumo">
+          <small>
+            Registros exibidos
+          </small>
+
+          <strong>
+            ${pendencias.length}
+          </strong>
+        </div>
+
+        <div class="resumo">
+          <small>
+            Funcionários
+          </small>
+
+          <strong>
+            ${funcionarios}
+          </strong>
+        </div>
+
+        <div class="resumo">
+          <small>
+            Com referência Khronos
+          </small>
+
+          <strong>
+            ${comReferencia}
+          </strong>
+        </div>
+      `;
+
+      botaoCopiarTodas.disabled =
+        pendencias.length === 0 ||
+        campoStatus.value !==
+          "ABERTA";
+
+      if (
+        pendencias.length === 0
+      ) {
+        elementoTabela.innerHTML = `
+          <div class="sem-resultados">
+            Nenhuma pendência encontrada para os filtros selecionados.
+          </div>
+        `;
+
+        return;
+      }
+
+      const linhas =
+        pendencias.map(
+          (
+            pendencia,
+            indice
+          ) => {
+            const referencia =
+              pendencia
+                .sugestaoRastreador;
+
+            const descricaoTipo =
+              pendencia.tipo ===
+              "SEM_CARTAO"
+                ? "Sem cartão"
+                : "Batidas incompletas";
+
+            const botaoStatus =
+              pendencia.status ===
+              "IGNORADA"
+                ? `
+                    <button
+                      class="botao-reabrir"
+                      type="button"
+                      data-indice="${indice}"
+                    >
+                      Reabrir
+                    </button>
+                  `
+                : pendencia.status ===
+                  "ABERTA"
+                  ? `
+                      <button
+                        class="botao-ignorar"
+                        type="button"
+                        data-indice="${indice}"
+                      >
+                        Ignorar
+                      </button>
+                    `
+                  : "";
+
+            return `
+              <tr>
+                <td>
+                  ${formatarData(
+                    pendencia.data
+                  )}
+                </td>
+
+                <td>
+                  <strong>
+                    ${escapar(
+                      pendencia
+                        .funcionarioNome
+                    )}
+                  </strong>
+
+                  <br>
+
+                  <small>
+                    Folha:
+                    ${escapar(
+                      pendencia
+                        .numeroFolha
+                    )}
+                  </small>
+                </td>
+
+                <td>
+                  <span
+                    class="tag ${
+                      pendencia.tipo ===
+                      "SEM_CARTAO"
+                        ? "tag-sem-cartao"
+                        : ""
+                    }"
+                  >
+                    ${descricaoTipo}
+                  </span>
+                </td>
+
+                <td>
+                  ${escapar(
+                    pendencia
+                      .horariosEncontrados
+                      .join(", ") ||
+                    "-"
+                  )}
+                </td>
+
+                <td>
+                  ${
+                    referencia
+                      ? `
+                        ${escapar(
+                          referencia
+                            .entrada1 ??
+                          "-"
+                        )} /
+
+                        ${escapar(
+                          referencia
+                            .saida1 ??
+                          "-"
+                        )} /
+
+                        ${escapar(
+                          referencia
+                            .entrada2 ??
+                          "-"
+                        )} /
+
+                        ${escapar(
+                          referencia
+                            .saida2 ??
+                          "-"
+                        )}
+                      `
+                      : "Sem referência confirmada"
+                  }
+                </td>
+
+                <td class="mensagem-pendencia">
+                  ${escapar(
+                    pendencia.mensagem
+                  )}
+
+                  ${
+                    referencia
+                      ? `
+                        <span class="referencia">
+                          Khronos:
+
+                          ${escapar(
+                            referencia
+                              .entrada1 ??
+                            "-"
+                          )} /
+
+                          ${escapar(
+                            referencia
+                              .saida1 ??
+                            "-"
+                          )} /
+
+                          ${escapar(
+                            referencia
+                              .entrada2 ??
+                            "-"
+                          )} /
+
+                          ${escapar(
+                            referencia
+                              .saida2 ??
+                            "-"
+                          )}
+                        </span>
+                      `
+                      : ""
+                  }
+                </td>
+
+                <td>
+                  <div class="acoes-pendencia">
+                    <button
+                      class="botao-copiar"
+                      type="button"
+                      data-indice="${indice}"
+                    >
+                      Copiar mensagem
+                    </button>
+
+                    ${botaoStatus}
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+        ).join("");
+
+      elementoTabela.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Funcionário</th>
+              <th>Tipo</th>
+
+              <th>
+                Batidas encontradas
+              </th>
+
+              <th>Referência</th>
+              <th>Mensagem</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${linhas}
+          </tbody>
+        </table>
+      `;
+
+      elementoTabela
+        .querySelectorAll(
+          ".botao-copiar"
+        )
+        .forEach((botao) => {
+          botao.addEventListener(
+            "click",
+            async () => {
+              const pendencia =
+                pendencias[
+                  Number(
+                    botao
+                      .dataset
+                      .indice
+                  )
+                ];
+
+              await copiarTexto(
+                montarMensagemAgrupada([pendencia])
+              );
+
+              exibirMensagem(
+                "Mensagem copiada com sucesso.",
+                "sucesso"
+              );
+            }
+          );
+        });
+
+      elementoTabela
+        .querySelectorAll(
+          ".botao-ignorar"
+        )
+        .forEach((botao) => {
+          botao.addEventListener(
+            "click",
+            async () => {
+              const pendencia =
+                pendencias[
+                  Number(
+                    botao
+                      .dataset
+                      .indice
+                  )
+                ];
+
+              const confirmou =
+                window.confirm(
+                  "Deseja ignorar esta pendência?\n\n" +
+                  `${pendencia.funcionarioNome} — ` +
+                  `${formatarData(pendencia.data)}\n\n` +
+                  "Ela não será incluída nas cobranças enquanto estiver ignorada."
+                );
+
+              if (!confirmou) {
+                return;
+              }
+
+              botao.disabled =
+                true;
+
+              exibirMensagem("");
+
+              try {
+                const resposta =
+                  await fetch(
+                    `/api/pendencias-ponto-controle/${pendencia.id}/ignorar`,
+                    {
+                      method:
+                        "PATCH",
+
+                      headers: {
+                        "Content-Type":
+                          "application/json",
+                      },
+
+                      body:
+                        JSON.stringify({
+                          observacao:
+                            "Ignorada manualmente pela tela de pendências.",
+                        }),
+                    }
+                  );
+
+                const dados =
+                  await resposta
+                    .json();
+
+                if (!resposta.ok) {
+                  throw new Error(
+                    dados.erro ??
+                    "Não foi possível ignorar a pendência."
+                  );
+                }
+
+                exibirMensagem(
+                  "Pendência ignorada com sucesso.",
+                  "sucesso"
+                );
+
+                await consultar();
+              } catch (error) {
+                botao.disabled =
+                  false;
+
+                exibirMensagem(
+                  error instanceof Error
+                    ? error.message
+                    : "Não foi possível ignorar a pendência.",
+                  "erro"
+                );
+              }
+            }
+          );
+        });
+
+      elementoTabela
+        .querySelectorAll(
+          ".botao-reabrir"
+        )
+        .forEach((botao) => {
+          botao.addEventListener(
+            "click",
+            async () => {
+              const pendencia =
+                pendencias[
+                  Number(
+                    botao
+                      .dataset
+                      .indice
+                  )
+                ];
+
+              const confirmou =
+                window.confirm(
+                  "Deseja reabrir esta pendência?\n\n" +
+                  `${pendencia.funcionarioNome} — ` +
+                  `${formatarData(
+                    pendencia.data
+                  )}`
+                );
+
+              if (!confirmou) {
+                return;
+              }
+
+              botao.disabled =
+                true;
+
+              exibirMensagem("");
+
+              try {
+                const resposta =
+                  await fetch(
+                    `/api/pendencias-ponto-controle/${pendencia.id}/reabrir`,
+                    {
+                      method:
+                        "PATCH",
+                    }
+                  );
+
+                const dados =
+                  await resposta
+                    .json();
+
+                if (!resposta.ok) {
+                  throw new Error(
+                    dados.erro ??
+                    "Não foi possível reabrir a pendência."
+                  );
+                }
+
+                exibirMensagem(
+                  "Pendência reaberta com sucesso.",
+                  "sucesso"
+                );
+
+                await consultar();
+              } catch (error) {
+                botao.disabled =
+                  false;
+
+                exibirMensagem(
+                  error instanceof Error
+                    ? error.message
+                    : "Não foi possível reabrir a pendência.",
+                  "erro"
+                );
+              }
+            }
+          );
+        });
+    }
+
+    async function consultar() {
+      botaoConsultar.disabled =
+        true;
+
+      exibirMensagem("");
+
+      try {
+        const ano =
+          campoAno.value;
+
+        const mes =
+          String(
+            campoMes.value
+          ).padStart(
+            2,
+            "0"
+          );
+
+        const status =
+          campoStatus.value;
+
+        let endereco;
+
+        if (
+          status === "ABERTA"
+        ) {
+          const parametros =
+            new URLSearchParams({
+              ano,
+              mes,
+              ate:
+                campoDataLimite
+                  .value,
+            });
+
+          endereco =
+            `/api/pendencias-ponto?${parametros}`;
+        } else {
+          const parametros =
+            new URLSearchParams({
+              status,
+              dataInicio:
+                `${ano}-${mes}-01`,
+              dataFim:
+                campoDataLimite
+                  .value,
+            });
+
+          endereco =
+            `/api/pendencias-ponto-controle?${parametros}`;
+        }
+
+        const resposta =
+          await fetch(
+            endereco
+          );
+
+        const dados =
+          await resposta
+            .json();
+
+        if (!resposta.ok) {
+          throw new Error(
+            dados.erro ??
+            "Não foi possível consultar as pendências."
+          );
+        }
+
+        resultadoAtual =
+          dados;
+
+        renderizar();
+      } catch (error) {
+        resultadoAtual =
+          null;
+
+        elementoResumos
+          .innerHTML = "";
+
+        elementoTabela
+          .innerHTML = "";
+
+        exibirMensagem(
+          error instanceof Error
+            ? error.message
+            : "Não foi possível consultar as pendências.",
+          "erro"
+        );
+      } finally {
+        botaoConsultar.disabled =
+          false;
+      }
+    }
+
+    botaoConsultar.addEventListener(
+      "click",
+      consultar
+    );
+
+    campoPesquisa.addEventListener(
+      "input",
+      renderizar
+    );
+
+    campoTipo.addEventListener(
+      "change",
+      renderizar
+    );
+
+    campoDiagnostico.addEventListener(
+      "change",
+      renderizar
+    );
+
+    campoStatus.addEventListener(
+      "change",
+      consultar
+    );
+
+    botaoCopiarTodas.addEventListener(
+      "click",
+      async () => {
+        const mensagem =
+          montarMensagemAgrupada(
+            obterPendenciasFiltradas()
+          );
+
+        if (!mensagem) { exibirMensagem("Nenhuma pendência para copiar.", "sucesso"); return; }
+        await copiarTexto(
+          mensagem
+        );
+
+        exibirMensagem(
+          "Mensagem agrupada copiada com sucesso.",
+          "sucesso"
+        );
+      }
+    );
+
+    botaoAtualizarRemessas
+      .addEventListener(
+        "click",
+        carregarRemessas
+      );
+
+    void consultar();
+    void carregarRemessas();
+
+    botaoPrepararRemessa
+  .addEventListener(
+    "click",
+    async () => {
+      botaoPrepararRemessa.disabled = true;
+      exibirMensagemRemessas("");
+
+      try {
+        const resposta = await fetch(
+          "/api/notificacoes-ponto/remessas/preparar",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              tipoEnvio: "MANUAL",
+            }),
+          }
+        );
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(
+            dados.erro ??
+            "Não foi possível preparar a nova remessa."
+          );
+        }
+
+        await carregarRemessas();
+
+        exibirMensagemRemessas(
+          "Nova remessa preparada com as pendências abertas atuais.",
+          "sucesso"
+        );
+      } catch (error) {
+        exibirMensagemRemessas(
+          error instanceof Error
+            ? error.message
+            : "Não foi possível preparar a nova remessa.",
+          "erro"
+        );
+      } finally {
+        botaoPrepararRemessa.disabled = false;
+      }
+    }
+  );
+  </script>
+  <script src="/assets/lj-core.js"></script>
+</body>
+
+</html>

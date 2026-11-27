@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Configurações</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #f4f6f8;
+        color: #1f2937;
+        font-family: Arial, sans-serif;
+      }
+
+      header {
+        background: #17324d;
+        color: white;
+        padding: 22px 40px;
+      }
+
+      header div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1100px;
+        margin: auto;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 24px;
+      }
+
+      header a {
+        color: white;
+      }
+
+      header nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      }
+
+      main {
+        display: grid;
+        gap: 22px;
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 0 20px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        padding: 22px;
+      }
+
+      h2 {
+        margin-top: 0;
+        font-size: 19px;
+      }
+
+      form {
+        display: flex;
+        align-items: end;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: bold;
+      }
+
+      input,
+      select {
+        min-width: 150px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 10px;
+      }
+
+      #descricao {
+        min-width: 280px;
+      }
+
+      .campo-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 39px;
+      }
+
+      .campo-checkbox input {
+        width: auto;
+        min-width: auto;
+      }
+
+      #notificacao-remetente,
+      #notificacao-destino {
+        min-width: 230px;
+      }
+
+      button {
+        cursor: pointer;
+        border: 0;
+        border-radius: 6px;
+        background: #d9a514;
+        color: #17202a;
+        font-weight: bold;
+        padding: 11px 18px;
+      }
+
+      button:hover {
+        background: #c8940d;
+      }
+
+      .excluir {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 7px 10px;
+      }
+
+      .mensagem {
+        display: none;
+        margin-top: 14px;
+        border-radius: 6px;
+        padding: 12px;
+      }
+
+      .sucesso {
+        display: block;
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .erro {
+        display: block;
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .observacao {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      table {
+        width: 100%;
+        margin-top: 18px;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid #e5e7eb;
+        padding: 11px 8px;
+        text-align: left;
+        font-size: 13px;
+      }
+
+      th {
+        background: #17324d;
+        color: white;
+      }
+    </style>
+
+    <link rel="stylesheet" href="/assets/lj-core.css" />
+    <link rel="stylesheet" href="/assets/lj-core-rh.css" />
+    <link rel="stylesheet" href="/assets/configuracoes-lj-core.css" />
+  </head>
+
+  <body class="lj-pagina-configuracoes">
+    <div class="lj-app">
+      <aside class="lj-sidebar">
+        <div class="lj-marca"><img src="/assets/lj-core-logo.png" alt="LJ Core" /></div>
+        <nav class="lj-menu">
+          <a href="/"><span class="lj-menu-sigla">IN</span>Início</a>
+          <a href="/rh.html"><span class="lj-menu-sigla">RH</span>Recursos Humanos</a>
+          <a href="/equipes.html"><span class="lj-menu-sigla">OP</span>Operacional</a>
+          <a href="/rastreador.html"><span class="lj-menu-sigla">RT</span>Rastreador</a>
+          <a href="/relatorio-mensal.html"><span class="lj-menu-sigla">RL</span>Relatórios</a>
+          <a class="ativo" href="/configuracoes.html"><span class="lj-menu-sigla">CF</span>Configurações</a>
+        </nav>
+        <div class="lj-sidebar-rodape"><strong>LJ Core</strong><br />LJ Core<br /><br />Soluções hoje.<br />Um ambiente melhor amanhã.</div>
+      </aside>
+      <div class="lj-conteudo">
+        <header class="lj-topo">
+          <div class="lj-topo-esquerda">
+            <button class="lj-botao-menu" type="button" data-abrir-menu>☰</button>
+            <div class="lj-contexto"><small>ÁREA ATUAL</small></div>
+          <div class="lj-usuario"></div>
+        </header>
+        <main>
+          <section class="lj-cabecalho-pagina">
+            <h1>Configurações</h1>
+            <p>Defina a jornada padrão, automações de pendências e exceções do calendário.</p>
+          </section>
+      <section class="card">
+        <h2>Jornada diária padrão</h2>
+
+        <form id="formulario-jornada">
+          <label>
+            Horas trabalhadas por dia
+            <input id="jornada" type="time" required />
+          </label>
+
+          <button type="submit">Salvar jornada</button>
+        </form>
+
+        <div id="mensagem-jornada" class="mensagem"></div>
+      </section>
+
+      <section class="card">
+        <h2>Notificações de pendências</h2>
+
+        <p class="observacao">
+          Configure quando o sistema deverá preparar as mensagens de
+          pendências. O remetente e o destino ficarão prontos para a
+          futura integração com o WhatsApp; esta configuração ainda não
+          envia mensagens automaticamente.
+        </p>
+
+        <form id="formulario-notificacoes">
+          <label class="campo-checkbox">
+            <input id="notificacao-ativa" type="checkbox" />
+            Ativar automação
+          </label>
+
+          <label>
+            Dia da semana
+            <select id="notificacao-dia" required>
+              <option value="0">Domingo</option>
+              <option value="1">Segunda-feira</option>
+              <option value="2">Terça-feira</option>
+              <option value="3">Quarta-feira</option>
+              <option value="4">Quinta-feira</option>
+              <option value="5">Sexta-feira</option>
+              <option value="6">Sábado</option>
+            </select>
+          </label>
+
+          <label>
+            Horário
+            <input id="notificacao-horario" type="time" required />
+          </label>
+
+          <label>
+            Remetente
+            <input
+              id="notificacao-remetente"
+              type="text"
+              placeholder="Número que enviará as mensagens"
+            />
+          </label>
+
+          <label>
+            Destino
+            <input
+              id="notificacao-destino"
+              type="text"
+              placeholder="Grupo ou número de destino"
+            />
+          </label>
+
+          <button type="submit">Salvar notificações</button>
+        </form>
+
+        <p id="notificacao-ultima-execucao" class="observacao"></p>
+
+        <div id="mensagem-notificacoes" class="mensagem"></div>
+      </section>
+
+      <section class="card">
+        <h2>Exceções do calendário</h2>
+
+        <p class="observacao">
+          Use esta área para feriados, folgas compensadas e dias
+          úteis excepcionais. Trabalhar em um feriado não altera
+          sua carga obrigatória de zero horas.
+        </p>
+
+        <form id="formulario-excecao">
+          <label>
+            Data
+            <input id="data" type="date" required />
+          </label>
+
+          <label>
+            Tipo
+            <select id="tipo" required>
+              <option value="FERIADO">Feriado</option>
+
+              <option value="FOLGA_COMPENSADA">
+                Folga compensada
+              </option>
+
+              <option value="DIA_UTIL_EXCEPCIONAL">
+                Dia útil excepcional
+              </option>
+
+              <option value="OUTRO">Outro</option>
+            </select>
+          </label>
+
+          <label>
+            Descrição
+            <input
+              id="descricao"
+              type="text"
+              placeholder="Ex.: Independência do Brasil"
+              required
+            />
+          </label>
+
+          <label>
+            Carga obrigatória
+            <input id="carga" type="time" value="00:00" required />
+          </label>
+
+          <button type="submit">Salvar exceção</button>
+        </form>
+
+        <div id="mensagem-excecao" class="mensagem"></div>
+      </section>
+
+      <section class="card">
+        <form id="formulario-ano">
+          <label>
+            Ano consultado
+            <input
+              id="ano"
+              type="number"
+              min="2000"
+              max="2100"
+              required
+            />
+          </label>
+
+          <button type="submit">Consultar</button>
+        </form>
+
+        <div id="lista-excecoes"></div>
+      </section>
+    <section class="card"><h2>Backup e recuperação</h2><p id="estado-backup" role="status">Consultando backup...</p><button type="button" id="criar-backup">Criar snapshot agora</button><p>Guarde snapshots concluídos fora deste computador. A restauração deve ser ensaiada em uma pasta separada.</p></section></main>
+      </div>
+      <div class="lj-overlay" data-fechar-menu></div>
+    </div>
+
+    <script>
+      const jornada = document.querySelector("#jornada");
+      const tipo = document.querySelector("#tipo");
+      const carga = document.querySelector("#carga");
+      const ano = document.querySelector("#ano");
+
+      const notificacaoAtiva =
+        document.querySelector("#notificacao-ativa");
+
+      const notificacaoDia =
+        document.querySelector("#notificacao-dia");
+
+      const notificacaoHorario =
+        document.querySelector("#notificacao-horario");
+
+      const notificacaoRemetente =
+        document.querySelector("#notificacao-remetente");
+
+      const notificacaoDestino =
+        document.querySelector("#notificacao-destino");
+
+      const notificacaoUltimaExecucao = document.querySelector(
+        "#notificacao-ultima-execucao"
+      );
+
+      const mensagemJornada =
+        document.querySelector("#mensagem-jornada");
+
+      const mensagemExcecao =
+        document.querySelector("#mensagem-excecao");
+
+      const mensagemNotificacoes =
+        document.querySelector("#mensagem-notificacoes");
+
+      const listaExcecoes =
+        document.querySelector("#lista-excecoes");
+
+      ano.value = String(new Date().getFullYear());
+
+      function horarioParaMinutos(horario) {
+        const [horas, minutos] = horario
+          .split(":")
+          .map(Number);
+
+        return horas * 60 + minutos;
+      }
+
+      function minutosParaHorario(total) {
+        const horas = Math.floor(total / 60);
+        const minutos = total % 60;
+
+        return `${String(horas).padStart(2, "0")}:${String(
+          minutos
+        ).padStart(2, "0")}`;
+      }
+
+      function formatarData(dataIso) {
+        return dataIso.split("-").reverse().join("/");
+      }
+
+      async function carregarConfiguracoes() {
+        const resposta = await fetch("/api/configuracoes");
+        const dados = await resposta.json();
+
+        jornada.value = dados.jornadaDiaria.formatada;
+      }
+
+      async function carregarConfiguracaoNotificacoes() {
+        const resposta = await fetch(
+          "/api/notificacoes-ponto/configuracao"
+        );
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(
+            dados.erro ??
+              "Não foi possível carregar as notificações."
+          );
+        }
+
+        notificacaoAtiva.checked = dados.ativa;
+        notificacaoDia.value = String(dados.diaSemana);
+        notificacaoHorario.value = dados.horario;
+        notificacaoRemetente.value = dados.remetente ?? "";
+        notificacaoDestino.value = dados.destino ?? "";
+
+        notificacaoUltimaExecucao.textContent =
+          dados.ultimaExecucao
+            ? `Última execução automática: ${dados.ultimaExecucao}.`
+            : "Nenhuma execução automática registrada.";
+      }
+
+      async function carregarExcecoes() {
+        const resposta = await fetch(
+          `/api/calendario/excecoes/${ano.value}`
+        );
+
+        const dados = await resposta.json();
+
+        if (dados.excecoes.length === 0) {
+          listaExcecoes.innerHTML =
+            "<p>Nenhuma exceção cadastrada neste ano.</p>";
+          return;
+        }
+
+        const linhas = dados.excecoes
+          .map(
+            (excecao) => `
+              <tr>
+                <td>${formatarData(excecao.data)}</td>
+                <td>${excecao.tipo.replaceAll("_", " ")}</td>
+                <td>${excecao.descricao}</td>
+
+                <td>
+                  ${minutosParaHorario(
+                    excecao.cargaObrigatoriaMinutos
+                  )}
+                </td>
+
+                <td>
+                  <button
+                    class="excluir"
+                    onclick="excluirExcecao('${excecao.data}')"
+                  >
+                    Excluir
+                  </button>
+                </td>
+              </tr>
+            `
+          )
+          .join("");
+
+        listaExcecoes.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th>Carga</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+
+            <tbody>${linhas}</tbody>
+          </table>
+        `;
+      }
+
+      document
+        .querySelector("#formulario-jornada")
+        .addEventListener("submit", async (evento) => {
+          evento.preventDefault();
+
+          const resposta = await fetch(
+            "/api/configuracoes/jornada",
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                jornadaDiariaMinutos:
+                  horarioParaMinutos(jornada.value),
+              }),
+            }
+          );
+
+          const dados = await resposta.json();
+
+          mensagemJornada.className = resposta.ok
+            ? "mensagem sucesso"
+            : "mensagem erro";
+
+          mensagemJornada.textContent = resposta.ok
+            ? `Jornada atualizada para ${dados.jornadaDiaria.formatada}.`
+            : dados.erro;
+        });
+
+      document
+        .querySelector("#formulario-notificacoes")
+        .addEventListener("submit", async (evento) => {
+          evento.preventDefault();
+
+          const botao = evento.submitter;
+
+          if (botao) {
+            botao.disabled = true;
+          }
+
+          try {
+            const resposta = await fetch(
+              "/api/notificacoes-ponto/configuracao",
+              {
+                method: "PUT",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  ativa: notificacaoAtiva.checked,
+                  diaSemana: Number(notificacaoDia.value),
+                  horario: notificacaoHorario.value,
+                  remetente: notificacaoRemetente.value.trim(),
+                  destino: notificacaoDestino.value.trim(),
+                }),
+              }
+            );
+
+            const dados = await resposta.json();
+
+            mensagemNotificacoes.className = resposta.ok
+              ? "mensagem sucesso"
+              : "mensagem erro";
+
+            mensagemNotificacoes.textContent = resposta.ok
+              ? dados.mensagem ??
+                "Configuração de notificações atualizada com sucesso."
+              : dados.erro ??
+                "Não foi possível salvar as notificações.";
+
+            if (resposta.ok) {
+              await carregarConfiguracaoNotificacoes();
+            }
+          } catch (error) {
+            mensagemNotificacoes.className = "mensagem erro";
+            mensagemNotificacoes.textContent =
+              error instanceof Error
+                ? error.message
+                : "Não foi possível salvar as notificações.";
+          } finally {
+            if (botao) {
+              botao.disabled = false;
+            }
+          }
+        });
+
+      tipo.addEventListener("change", () => {
+        carga.value =
+          tipo.value === "DIA_UTIL_EXCEPCIONAL"
+            ? jornada.value
+            : "00:00";
+      });
+
+      document
+        .querySelector("#formulario-excecao")
+        .addEventListener("submit", async (evento) => {
+          evento.preventDefault();
+
+          const resposta = await fetch(
+            "/api/calendario/excecoes",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                data: document.querySelector("#data").value,
+                tipo: tipo.value,
+                descricao:
+                  document.querySelector("#descricao").value,
+                cargaObrigatoriaMinutos:
+                  horarioParaMinutos(carga.value),
+              }),
+            }
+          );
+
+          const dados = await resposta.json();
+
+          mensagemExcecao.className = resposta.ok
+            ? "mensagem sucesso"
+            : "mensagem erro";
+
+          mensagemExcecao.textContent = resposta.ok
+            ? dados.mensagem
+            : dados.erro;
+
+          if (resposta.ok) {
+            document
+              .querySelector("#formulario-excecao")
+              .reset();
+
+            carga.value = "00:00";
+
+            await carregarExcecoes();
+          }
+        });
+
+      document
+        .querySelector("#formulario-ano")
+        .addEventListener("submit", async (evento) => {
+          evento.preventDefault();
+          await carregarExcecoes();
+        });
+
+      async function excluirExcecao(data) {
+        const confirmou = confirm(
+          "Deseja realmente excluir esta exceção?"
+        );
+
+        if (!confirmou) {
+          return;
+        }
+
+        await fetch(`/api/calendario/excecoes/${data}`, {
+          method: "DELETE",
+        });
+
+        await carregarExcecoes();
+      }
+
+      async function iniciar() {
+        try {
+          await Promise.all([
+            carregarConfiguracoes(),
+            carregarConfiguracaoNotificacoes(),
+            carregarExcecoes(),
+          ]);
+        } catch (error) {
+          mensagemNotificacoes.className = "mensagem erro";
+          mensagemNotificacoes.textContent =
+            error instanceof Error
+              ? error.message
+              : "Não foi possível carregar as configurações.";
+        }
+      }
+
+      iniciar();
+    </script>
+    <script src="/assets/lj-core.js"></script>
+  <script>
+async function consultarBackup(){try{const r=await fetch('/api/backups/status'),d=await r.json();document.getElementById('estado-backup').textContent=d.ultimoErro || (d.ultimoSucesso?'Último backup validado: '+new Date(d.ultimoSucesso).toLocaleString('pt-BR'):'Nenhum sucesso de backup registrado.')+(d.destinoExternoConfigurado?' Destino externo configurado.':' Destino externo ainda não configurado.');}catch{document.getElementById('estado-backup').textContent='Não foi possível consultar o backup.';}}
+document.getElementById('criar-backup').addEventListener('click',async()=>{const r=await fetch('/api/backups',{method:'POST'});if(!r.ok){const d=await r.json();document.getElementById('estado-backup').textContent=d.erro;return;}await consultarBackup();});consultarBackup();
+</script></body>
+</html>
+
+

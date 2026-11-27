@@ -1,0 +1,320 @@
+/* Visual da página Competência mensal. Depende de lj-core.css. */
+body.lj-pagina-competencia main {
+  display: grid;
+  width: min(1260px, 100%);
+  gap: 20px;
+  margin: 0 auto;
+  padding: 30px;
+}
+
+body.lj-pagina-competencia .lj-cabecalho-pagina {
+  padding: 28px 30px;
+  border: 1px solid #d9e9e1;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 88% 12%, rgb(55 181 103 / 20%), transparent 27%),
+    linear-gradient(120deg, #fff 0%, #f4faf7 58%, #e6f4eb 100%);
+  box-shadow: var(--lj-sombra);
+}
+
+body.lj-pagina-competencia .lj-cabecalho-pagina h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+body.lj-pagina-competencia .lj-cabecalho-pagina p {
+  margin: 7px 0 0;
+  color: var(--lj-texto-suave);
+}
+
+body.lj-pagina-competencia .card {
+  overflow: hidden;
+  padding: 24px;
+  border: 1px solid var(--lj-borda);
+  border-radius: 16px;
+  background: var(--lj-branco);
+  box-shadow: 0 5px 18px rgb(21 61 48 / 5%);
+}
+
+body.lj-pagina-competencia .filtros {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+body.lj-pagina-competencia label {
+  display: grid;
+  gap: 6px;
+  color: var(--lj-texto);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+body.lj-pagina-competencia select,
+body.lj-pagina-competencia input {
+  min-width: 130px;
+  padding: 10px 12px;
+  border: 1px solid #c9d9d1;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--lj-texto);
+}
+
+body.lj-pagina-competencia #funcionario { min-width: 310px; }
+
+body.lj-pagina-competencia select:focus,
+body.lj-pagina-competencia input:focus {
+  outline: 3px solid rgb(41 165 104 / 17%);
+  border-color: var(--lj-verde-500);
+}
+
+body.lj-pagina-competencia button:not(.lj-botao-menu),
+body.lj-pagina-competencia .botao {
+  display: inline-block;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--lj-verde-800);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+body.lj-pagina-competencia button:not(.lj-botao-menu):hover,
+body.lj-pagina-competencia .botao:hover { background: var(--lj-verde-900); }
+
+body.lj-pagina-competencia button:not(.lj-botao-menu):disabled {
+  cursor: not-allowed;
+  background: #cbd5d1;
+  color: #6b7973;
+}
+
+body.lj-pagina-competencia .botao-sincronizar {
+  background: #e8efeb;
+  color: var(--lj-verde-900);
+}
+
+body.lj-pagina-competencia .botao-sincronizar:hover { background: #d8e5de; }
+
+body.lj-pagina-competencia .botao-fechar { background: var(--lj-verde-800); }
+
+body.lj-pagina-competencia .titulo-resumo,
+body.lj-pagina-competencia .cabecalho-fechamento {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 16px;
+}
+
+body.lj-pagina-competencia .titulo-resumo h2,
+body.lj-pagina-competencia .cabecalho-fechamento h2 { margin: 0; }
+body.lj-pagina-competencia .titulo-resumo small { color: var(--lj-texto-suave); }
+
+body.lj-pagina-competencia .resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+body.lj-pagina-competencia .indicador {
+  padding: 16px;
+  border: 1px solid #d4e4dc;
+  border-radius: 11px;
+  background: #f8fbf9;
+}
+
+body.lj-pagina-competencia .indicador-destaque {
+  border-color: #a9d9bf;
+  background: #eef9f2;
+}
+
+body.lj-pagina-competencia .indicador-parcial {
+  border-color: #f0c996;
+  background: #fff8ef;
+}
+
+body.lj-pagina-competencia .indicador span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--lj-texto-suave);
+  font-size: 12px;
+}
+
+body.lj-pagina-competencia .indicador strong { font-size: 24px; }
+body.lj-pagina-competencia .indicador small {
+  display: block;
+  margin-top: 6px;
+  color: var(--lj-texto-suave);
+  font-size: 11px;
+}
+
+body.lj-pagina-competencia .negativo { color: #b4493c; }
+body.lj-pagina-competencia .positivo { color: var(--lj-verde-800); }
+body.lj-pagina-competencia .neutro { color: var(--lj-texto); }
+
+body.lj-pagina-competencia .alerta,
+body.lj-pagina-competencia .sucesso,
+body.lj-pagina-competencia .informacao {
+  padding: 14px;
+  border-radius: 9px;
+}
+
+body.lj-pagina-competencia .alerta {
+  border-left: 5px solid #e59d32;
+  background: #fff8ed;
+  color: #8a5416;
+}
+
+body.lj-pagina-competencia .sucesso {
+  border-left: 5px solid var(--lj-verde-500);
+  background: var(--lj-verde-50);
+  color: var(--lj-verde-900);
+}
+
+body.lj-pagina-competencia .informacao {
+  border-left: 5px solid var(--lj-verde-600);
+  background: #eff8f3;
+  color: #215f48;
+}
+
+body.lj-pagina-competencia .alerta-rastreador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+body.lj-pagina-competencia .legenda-compacta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 2px 4px;
+  color: var(--lj-texto-suave);
+  font-size: 12px;
+}
+
+body.lj-pagina-competencia .legenda-compacta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+body.lj-pagina-competencia .legenda-cor {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #c9d9d1;
+  border-radius: 3px;
+}
+
+body.lj-pagina-competencia .cor-normal { background: #fff; border-color: #71827a; }
+body.lj-pagina-competencia .cor-fim-semana { background: #a4b1ac; }
+body.lj-pagina-competencia .cor-feriado { background: #8dd4be; }
+body.lj-pagina-competencia .cor-revisao { background: #f1cf68; }
+body.lj-pagina-competencia .cor-sem-cartao { background: #e7998f; }
+body.lj-pagina-competencia .cor-sem-rastreador { background: #edb26b; }
+
+body.lj-pagina-competencia .tabela { overflow-x: auto; }
+body.lj-pagina-competencia table {
+  width: 100%;
+  min-width: 1650px;
+  border-collapse: collapse;
+}
+body.lj-pagina-competencia .tabela-fechamentos { min-width: 760px; }
+
+body.lj-pagina-competencia th,
+body.lj-pagina-competencia td {
+  padding: 9px 7px;
+  border-bottom: 1px solid #e0e9e4;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+body.lj-pagina-competencia th { background: #eaf2ee; color: #27473a; }
+body.lj-pagina-competencia th.grupo-secullum { background: #dcece4; }
+body.lj-pagina-competencia th.grupo-rastreador { background: #cde7db; }
+body.lj-pagina-competencia th.grupo-comparacao { background: #eee5c7; }
+body.lj-pagina-competencia td:first-child,
+body.lj-pagina-competencia th:first-child { text-align: left; }
+
+body.lj-pagina-competencia .fim-semana { background: #f7f9f8; color: var(--lj-texto-suave); }
+body.lj-pagina-competencia .feriado { background: #e3f4ed; }
+body.lj-pagina-competencia .revisao { background: #fff5d9; }
+body.lj-pagina-competencia .sem-cartao { background: #fdebea; }
+body.lj-pagina-competencia .sem-rastreador { background: #fff6e8; }
+body.lj-pagina-competencia .rastreador-pendente { background: #fffaed; }
+
+body.lj-pagina-competencia .linha-pendencia-ponto td {
+  padding: 0 10px 12px;
+  background: #fff5d9;
+  text-align: left;
+  white-space: normal;
+}
+
+body.lj-pagina-competencia .detalhe-pendencia-ponto {
+  padding: 10px 12px;
+  border: 1px solid #e8be66;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #805617;
+  line-height: 1.45;
+}
+
+body.lj-pagina-competencia .detalhe-pendencia-ponto strong { display: block; margin-bottom: 3px; }
+body.lj-pagina-competencia .referencia-rastreador { display: block; margin-top: 4px; color: #52665d; font-size: 11px; }
+
+body.lj-pagina-competencia .tag {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #e8efeb;
+  color: #456056;
+  font-size: 10px;
+}
+
+body.lj-pagina-competencia .tag-conferido,
+body.lj-pagina-competencia .tag-fechado { background: #dff4e9; color: #0d6e4d; font-weight: 700; }
+body.lj-pagina-competencia .tag-ajuste { background: #e4f2ea; color: #136447; }
+body.lj-pagina-competencia .tag-pendente { background: #fff1c8; color: #90631c; }
+body.lj-pagina-competencia .tag-ausente { background: #ffe9d2; color: #98551d; }
+body.lj-pagina-competencia .horario { display: block; }
+body.lj-pagina-competencia .diferenca-batida { display: block; margin-top: 3px; font-size: 10px; }
+body.lj-pagina-competencia .diferenca-positiva { color: var(--lj-verde-800); }
+body.lj-pagina-competencia .diferenca-negativa { color: #b4493c; }
+body.lj-pagina-competencia .diferenca-zero,
+body.lj-pagina-competencia .carregando,
+body.lj-pagina-competencia .vazio { color: var(--lj-texto-suave); }
+body.lj-pagina-competencia .vazio { padding: 20px; text-align: center; }
+
+/* Impede que tabelas largas alarguem a página inteira. */
+body.lj-pagina-competencia .lj-conteudo,
+body.lj-pagina-competencia main,
+body.lj-pagina-competencia #conteudo,
+body.lj-pagina-competencia .card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 761px) {
+  body.lj-pagina-competencia .lj-botao-menu { display: none !important; }
+}
+
+@media (max-width: 760px) {
+  body.lj-pagina-competencia main { padding: 18px 14px 28px; }
+  body.lj-pagina-competencia .lj-cabecalho-pagina,
+  body.lj-pagina-competencia .card { padding: 22px 18px; }
+  body.lj-pagina-competencia .lj-cabecalho-pagina h1 { font-size: 24px; }
+  body.lj-pagina-competencia .titulo-resumo,
+  body.lj-pagina-competencia .cabecalho-fechamento,
+  body.lj-pagina-competencia .alerta-rastreador {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  body.lj-pagina-competencia #funcionario { min-width: min(310px, 100%); }
+}

@@ -1,0 +1,3686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escalações de equipes</title>
+
+  <style>
+    :root {
+      --verde-escuro: #09634f;
+      --verde-claro: #dff4e9;
+      --amarelo: #e7a900;
+      --fundo: #f3f7f5;
+      --texto: #17232c;
+      --muted: #64748b;
+      --borda: #dce5e1;
+      --verde: #16845f;
+      --vermelho: #c62828;
+      --laranja: #b45309;
+      --branco: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: Arial, sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--verde-escuro);
+      color: white;
+      box-shadow: 0 3px 12px rgb(15 23 42 / 18%);
+    }
+
+    .barra {
+      width: min(1240px, 100%);
+      margin: auto;
+      padding: 17px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .marca h1 { margin: 0; font-size: 22px; }
+    .marca small { color: #dff4e9; }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      white-space: nowrap;
+    }
+
+    nav a { color: white; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+
+    main {
+      width: min(1240px, 100%);
+      margin: 26px auto 60px;
+      padding: 0 20px;
+    }
+
+    .hero {
+      padding: 25px;
+      border-radius: 16px;
+      color: white;
+      background: linear-gradient(135deg, #09634f, #16845f);
+    }
+
+    .hero h2 { margin: 0 0 8px; font-size: 27px; }
+    .hero p { margin: 0; color: #dff4e9; line-height: 1.5; }
+
+    .resumos {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .resumo {
+      padding: 16px;
+      border-radius: 12px;
+      background: rgb(255 255 255 / 12%);
+      border: 1px solid rgb(255 255 255 / 18%);
+    }
+
+    .resumo span { display: block; color: #dff4e9; font-size: 12px; }
+    .resumo strong { display: block; margin-top: 5px; font-size: 24px; }
+
+    .abas {
+      display: flex;
+      gap: 8px;
+      margin: 20px 0;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .aba {
+      flex: 0 0 auto;
+      padding: 11px 17px;
+      border: 1px solid var(--borda);
+      border-radius: 999px;
+      background: white;
+      color: #334155;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .aba.ativa {
+      border-color: var(--verde-escuro);
+      background: var(--verde-escuro);
+      color: white;
+    }
+
+    .painel[hidden] { display: none; }
+
+    .conclusao-obra { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .conclusao-obra input { width: auto; margin: 0; accent-color: var(--verde-escuro); }
+    .planejada-seletor { padding: 15px; margin-bottom: 18px; background: #edf8f2; border: 1px solid #b9dcca; border-radius: 12px; }
+    .planejada-seletor p { margin: 10px 0 0; font-size: 14px; color: #315747; }
+    .obras-semana-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; align-items: start; }
+    .obras-semana-lista[data-visualizacao="lista"] { grid-template-columns: 1fr; }
+    .planejamento-grupo { padding: 20px; background: white; border: 1px solid var(--borda); border-radius: 14px; min-width: 0; }
+    .planejamento-grupo-topo { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 2px solid #b9dcca; }
+    .planejamento-grupo-topo h3 { margin: 0; font-size: 18px; }
+    .obra-semana-card { padding: 15px 0; border-bottom: 1px solid var(--borda); min-width: 0; overflow-wrap: anywhere; }
+    .obra-semana-card:last-child { border-bottom: 0; }
+    .obra-cadastro-topo { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+    .obra-cadastro-topo h4 { margin: 0; line-height: 1.5; }
+    .obra-semana-card h3 { margin: 0 0 8px; }
+    .obra-semana-card p { margin: 9px 0; line-height: 1.45; }
+    .obra-semana-card .acoes { margin-top: 14px; }
+    .planejamento-aviso { color: #9a5311; }
+    .obra-semana-card details { margin-top: 12px; font-size: 14px; }
+    .obra-semana-card summary { cursor: pointer; }
+    .obras-seletor-dialog { width: min(720px, calc(100% - 24px)); max-height: calc(100dvh - 28px); overflow: auto; padding: 22px; border: 1px solid var(--borda); border-radius: 16px; }
+    .obras-seletor-dialog::backdrop { background: rgb(15 23 42 / 45%); }
+    .obra-planejada-opcao { width: 100%; display: grid; text-align: left; gap: 6px; padding: 15px; border: 1px solid var(--borda); border-radius: 10px; background: white; color: var(--texto); }
+    .obra-planejada-opcao.pendente { border-left: 4px solid var(--verde); background: #f2fbf6; }
+    .obra-planejada-opcao + .obra-planejada-opcao { margin-top: 10px; }
+    .obra-planejada-opcao small { font-weight: normal; }
+    .obras-status { display: inline-block; padding: 5px 9px; border-radius: 8px; background: #edf4f0; font-size: 13px; }
+    #formulario-obra-semana .subtitulo { margin: 8px 0 12px; }
+    @media (max-width: 520px) {
+      .obras-seletor-dialog { padding: 15px; }
+      .obras-seletor-dialog .acoes { flex-wrap: wrap; }
+      .obra-semana-card .acoes button, .planejada-seletor button { min-height: 44px; }
+    }
+
+    .card {
+      padding: 23px;
+      margin-bottom: 18px;
+      border: 1px solid #e4eaf0;
+      border-radius: 15px;
+      background: white;
+      box-shadow: 0 4px 14px rgb(15 23 42 / 6%);
+    }
+
+    .card h2, .card h3 { margin-top: 0; }
+
+    .subtitulo {
+      margin: -6px 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    /* Evita sobreposição dos auxiliares dos campos mostrados nas capturas. */
+    #formulario-formacao .subtitulo {
+      margin: 8px 0 16px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .passo {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: var(--verde-escuro);
+      color: white;
+      font-size: 13px;
+    }
+
+    .grade {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .grade-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .campo-largo { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      outline: none;
+      background: white;
+      color: var(--texto);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #29a568;
+      box-shadow: 0 0 0 3px #dff4e9;
+    }
+
+    .selecao-box {
+      padding: 12px;
+      border: 1px solid var(--borda);
+      border-radius: 11px;
+      background: #fbfefc;
+    }
+
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+
+          }
+
+    .opcao {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      margin: 0;
+      padding: 9px 10px;
+      border: 1px solid var(--borda);
+      border-radius: 9px;
+      background: white;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .opcao:has(input:checked) {
+      border-color: #29a568;
+      background: #effaf4;
+    }
+
+    .opcao[hidden] { display: none; }
+
+    .opcao input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--verde-escuro);
+    }
+
+
+    .opcao small {
+      display: block;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .acoes {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--verde);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(.94); }
+    button:disabled { opacity: .55; cursor: wait; }
+
+    .primario {
+      background: var(--verde-escuro);
+      color: white;
+    }
+
+    .secundario {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .sucesso {
+      background: var(--verde);
+      color: white;
+    }
+
+    .perigo {
+      background: var(--vermelho);
+      color: white;
+    }
+
+    .pequeno {
+      min-height: 34px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .mensagem {
+      position: sticky;
+      top: 82px;
+      z-index: 15;
+      display: none;
+      margin: 15px 0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      box-shadow: 0 5px 18px rgb(15 23 42 / 12%);
+    }
+
+    .mensagem.sucesso-msg {
+      display: block;
+      color: #166534;
+      background: #dcfce7;
+    }
+
+    .mensagem.erro-msg {
+      display: block;
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .filtros {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .filtros-periodo {
+  grid-template-columns: 1fr 1fr auto auto;
+}
+
+.filtros-periodo button {
+  align-self: end;
+  white-space: nowrap;
+}
+
+    .lista-escalacoes {
+      display: grid;
+      gap: 13px;
+    }
+
+    .escalacao {
+      padding: 18px;
+      border: 1px solid var(--borda);
+      border-left: 5px solid #94a3b8;
+      border-radius: 12px;
+      background: white;
+    }
+
+    .escalacao.rascunho { border-left-color: #64748b; }
+    .escalacao.aguardando { border-left-color: var(--amarelo); }
+    .escalacao.aprovada { border-left-color: var(--verde); }
+
+    .escalacao.rejeitada,
+    .escalacao.cancelada {
+      border-left-color: var(--vermelho);
+    }
+
+    .escala-topo {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: flex-start;
+    }
+
+    .escala-topo h3 {
+      margin: 0 0 5px;
+      font-size: 18px;
+    }
+
+    .escala-topo p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tag {
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tag-cinza {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .tag-amarela {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag-verde {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tag-vermelha {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tag-status {
+      background: #dff4e9;
+      color: #09634f;
+    }
+
+    .detalhes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .detalhe {
+      padding: 10px;
+      border-radius: 9px;
+      background: #f8fafc;
+    }
+
+    .detalhe span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .detalhe strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .local-link {
+      color: #09634f;
+      text-decoration: none;
+    }
+
+    .vazio {
+      padding: 30px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+    }
+
+    .duas-colunas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .tabela {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    th { background: #edf2f7; }
+    .inativo { color: #94a3b8; }
+
+    @media (max-width: 850px) {
+      .barra {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 18px;
+      }
+
+      nav {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 3px;
+        gap: 18px;
+      }
+
+      main {
+        margin-top: 16px;
+        padding: 0 12px;
+      }
+
+      .hero { padding: 20px; }
+      .resumos { grid-template-columns: repeat(2, 1fr); }
+
+      .grade,
+      .grade-3,
+      .duas-colunas,
+      .filtros {
+        grid-template-columns: 1fr;
+      }
+
+      .opcoes { grid-template-columns: 1fr 1fr; }
+      .detalhes { grid-template-columns: repeat(2, 1fr); }
+      .mensagem { top: 125px; }
+    }
+
+    @media (max-width: 520px) {
+      .marca small { display: none; }
+      .hero h2 { font-size: 23px; }
+      .card { padding: 17px; border-radius: 12px; }
+      .opcoes, .detalhes { grid-template-columns: 1fr; }
+      .escala-topo { flex-direction: column; }
+      .tags { justify-content: flex-start; }
+      .acoes button { width: 100%; }
+    }
+
+    /* impressão exclusiva da programação das equipes */
+    @media print {
+      @page {
+        margin: 12mm;
+      }
+
+      body > :not(.lj-app),
+      .lj-app > :not(.lj-conteudo),
+      .lj-conteudo > :not(main),
+      main > :not(#painel-comunicacao),
+      #painel-comunicacao > :not(.comunicacao-impressao),
+      .comunicacao-impressao > :not(#lista-comunicacao-operacional) {
+        display: none !important;
+      }
+
+      body,
+      .lj-app,
+      .lj-conteudo,
+      main,
+      #painel-comunicacao,
+      .comunicacao-impressao {
+        display: block !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: white !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+
+      #lista-comunicacao-operacional {
+        position: static;
+        width: 100%;
+        display: block !important;
+        overflow-wrap: anywhere;
+      }
+
+      #lista-comunicacao-operacional .escalacao {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none;
+        margin: 0 0 12px;
+      }
+
+      #lista-comunicacao-operacional .nao-imprimir,
+      #lista-comunicacao-operacional button {
+        display: none !important;
+      }
+    }
+  </style>
+
+  <link rel="stylesheet" href="/assets/lj-core.css">
+  <link rel="stylesheet" href="/assets/lj-core-operacional.css">
+  <link rel="stylesheet" href="/assets/fluxo-operacional.css">
+
+  </head>
+
+<body class="lj-pagina-operacional">
+  <div class="lj-app">
+    <aside class="lj-sidebar" aria-label="Menu principal">
+      <a class="lj-marca" href="/" aria-label="Página inicial do LJ CORE">
+        <img src="/assets/lj-core-logo.png" alt="LJ CORE — Gestão Integrada">
+      </a>
+
+      <nav class="lj-menu">
+        <a href="/"><span class="lj-menu-sigla">IN</span><span>Início</span></a>
+        <a href="/rh.html"><span class="lj-menu-sigla">RH</span><span>Recursos Humanos</span></a>
+        <a class="ativo" href="/equipes.html"><span class="lj-menu-sigla">OP</span><span>Operacional</span></a>
+        <a href="/rastreador.html"><span class="lj-menu-sigla">RT</span><span>Rastreador</span></a>
+        <a href="/relatorio-mensal.html"><span class="lj-menu-sigla">RL</span><span>Relatórios</span></a>
+        <a href="/configuracoes.html"><span class="lj-menu-sigla">CF</span><span>Configurações</span></a>
+      </nav>
+
+      <div class="lj-sidebar-rodape">
+        <strong>LJ Core</strong><br>
+        LJ Core<br><br>
+        Soluções hoje.<br>
+        Um ambiente melhor amanhã.
+      </div>
+    </aside>
+
+    <div class="lj-overlay" data-fechar-menu></div>
+
+    <div class="lj-conteudo">
+      <header class="lj-topo">
+        <div class="lj-topo-esquerda">
+          <button class="lj-botao-menu" type="button" data-abrir-menu aria-label="Abrir menu" aria-expanded="false">☰</button>
+          <div class="lj-contexto">
+            <small>Área atual</small>
+          </div>
+        </div>
+
+        <div class="lj-usuario">
+          
+        </div>
+      </header>
+
+  <main>
+    <section class="hero">
+      <h2>Planejamento e escalações</h2>
+
+      <p>
+        Liste os clientes e serviços, escale as equipes e
+        acompanhe a execução.
+      </p>
+
+      <div class="resumos">
+        <div class="resumo">
+          <span>Rascunhos</span>
+          <strong id="resumo-rascunhos">0</strong>
+        </div>
+
+        <div class="resumo">
+          <span>Planejadas</span>
+          <strong id="resumo-planejadas">0</strong>
+        </div>
+
+        <div class="resumo">
+          <span>Concluídas</span>
+          <strong id="resumo-concluidas">0</strong>
+        </div>
+
+        <div class="resumo">
+          <span>Em andamento</span>
+          <strong id="resumo-andamento">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <div id="mensagem" class="mensagem"></div>
+
+    <div class="abas" role="tablist">
+      <button class="aba ativa" type="button" data-painel="obras-semana">Planejamento</button>
+      <button
+        class="aba"
+        type="button"
+        data-painel="planejamento"
+      >
+        Escalar equipe
+      </button>
+
+      <button
+        class="aba"
+        type="button"
+        data-painel="escalacoes"
+      >
+        Escalações cadastradas
+      </button>
+
+      <button
+        class="aba"
+        type="button"
+        data-painel="comunicacao"
+      >
+        Comunicação
+      </button>
+    </div>
+
+    <section id="painel-obras-semana" class="painel">
+      <section class="card" aria-labelledby="titulo-obras-nao-concluidas">
+        <h2 id="titulo-obras-nao-concluidas">Obras não concluídas</h2>
+        <button type="button" class="secundario" id="alternar-obras-nao-concluidas" aria-expanded="false" aria-controls="conteudo-obras-nao-concluidas">Mostrar obras não concluídas (0)</button>
+        <div id="conteudo-obras-nao-concluidas" hidden>
+        <p class="subtitulo">Obras parciais ou não executadas em escalações encerradas. Excluir ou cancelar a reescalação não altera o resultado da obra original; use Retificar resultado caso o resultado original esteja incorreto.</p>
+        <label for="busca-obras-nao-concluidas">Buscar cliente, serviço, localização, observação ou escalação de origem</label>
+        <input id="busca-obras-nao-concluidas" type="search" placeholder="Digite para encontrar">
+        <div id="lista-obras-nao-concluidas" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="escala-topo"><div><h2>Planejamento</h2><p class="subtitulo">Liste os clientes e os serviços a fazer. Escolha a equipe e as datas ao escalar.</p></div>
+          <button class="primario" type="button" id="nova-obra-semana">+ Adicionar cliente / serviço</button></div>
+        <div class="grade">
+          <div><label for="obras-semana-busca">Buscar cliente, serviço ou localização</label><input id="obras-semana-busca" type="search" placeholder="Digite para encontrar"></div>
+          <div><label for="obras-semana-status">Status</label><select id="obras-semana-status">
+            <option value="PENDENTES" selected>A escalar</option><option value="PENDENTE_REESCALACAO">Pendente de reescalação</option><option value="">Todos</option>
+            <option value="COM_ESCALACAO">Com escalações</option><option value="ADIADA">Deixados para depois</option>
+            <option value="CANCELADA">Cancelados</option></select></div>
+          <div><label for="filtro-fluxo-obra">Etapa da obra</label><select id="filtro-fluxo-obra">
+            <option value="">Todas as etapas</option><option value="PENDENTE_ENTREGA">Entregas pendentes</option>
+            <option value="ENTREGA_PARCIAL">Entregas parciais</option><option value="PENDENTE_MONTAGEM">Aguardando montagem</option>
+            <option value="MONTAGENS_PENDENTES">Montagens pendentes / parciais</option><option value="OBRA_CONCLUIDA">Concluídas</option>
+            <option value="REESCALACOES">Reescalações</option><option value="CANCELADA">Canceladas</option></select></div>
+        </div>
+        <div class="acoes"><label for="obras-semana-visualizacao">Organizar</label><select id="obras-semana-visualizacao"><option value="grupos">Por tipo de serviço</option><option value="lista">Lista única</option></select>
+          <button type="button" class="secundario" id="buscar-obras-semana">Atualizar lista</button></div>
+      </section>
+      <section class="card" id="cadastro-obra-semana" hidden>
+        <h2 id="titulo-obra-semana">Adicionar cliente / serviço</h2>
+        <p id="aviso-vinculos-obra-semana" class="planejamento-aviso" hidden></p>
+        <form id="formulario-obra-semana">
+          <div class="grade">
+            <div><label for="obra-semana-fluxo">Entrega e montagem da obra</label><select id="obra-semana-fluxo">
+              <option value="MONTAGEM_INSTALACAO">Somente montagem / instalação</option>
+              <option value="ENTREGA_COM_MONTAGEM">Entrega seguida de montagem / instalação</option>
+              <option value="ENTREGA_SEM_MONTAGEM">Somente entrega — sem montagem posterior</option></select></div>
+            <div><label for="obra-semana-entregas">Como espera entregar?</label><select id="obra-semana-entregas">
+              <option value="UNICA">Entrega única</option><option value="PARCIAL">Entregas parciais / múltiplas etapas</option></select></div>
+          </div>
+          <div class="grade">
+            <div><label for="obra-semana-cliente">Cliente / contratante</label><input id="obra-semana-cliente" maxlength="200" required></div>
+            <div><label for="obra-semana-servico">Obra / serviço</label><input id="obra-semana-servico" maxlength="150" list="servicos-planejados" placeholder="Ex.: CISTERNA" required>
+              <datalist id="servicos-planejados"></datalist></div>
+            <div class="campo-largo"><label for="obra-semana-local">Cidade / localização (opcional)</label><input id="obra-semana-local" maxlength="200" placeholder="Ex.: Maravilha — Linha São Pedro"></div>
+          </div>
+          <details id="detalhes-obra-semana"><summary>Mais informações (opcional)</summary><div class="grade" style="margin-top:14px">
+            <div><label for="obra-semana-nome">Identificação da obra (opcional)</label><input id="obra-semana-nome" maxlength="200"></div>
+            <div><label for="obra-semana-mapa">Link da localização (opcional)</label><input id="obra-semana-mapa" type="url" maxlength="1000"></div>
+            <div class="campo-largo"><label for="obra-semana-observacoes">Observações (opcional)</label><textarea id="obra-semana-observacoes" maxlength="2000" rows="3"></textarea></div>
+          </div></details>
+          <div class="acoes"><button type="submit" class="primario" id="salvar-obra-semana">Salvar e adicionar outro</button>
+            <button type="button" class="secundario" id="fechar-obra-semana">Fechar cadastro</button></div>
+        </form>
+      </section>
+      <p id="obras-semana-contador" aria-live="polite"></p>
+      <div id="lista-obras-semana" class="obras-semana-lista" data-visualizacao="grupos"></div>
+    </section>
+
+    <section
+      id="painel-planejamento"
+      class="painel"
+      hidden
+    >
+      <form id="formulario-formacao">
+        <p id="aviso-equipe-extra" class="planejada-seletor" role="status" hidden>Você está criando uma equipe extra para esta obra. Informe uma equipe, veículo e período próprios.</p>
+        <section id="aviso-edicao" class="card" hidden>
+          <h2 id="titulo-edicao"></h2>
+          <p>As alterações serão salvas nesta mesma escalação. O número será mantido.</p>
+          <details id="conflito-edicao" hidden><summary>Ver a versão atual para comparar com o formulário digitado</summary><p id="versao-atual-edicao" style="white-space:pre-line"></p></details>
+          <p id="aviso-jornadas" hidden>Já existem jornadas nesta escalação. Pessoas e veículos ficam protegidos para preservar os horários registrados. Você pode alterar as obras, clientes, localização, observações e previsão.</p>
+          <button id="cancelar-edicao" class="secundario" type="button">Cancelar edição</button>
+        </section>
+        <section class="card" id="obra-primeira">
+          <h2>
+            <span class="passo">1</span>Obra 1 e período
+          </h2>
+          <div class="grade">
+            <div><label for="tipo-execucao">Tipo de execução</label><select id="tipo-execucao"><option value="MONTAGEM_INSTALACAO">🛠 Montagem / instalação</option><option value="ENTREGA">🚚 Entrega</option></select></div>
+            <div><label for="modalidade-entrega">Execução da entrega</label><select id="modalidade-entrega">
+              <option value="PROPRIA">Equipe própria</option><option value="MISTA">Equipe mista</option><option value="TERCEIRIZADA">Equipe terceirizada</option>
+              <option value="SOMENTE_VEICULO">Somente veículo — sem líder</option><option value="TRANSPORTADORA">Transportadora</option>
+              <option value="FORNECEDOR">Direto pelo fornecedor</option><option value="SEM_VEICULO">Sem veículo registrado</option></select></div>
+            <div><label for="operador-entrega">Transportadora / fornecedor (quando houver)</label><input id="operador-entrega" maxlength="200"></div>
+            <div><label for="material-entregue">Material / etapa da Obra 1 (opcional)</label><input id="material-entregue" maxlength="2000" list="materiais-entrega" placeholder="Selecione ou descreva o material"></div>
+          </div>
+          <datalist id="materiais-entrega"><option value="Fundo"><option value="Ferragem"><option value="Cobertura"><option value="Componentes"><option value="Bobinas"><option value="Material completo"><option value="Outro"></datalist>
+          <p id="rastreamento-previsto" class="subtitulo"></p>
+
+          <div class="planejada-seletor">
+            <div class="acoes"><button type="button" class="primario" data-selecionar-planejada>Selecionar obra planejada ▾</button>
+              <button type="button" class="secundario" data-obra-manual>Cadastrar obra manualmente</button></div>
+            <p data-vinculo-planejada>Nenhuma obra planejada selecionada. Você também pode preencher os campos manualmente.</p>
+          </div>
+          <p class="subtitulo">
+            Informe o serviço, para quem ele será executado e onde
+            fica a obra.
+          </p>
+
+          <div class="grade">
+            <div class="campo-largo"><label for="obra-nome">Nome ou identificação da obra (opcional)</label><input id="obra-nome" maxlength="200"></div>
+            <div class="campo-largo">
+              <label for="servico">Serviço principal</label>
+              <input id="servico" maxlength="150" list="servicos-planejados" placeholder="Selecione ou digite um serviço" required>
+              <p data-servicos-anteriores class="subtitulo" hidden></p>
+            </div>
+
+            <div>
+              <label for="contratante">
+                Cliente, prefeitura ou empresa
+              </label>
+
+              <input
+                id="contratante"
+                maxlength="200"
+                placeholder="Ex.: Prefeitura de Chapecó"
+                required
+              >
+            </div>
+
+            <div>
+              <label for="localizacao-nome">
+                Nome da localização
+              </label>
+
+              <input
+                id="localizacao-nome"
+                maxlength="200"
+                placeholder="Ex.: Linha São Pedro"
+              >
+            </div>
+
+            <div>
+              <label for="localizacao-url">
+                Link da localização
+              </label>
+
+              <input
+                id="localizacao-url"
+                type="url"
+                placeholder="Cole aqui o link do Google Maps"
+              >
+            </div>
+          </div>
+
+          <div
+            class="grade"
+            style="margin-top:15px"
+          >
+            <div>
+              <label for="data-inicio">Início</label>
+              <input
+                id="data-inicio"
+                type="date"
+                required
+              >
+            </div>
+
+            <div>
+              <label for="data-fim-prevista">
+                Término previsto
+              </label>
+
+              <input
+                id="data-fim-prevista"
+                type="date"
+                required
+              >
+            </div>
+            <div class="campo-largo">
+              <label for="observacoes-obra">
+                Observações da obra
+              </label>
+
+              <textarea
+                id="observacoes-obra"
+                maxlength="2000"
+                placeholder="Orientações e informações específicas desta obra"
+              ></textarea>
+            </div>
+
+            <input
+              id="formacao-equipe"
+              type="hidden"
+            >
+          </div>
+        </section>
+
+        <div id="obras-adicionais"></div>
+
+        <div class="acoes" style="margin-bottom:18px">
+          <button id="adicionar-obra" class="secundario" type="button">+ Adicionar outra obra</button>
+        </div>
+
+        <section class="card">
+          <h2>
+            <span class="passo">2</span>Equipe / pessoas
+          </h2>
+          <label class="opcao"><input id="equipe-terceirizada" type="checkbox">Equipe terceirizada</label>
+          <p id="aviso-equipe-terceirizada" class="subtitulo" hidden>Equipe terceirizada: líder interno não é exigido. Integrantes internos são opcionais.</p>
+
+          <div class="grade">
+            <div>
+              <label for="formacao-lider">Líder</label>
+
+              <select
+                id="formacao-lider"
+                required
+              ></select>
+            </div>
+
+            <div>
+              <label for="pesquisa-integrante">
+                Pesquisar integrante
+              </label>
+
+              <input
+                id="pesquisa-integrante"
+                type="search"
+                placeholder="Digite o nome"
+              >
+            </div>
+
+            <div class="campo-largo">
+              <label>Integrantes</label>
+
+              <div
+                id="lista-integrantes"
+                class="opcoes selecao-box"
+              ></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="passo">3</span>Terceirizados / Diaristas</h2>
+          <p class="subtitulo">Cadastre uma vez e selecione para esta escalação ou para as próximas. Terceirizados não entram nos relatórios de ponto.</p>
+          <div class="grade">
+            <div>
+              <label for="nome-terceirizado">Nome do terceirizado</label>
+              <input id="nome-terceirizado" maxlength="150" autocomplete="off" placeholder="Nome completo">
+            </div>
+            <div class="acoes">
+              <button id="cadastrar-terceirizado" class="primario" type="button">Cadastrar terceirizado</button>
+            </div>
+            <div class="campo-largo">
+              <label>Selecionar terceirizados cadastrados</label>
+              <div id="lista-terceirizados-formacao" class="opcoes selecao-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span class="passo">4</span>Veículos
+          </h2>
+          <label class="opcao"><input id="veiculo-terceirizado" type="checkbox">Veículo terceirizado</label>
+          <p id="aviso-veiculo-terceirizado" class="subtitulo" hidden>Veículo terceirizado: sem vínculo com veículos internos e sem análise Khronos nesta escalação.</p>
+
+          <p class="subtitulo">
+            Escolha um ou mais veículos. O primeiro marcado será o
+            principal para o rastreador.
+          </p>
+          <label for="pesquisa-veiculo">Pesquisar veículo</label>
+          <input id="pesquisa-veiculo" type="search" placeholder="Digite parte da placa" autocomplete="off">
+
+          <div
+            id="lista-veiculos-formacao"
+            class="opcoes selecao-box"
+          ></div>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span class="passo">5</span>Observações gerais
+          </h2>
+
+          <textarea
+            id="observacoes"
+            maxlength="2000"
+            placeholder="Equipamentos, hospedagem, orientações ou outras informações importantes"
+          ></textarea>
+
+          <div class="acoes">
+            <button
+              id="salvar-escalacao"
+              class="primario"
+              type="submit"
+            >
+              Salvar escalação
+            </button>
+
+            <button id="salvar-rascunho" class="secundario" type="submit">Salvar rascunho</button>
+
+            <button
+              id="limpar-formulario"
+              class="secundario"
+              type="button"
+            >
+              Limpar
+            </button>
+          </div>
+        </section>
+      </form>
+    </section>
+
+    <section
+      id="painel-escalacoes"
+      class="painel"
+      hidden
+    >
+      <section class="card">
+        <h2>Escalações cadastradas</h2>
+
+        <p class="subtitulo">
+  Por padrão, são exibidas apenas as escalações da semana atual.
+  Escolha outro período para consultar programações anteriores ou futuras.
+</p>
+
+<div class="filtros filtros-periodo">
+  <div>
+    <label for="filtro-data-inicio">De</label>
+
+    <input
+      id="filtro-data-inicio"
+      type="date"
+    >
+  </div>
+
+  <div>
+    <label for="filtro-data-fim">Até</label>
+
+    <input
+      id="filtro-data-fim"
+      type="date"
+    >
+  </div>
+
+  <button
+    id="buscar-periodo-escalacoes"
+    class="primario"
+    type="button"
+  >
+    Buscar período
+  </button>
+
+  <button
+    id="semana-atual-escalacoes"
+    class="secundario"
+    type="button"
+  >
+    Semana atual
+  </button>
+</div>
+
+        <div class="filtros">
+          <div>
+            <label for="filtro-texto">Pesquisar</label>
+
+            <input
+              id="filtro-texto"
+              type="search"
+              placeholder="Obra, equipe, serviço, cliente ou líder"
+            >
+          </div>
+
+          <div>
+            <label for="filtro-situacao">Execução</label>
+
+            <select id="filtro-situacao">
+              <option value="">Todas, exceto canceladas</option>
+              <option value="PLANEJADA">Planejada</option>
+              <option value="EM_ANDAMENTO">Em andamento</option>
+              <option value="PAUSADA">Pausada</option>
+              <option value="CONCLUIDA">Concluída</option>
+              <option value="CANCELADA">Cancelada</option>
+            </select>
+          </div>
+        </div>
+
+        <div
+          id="lista-formacoes"
+          class="lista-escalacoes"
+        ></div>
+      </section>
+    </section>
+
+    <section
+  id="painel-comunicacao"
+  class="painel"
+  hidden
+>
+  <section class="card">
+    <div class="escala-topo">
+      <div>
+        <h2>Programação das equipes</h2>
+
+        <p class="subtitulo">
+          Confira as escalações salvas e envie a programação
+          às equipes quando necessário.
+        </p>
+      </div>
+
+      <div class="acoes">
+        <button
+          id="copiar-whatsapp-operacional"
+          class="sucesso"
+          type="button"
+        >
+          Copiar para WhatsApp
+        </button>
+
+        <button
+          id="imprimir-comunicacao-operacional"
+          class="primario"
+          type="button"
+        >
+          Imprimir
+        </button>
+      </div>
+    </div>
+
+    <div class="grade">
+      <div>
+        <label for="comunicacao-inicio">
+          Início da semana
+        </label>
+
+        <input
+          id="comunicacao-inicio"
+          type="date"
+          required
+        >
+      </div>
+
+      <div>
+        <label for="comunicacao-fim">
+          Fim da semana
+        </label>
+
+        <input
+          id="comunicacao-fim"
+          type="date"
+          required
+        >
+      </div>
+    </div>
+  </section>
+
+  <section class="card comunicacao-impressao">
+    <h2>Escalações para comunicar</h2>
+
+    <div
+      id="lista-comunicacao-operacional"
+      class="lista-escalacoes"
+    ></div>
+  </section>
+
+  <section class="card">
+    <h2>Resumo para WhatsApp</h2>
+
+    <p class="subtitulo">
+      O texto considera somente as escalações salvas
+      e não canceladas nesta semana.
+    </p>
+
+    <textarea
+      id="resumo-whatsapp-operacional"
+      rows="16"
+      readonly
+    ></textarea>
+  </section>
+</section>
+    <dialog id="confirmar-encerramento" class="obras-seletor-dialog" aria-labelledby="titulo-encerramento" aria-describedby="aviso-encerramento">
+      <h2 id="titulo-encerramento">Encerrar com obras pendentes?</h2>
+      <p id="aviso-encerramento"></p><ul id="pendencias-encerramento"></ul>
+      <div class="acoes">
+        <button type="button" class="secundario" id="revisar-encerramento" autofocus>Voltar e revisar</button>
+        <button type="button" class="perigo" id="aceitar-encerramento">Encerrar com obras pendentes</button>
+      </div>
+    </dialog>
+    <dialog id="resultados-etapas" class="obras-seletor-dialog" aria-labelledby="titulo-resultados-etapas">
+      <form id="form-resultados-etapas">
+        <h2 id="titulo-resultados-etapas">Resultado real de cada obra</h2>
+        <p>O resultado vale somente para esta obra. Use ‘Parcialmente concluída’ apenas quando esta mesma obra ainda precisar de outra etapa. Use ‘Não executada’ quando a obra não foi realizada e deve voltar ao Planejamento.</p>
+        <div id="campos-resultados-etapas"></div>
+        <label id="campo-data-conclusao">Data final<input type="date" id="data-conclusao" required></label>
+        <label id="campo-justificativa-retificacao" hidden>Justificativa da retificação — explique o erro e a correção<textarea id="justificativa-retificacao" minlength="10" maxlength="2000"></textarea></label>
+        <label class="opcao"><input id="confirmar-entrega-parcial" type="checkbox">Confirmo transformar as entregas únicas marcadas como parciais em entregas de múltiplas etapas.</label>
+        <p id="erro-resultados-etapas" role="alert"></p>
+        <div class="acoes"><button type="button" class="secundario" id="cancelar-resultados-etapas">Cancelar</button><button class="primario" type="submit" id="salvar-resultados-etapas">Revisar e confirmar</button></div>
+      </form>
+    </dialog>
+    <dialog id="exclusao-segura" class="obras-seletor-dialog" aria-labelledby="titulo-exclusao-segura">
+      <form id="form-exclusao-segura">
+        <h2 id="titulo-exclusao-segura">Excluir definitivamente</h2>
+        <div class="grade"><div><label for="escopo-exclusao">O que excluir?</label><select id="escopo-exclusao"><option value="ISOLADA">Somente esta escalação</option><option value="CADEIA">Cadeia de uma obra: entregas e montagens</option></select></div>
+          <div><label for="obra-cadeia-exclusao">Obra da cadeia</label><select id="obra-cadeia-exclusao"></select></div></div>
+        <div id="previa-exclusao" aria-live="polite"></div>
+        <p><label class="opcao"><input id="confirmar-efeitos-exclusao" type="checkbox" required>Conferi todos os efeitos da exclusão irreversível descritos acima.</label></p>
+        <label for="palavra-exclusao">Digite exatamente EXCLUIR</label><input id="palavra-exclusao" required pattern="EXCLUIR" autocomplete="off">
+        <p id="erro-exclusao" role="alert"></p>
+        <div class="acoes"><button class="secundario" type="button" id="cancelar-exclusao">Cancelar</button><button class="perigo" type="submit" id="executar-exclusao" disabled>Excluir definitivamente</button></div>
+      </form>
+    </dialog>
+    <dialog id="seletor-obras-planejadas" class="obras-seletor-dialog" aria-labelledby="titulo-seletor-obras">
+      <div class="escala-topo"><h2 id="titulo-seletor-obras">Selecionar obra planejada</h2><button type="button" class="secundario" id="fechar-seletor-obras" aria-label="Fechar seletor de obras">Fechar</button></div>
+      <label for="seletor-obras-busca">Buscar cliente, serviço ou localização</label><input id="seletor-obras-busca" type="search" placeholder="Digite para encontrar" autocomplete="off">
+      <p id="seletor-obras-periodo" aria-live="polite"></p><div id="seletor-obras-lista"></div>
+    </dialog>
+  </main>
+    </div>
+
+      </div>
+
+  <script>
+    const estado = {
+      equipes: [],
+      veiculos: [],
+      funcionarios: [],
+      terceirizados: [],
+      formacoes: [],
+      formacoesComunicacao: [],
+      editandoId: null,
+      veiculosSelecionados: [],
+      obrasPlanejadas: [],
+      obrasDisponiveis: [],
+      editandoObraPlanejada: null,
+      cardSelecionandoObra: null,
+    };
+
+    const $ = (seletor) =>
+      document.querySelector(seletor);
+
+    const SERVICOS_PADRAO = [
+      "CISTERNA", "CISTERNA FUNDO", "CISTERNA COBERTURA", "ESTERQUEIRA",
+      "BIODIGESTOR FUNDO", "BIODIGESTOR COBERTURA", "LAGOA",
+      "BIODIGESTOR", "CALHA", "ENCANAMENTO", "CONSERTO", "PENDÊNCIA", "ENTREGA", "PONTALETES", "ATERRO",
+    ];
+
+    const servicosAnteriores = new WeakMap();
+    function preencherServicoPrincipal(card, obra = {}) {
+      const campo = campoDaObra(card, "servico");
+      campo.value = obra.servico || descricaoServicos(obra) || "";
+      servicosAnteriores.delete(campo);
+      if (obra.servicos?.length) servicosAnteriores.set(campo, {
+        valor: campo.value.trim().toLocaleUpperCase("pt-BR"),
+        servicos: obra.servicos.map((item) => ({ ...item })),
+      });
+      const aviso = card.querySelector("[data-servicos-anteriores]");
+      aviso.hidden = !obra.servicos?.length;
+      aviso.textContent = obra.servicos?.length
+        ? `Serviços já registrados: ${descricaoServicos(obra)}. Mantidos enquanto o serviço principal não for alterado.` : "";
+    }
+
+    function dadosServicoPrincipal(campo) {
+      const servico = campo.value.trim();
+      if (!servico) throw new Error("Informe o serviço principal de cada obra.");
+      const anterior = servicosAnteriores.get(campo);
+      return { servico, ...(anterior?.valor === servico.toLocaleUpperCase("pt-BR")
+        ? { servicos: anterior.servicos.map((item) => ({ ...item })) } : {}) };
+    }
+
+    function descricaoServicos(obra) {
+      return obra.servicos?.length
+        ? obra.servicos.map((item) => `${item.quantidade} ${item.nome}`).join(", ")
+        : obra.servico;
+    }
+
+    function descricaoVeiculos(item) {
+      return item.veiculoTerceirizado ? "Veículo terceirizado" : (item.veiculos || []).map(v=>v.placa).join(", ");
+    }
+    function descricaoLider(item) {
+      return item.equipeTerceirizada ? "Equipe terceirizada" : item.liderNome || "Líder não informado";
+    }
+
+    function escapar(valor) {
+      return String(valor ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatarData(data) {
+      return data
+        ? data.split("-").reverse().join("/")
+        : "Sem previsão";
+    }
+
+    function dataLocalIso(data = new Date()) {
+      const ano = data.getFullYear();
+
+      const mes = String(
+        data.getMonth() + 1
+      ).padStart(2, "0");
+
+      const dia = String(
+        data.getDate()
+      ).padStart(2, "0");
+
+      return `${ano}-${mes}-${dia}`;
+    }
+
+  function segundaSemanaAtual() {
+    const data = new Date();
+
+    const diaSemana =
+    data.getDay();
+
+    const dias =
+    diaSemana === 0
+      ? -6
+      : 1 - diaSemana;
+
+    data.setDate(
+    data.getDate() + dias
+    );
+
+  return data;
+}
+
+    function mostrarMensagem(
+      texto,
+      tipo = "sucesso"
+    ) {
+      const elemento = $("#mensagem");
+
+      elemento.textContent = texto;
+
+      elemento.className =
+        `mensagem ${
+          tipo === "erro"
+            ? "erro-msg"
+            : "sucesso-msg"
+        }`;
+
+      elemento.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+
+      clearTimeout(mostrarMensagem.tempo);
+
+      mostrarMensagem.tempo = setTimeout(
+        () => elemento.className = "mensagem",
+        6000
+      );
+    }
+
+    async function requisitar(
+      url,
+      opcoes = {}
+    ) {
+      const resposta = await fetch(
+        url,
+        opcoes
+      );
+
+      const resultado = await resposta
+        .json()
+        .catch(() => ({}));
+
+      if (!resposta.ok) {
+        const erro = new Error(
+          resultado.erro ||
+            "Não foi possível concluir a operação."
+        );
+
+        erro.resultado = resultado;
+
+        throw erro;
+      }
+
+      return resultado;
+    }
+
+    function abrirPainel(nome) {
+      document
+        .querySelectorAll(".painel")
+        .forEach((painel) => {
+          painel.hidden = true;
+        });
+
+      document
+        .querySelectorAll(".aba")
+        .forEach((aba) => {
+          aba.classList.remove("ativa");
+        });
+
+      $(`#painel-${nome}`).hidden = false;
+
+      if (nome === "comunicacao") {
+  carregarComunicacaoOperacional()
+    .catch((erro) => {
+      mostrarMensagem(
+        erro.message,
+        "erro"
+      );
+    });
+}
+      if (nome === "obras-semana") carregarObrasSemana().catch((erro) => mostrarMensagem(erro.message, "erro"));
+      if (nome === "planejamento") atualizarDisponibilidadePlanejadas();
+
+      document
+        .querySelector(
+          `[data-painel="${nome}"]`
+        )
+        .classList.add("ativa");
+    }
+
+    function preencherPeriodoPadrao(hoje = new Date()) {
+      if (estado.editandoId || $("#obra-primeira").dataset.planejadaId || $("#obra-primeira").dataset.equipeExtra
+        || $("#data-inicio").value || $("#data-fim-prevista").value) return;
+      const partes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(hoje);
+      const parte = tipo => Number(partes.find(p => p.type === tipo).value);
+      const inicio = new Date(Date.UTC(parte('year'), parte('month') - 1, parte('day') + 1));
+      const sexta = new Date(inicio);
+      sexta.setUTCDate(inicio.getUTCDate() + (5 - inicio.getUTCDay() + 7) % 7);
+      $("#data-inicio").value = inicio.toISOString().slice(0,10);
+      $("#data-fim-prevista").value = sexta.toISOString().slice(0,10);
+    }
+
+    function definirPeriodoEscalacoes(
+  segunda = segundaSemanaAtual()
+) {
+  const sexta = new Date(segunda);
+
+  sexta.setDate(
+    segunda.getDate() + 4
+  );
+
+  $("#filtro-data-inicio").value =
+    dataLocalIso(segunda);
+
+  $("#filtro-data-fim").value =
+    dataLocalIso(sexta);
+}
+
+    function definirSemanaComunicacao(
+  segunda = segundaSemanaAtual()
+) {
+  const sexta = new Date(segunda);
+
+  sexta.setDate(
+    segunda.getDate() + 4
+  );
+
+  $("#comunicacao-inicio").value =
+    dataLocalIso(segunda);
+
+  $("#comunicacao-fim").value =
+    dataLocalIso(sexta);
+}
+
+function escalacoesAprovadasComunicacao() {
+  return estado.formacoesComunicacao.filter(
+    (item) =>
+      ["LIBERADA", "APROVADA"].includes(item.statusAprovacao) &&
+      item.situacaoExecucao !==
+        "CANCELADA"
+  );
+}
+
+function renderizarComunicacaoOperacional() {
+  const itens =
+    escalacoesAprovadasComunicacao();
+
+  $("#lista-comunicacao-operacional").innerHTML =
+    itens
+      .map((item) => {
+        const veiculos = descricaoVeiculos(item);
+
+        const integrantes = item.integrantes
+          .map(
+            (pessoa) => pessoa.nome
+          )
+          .join(", ");
+
+        return `
+          <article class="escalacao aprovada">
+            <div class="escala-topo">
+              <div>
+                <h3>
+                  ${escapar(
+                    `Escalação #${item.id} · ${obrasDoItem(item).length} ${obrasDoItem(item).length === 1 ? "obra" : "obras"}`
+                  )}
+                </h3>
+
+                ${item.obras?.length > 1 ? "" : `
+                <p>
+                  ${escapar(
+                    item.contratante ||
+                      "Contratante não informado"
+                  )}
+                  ${
+                    item.localizacaoNome
+                      ? ` · ${escapar(
+                          item.localizacaoNome
+                        )}`
+                      : ""
+                  }
+                </p>
+                `}
+              </div>
+
+              <div class="tags">
+                <span class="tag tag-verde">
+                  Salva
+                </span>
+              </div>
+            </div>
+
+            <div class="detalhes">
+              ${listaObrasHtml(item)}
+              <div class="detalhe">
+                <span>Período</span>
+                <strong>
+                  ${formatarData(item.dataInicio)}
+                  a
+                  ${formatarData(
+                    item.dataFimPrevista
+                  )}
+                </strong>
+              </div>
+
+              <div class="detalhe">
+                <span>Líder</span>
+                <strong>
+                  ${escapar(descricaoLider(item))}
+                </strong>
+              </div>
+
+              <div class="detalhe">
+                <span>Veículos</span>
+                <strong>
+                  ${escapar(veiculos || "-")}
+                </strong>
+              </div>
+
+              <div class="detalhe">
+                <span>Localização</span>
+                <strong>
+                  ${
+                    item.localizacaoNome
+                      ? escapar(item.localizacaoNome)
+                      : "-"
+                  }
+                </strong>
+              </div>
+
+              <div class="detalhe detalhe-largo">
+                <span>Integrantes</span>
+                <strong>
+                  ${escapar(integrantes || "-")}
+                </strong>
+              </div>
+              ${item.terceirizados?.length ? `<div class="detalhe detalhe-largo"><span>Terceirizados / diaristas</span><strong>${escapar(item.terceirizados.map((pessoa) => pessoa.nome).join(", "))}</strong></div>` : ""}
+            </div>
+
+            ${item.observacoes ? `
+              <p class="subtitulo" style="margin:14px 0 0; white-space:pre-wrap"><strong>Observações gerais:</strong> ${escapar(item.observacoes)}</p>
+            ` : ""}
+
+            <div class="acoes nao-imprimir">
+              <button
+                type="button"
+                class="pequeno secundario"
+                data-acao-comunicacao="copiar"
+                data-id="${item.id}"
+              >
+                Copiar esta escalação
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("") ||
+    `
+      <div class="vazio">
+        Nenhuma escalação salva para comunicar neste período.
+      </div>
+    `;
+
+  $("#resumo-whatsapp-operacional").value =
+    gerarResumoComunicacao();
+}
+
+function gerarResumoComunicacao() {
+  const itens =
+    escalacoesAprovadasComunicacao();
+
+  if (!itens.length) {
+    return "Nenhuma escalação salva para comunicar.";
+  }
+
+  return itens.map(textoEscalacaoComunicacao).join("\n\n--------------------\n\n");
+}
+
+function caixaAltaWhatsApp(texto) {
+  return texto.split(/(https?:\/\/[^\s<>]+)/gi).map(parte => /^https?:\/\//i.test(parte) ? parte : parte.toLocaleUpperCase('pt-BR')).join('');
+}
+
+// Apenas a mensagem de campo usa leitura normal; cadastros e cards permanecem completos.
+function leituraOperacional(valor) {
+  const texto = String(valor || '').trim();
+  return texto.split(/(https?:\/\/[^\s<>]+)/gi).map(parte => {
+    if (/^https?:\/\//i.test(parte) || parte !== parte.toLocaleUpperCase('pt-BR')) return parte;
+    return parte.toLocaleLowerCase('pt-BR').replace(/(^|\n)(\s*)(\p{L})/gu,
+      (_, inicio, espaco, letra) => inicio + espaco + letra.toLocaleUpperCase('pt-BR'));
+  }).join('');
+}
+
+function nomesComunicacao(item) {
+  const pessoas = [
+    ...(item.liderNome && (!item.equipeTerceirizada || item.liderId) ? [{ id: item.liderId, nome: item.liderNome, propria: true }] : []),
+    ...(item.integrantes || []).map(p => ({ ...p, propria: true })),
+    ...(item.terceirizados || []),
+  ];
+  const ids = new Set(), nomes = new Set();
+  const primeiros = pessoas.flatMap(pessoa => {
+    const nome = String(pessoa.nome || '').trim();
+    const chave = nome.toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
+    const id = pessoa.id ? (pessoa.propria ? 'propria:' : 'terceira:') + pessoa.id : null;
+    if (!nome || nomes.has(chave) || id && ids.has(id)) return [];
+    nomes.add(chave);
+    if (id) ids.add(id);
+    const primeiro = nome.split(/\s+/)[0].toLocaleLowerCase('pt-BR');
+    return [primeiro.charAt(0).toLocaleUpperCase('pt-BR') + primeiro.slice(1)];
+  });
+  if (!primeiros.length) return item.equipeTerceirizada ? 'Equipe terceirizada' : 'Equipe';
+  return primeiros.length === 1 ? primeiros[0]
+    : primeiros.slice(0, -1).join(', ') + ' e ' + primeiros.at(-1);
+}
+
+function periodoComunicacao(obra) {
+  const inicio = obra.dataInicio, fim = obra.dataFimPrevista;
+  if (!inicio && !fim) return '';
+  if (!inicio || !fim || inicio === fim) return 'Período: ' + formatarData(inicio || fim);
+  const mesmoAno = inicio.slice(0, 4) === fim.slice(0, 4);
+  const data = iso => mesmoAno ? formatarData(iso).slice(0, 5) : formatarData(iso);
+  return 'Período: ' + data(inicio) + ' a ' + data(fim);
+}
+
+function textoEscalacaoComunicacao(item) {
+  const obras = obrasDoItem(item);
+  const periodoIgual = obras.every(obra => obra.dataInicio === obras[0].dataInicio && obra.dataFimPrevista === obras[0].dataFimPrevista);
+  const blocos = obras.map(obra => {
+    const partes = [obra.nome || descricaoServicos(obra), obra.contratante, obra.localizacaoNome]
+      .map(leituraOperacional).filter(Boolean);
+    const unicas = partes.filter((parte, i) => partes.findIndex(p => p.toLocaleLowerCase('pt-BR') === parte.toLocaleLowerCase('pt-BR')) === i);
+    return [unicas.join(' — '), !periodoIgual ? periodoComunicacao(obra) : '', leituraOperacional(obra.observacoes)]
+      .filter(Boolean).join('\n');
+  });
+  return ['Opa, ' + nomesComunicacao(item) + '!', periodoIgual ? periodoComunicacao(obras[0]) : '',
+    ...blocos, leituraOperacional(item.observacoes)].filter(Boolean).join('\n\n');
+}
+
+function resumoIndividualComunicacao(item) {
+  return textoEscalacaoComunicacao(item);
+}
+
+async function copiarTextoComunicacao(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = texto;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    try {
+      area.select();
+      if (!document.execCommand("copy")) {
+        throw new Error("Não foi possível copiar automaticamente. Selecione o texto do resumo e copie manualmente.");
+      }
+    } finally {
+      area.remove();
+    }
+  }
+}
+
+async function carregarComunicacaoOperacional() {
+  const inicio =
+    $("#comunicacao-inicio").value;
+
+  const fim =
+    $("#comunicacao-fim").value;
+
+  if (!inicio || !fim) {
+    return;
+  }
+
+  const resultado = await requisitar(
+    `/api/formacoes/periodo/${inicio}/${fim}`
+  );
+
+  estado.formacoesComunicacao =
+    resultado.formacoes;
+
+  renderizarComunicacaoOperacional();
+}
+
+async function copiarResumoComunicacao() {
+  try {
+    await copiarTextoComunicacao(gerarResumoComunicacao());
+    mostrarMensagem(
+      "Resumo copiado. Agora é só colar no WhatsApp."
+    );
+  } catch {
+    mostrarMensagem(
+      "Não foi possível copiar automaticamente. Selecione o texto do resumo e copie manualmente.",
+      "erro"
+    );
+  }
+}
+
+        function renderizarSeletores(formacao = null) {
+      const equipesAtivas =
+        estado.equipes.filter(
+          (item) => item.ativo || item.id === formacao?.equipeId
+        );
+
+      const veiculosAtivos =
+        estado.veiculos.filter(
+          (item) => item.ativo || formacao?.veiculos.some((veiculo) => veiculo.id === item.id)
+        );
+
+      const funcionariosAtivos =
+        estado.funcionarios.filter(
+          (item) => item.ativo || formacao?.integrantes.some((pessoa) => pessoa.id === item.id)
+        );
+
+      const equipeTecnica = equipesAtivas.find((equipe) => equipe.id === formacao?.equipeId) || equipesAtivas[0];
+
+      if (!equipeTecnica) {
+        throw new Error(
+          "Nenhuma equipe técnica ativa foi encontrada."
+        );
+      }
+
+      $("#formacao-equipe").value =
+        String(equipeTecnica.id);
+
+      $("#formacao-lider").innerHTML =
+        `<option value="">
+          Selecione o líder
+        </option>` +
+        funcionariosAtivos
+          .map(
+            (item) => `
+              <option value="${item.id}">
+                ${escapar(item.nome)}
+              </option>
+            `
+          )
+          .join("");
+
+      $("#lista-veiculos-formacao").innerHTML =
+        veiculosAtivos
+          .map(
+            (item) => `
+              <label class="opcao" data-placa="${escapar(item.placa)}">
+                <input
+                  type="checkbox"
+                  name="veiculo-formacao"
+                  value="${item.id}"
+                >
+
+                <span>
+                  <strong>${escapar(item.placa)}</strong>
+
+                  <small>
+                    ${escapar(
+                      item.descricao ||
+                        "Sem descrição"
+                    )}
+                  </small>
+                </span>
+              </label>
+            `
+          )
+          .join("") ||
+        `<div class="vazio">
+          Cadastre um veículo ativo.
+        </div>`;
+      filtrarVeiculos();
+
+      $("#lista-integrantes").innerHTML =
+        funcionariosAtivos
+          .map(
+            (item) => `
+              <label
+                class="opcao"
+                data-nome="${escapar(
+                  item.nome.toLowerCase()
+                )}"
+              >
+                <input
+                  type="checkbox"
+                  name="integrante"
+                  value="${item.id}"
+                >
+
+                <span>
+                  ${escapar(item.nome)}
+
+                  <small>
+                    Folha ${
+                      escapar(
+                        item.numeroFolha || "-"
+                      )
+                    }
+                  </small>
+                </span>
+              </label>
+            `
+          )
+          .join("");
+      renderizarTerceirizados();
+      filtrarIntegrantes();
+    }
+
+    function renderizarTerceirizados() {
+      $("#lista-terceirizados-formacao").innerHTML = estado.terceirizados.map((item) => `
+        <label class="opcao"><input type="checkbox" name="terceirizado-formacao" value="${item.id}">
+          <span>${escapar(item.nome)}</span></label>`).join("") || '<div class="vazio">Nenhum terceirizado cadastrado.</div>';
+    }
+
+    const nomesSituacao = {
+      PLANEJADA: "Planejada",
+      EM_ANDAMENTO: "Em andamento",
+      PAUSADA: "Pausada",
+      CONCLUIDA: "Concluída",
+      CANCELADA: "Cancelada",
+    };
+
+    const formacoesEmAtualizacao = new Set();
+
+    function botoesFormacao(item) {
+      if (item.situacaoExecucao === "CANCELADA") return `<button class="pequeno perigo" type="button" data-exclusao-segura="${item.id}">Excluir com prévia</button>`;
+
+      const botoes = [];
+      botoes.push(`<button class="pequeno secundario" data-acao="copiar" data-id="${item.id}">Copiar esta escalação</button>`);
+      if (item.statusAprovacao === "RASCUNHO") {
+        obrasDoItem(item).forEach((_, indice) => botoes.push(`<button class="pequeno secundario" data-acao="aproveitar" data-obra-indice="${indice}" data-id="${item.id}">Aproveitar cliente e localização${obrasDoItem(item).length > 1 ? ` da obra ${indice + 1}` : ""}</button>`));
+      }
+
+      if (
+        ["LIBERADA", "APROVADA"].includes(item.statusAprovacao) &&
+        item.situacaoExecucao ===
+          "PLANEJADA"
+      ) {
+        botoes.push(`
+          <button
+            class="pequeno sucesso"
+            data-acao="situacao"
+            data-situacao="EM_ANDAMENTO"
+            data-id="${item.id}"
+          >
+            Iniciar serviço
+          </button>
+        `);
+      }
+
+      if (
+        item.situacaoExecucao ===
+        "EM_ANDAMENTO"
+      ) {
+        botoes.push(`
+          <button
+            class="pequeno secundario"
+            data-acao="situacao"
+            data-situacao="PAUSADA"
+            data-id="${item.id}"
+          >
+            Pausar
+          </button>
+        `);
+
+
+      }
+
+      if (
+        item.situacaoExecucao ===
+        "PAUSADA"
+      ) {
+        botoes.push(`
+          <button
+            class="pequeno sucesso"
+            data-acao="situacao"
+            data-situacao="EM_ANDAMENTO"
+            data-id="${item.id}"
+          >
+            Retomar
+          </button>
+        `);
+      }
+
+      if (
+        ![
+          "CONCLUIDA",
+          "CANCELADA",
+        ].includes(
+          item.situacaoExecucao
+        )
+      ) {
+        botoes.push(`<button class="pequeno primario" data-acao="editar" data-id="${item.id}">Editar escalação</button>`);
+
+        botoes.push(`
+          <button
+            class="pequeno perigo"
+            data-acao="situacao"
+            data-situacao="CANCELADA"
+            data-id="${item.id}"
+          >
+            Cancelar
+          </button>
+        `);
+      }
+
+      if (["LIBERADA","APROVADA"].includes(item.statusAprovacao) && !["CONCLUIDA","CANCELADA"].includes(item.situacaoExecucao)) {
+        botoes.push(`
+          <button
+            class="pequeno sucesso"
+            data-acao="encerrar"
+            data-id="${item.id}"
+          >
+            Concluir escalação
+          </button>
+        `);
+      }
+      if (item.situacaoExecucao === "CONCLUIDA") botoes.push(`<button type="button" class="pequeno secundario" data-resultados-etapas="${item.id}">Retificar resultado</button>`);
+      botoes.push(`<button class="pequeno perigo" type="button" data-exclusao-segura="${item.id}">Excluir com prévia</button>`);
+      return botoes.join("").replaceAll("<button", formacoesEmAtualizacao.has(item.id) ? "<button disabled" : "<button");
+    }
+
+    function renderizarFormacoes() {
+      const texto =
+        $("#filtro-texto")
+          .value
+          .trim()
+          .toLowerCase();
+
+      const situacao =
+        $("#filtro-situacao").value;
+
+      const itens =
+        estado.formacoes.filter(
+          (item) => {
+            const conteudo = [
+              String(item.id),
+              item.equipeNome,
+              item.servico,
+              item.contratante,
+              item.liderNome,
+              item.observacoes,
+              ...(item.terceirizados || []).map((pessoa) => pessoa.nome),
+              ...obrasDoItem(item).flatMap((obra) => [
+                obra.nome,
+                obra.servico,
+                ...(obra.servicos || []).map((servico) => servico.nome),
+                obra.contratante,
+                obra.localizacaoNome,
+                obra.localizacaoUrl,
+                obra.observacoes,
+              ]),
+            ]
+              .join(" ")
+              .toLowerCase();
+
+            return (
+              (!texto ||
+                conteudo.includes(texto)) &&
+              (situacao
+                ? item.situacaoExecucao === situacao
+                : item.situacaoExecucao !== "CANCELADA")
+            );
+          }
+        ).sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || "") || b.id - a.id);
+
+      $("#lista-formacoes").innerHTML =
+        itens
+          .map((item) => {
+            const veiculos = descricaoVeiculos(item);
+
+            const integrantes =
+              item.integrantes
+                .map(
+                  (pessoa) =>
+                    pessoa.nome
+                )
+                .join(", ");
+
+            const classe =
+              ["LIBERADA", "APROVADA"].includes(item.statusAprovacao)
+                ? "aprovada"
+                : item.statusAprovacao ===
+                  "AGUARDANDO_APROVACAO"
+                ? "aguardando"
+                : item.statusAprovacao ===
+                  "REJEITADA"
+                ? "rejeitada"
+                : "rascunho";
+
+            const classeExecucao =
+              item.situacaoExecucao ===
+              "CANCELADA"
+                ? "cancelada"
+                : "";
+
+            return `
+              <article
+                class="escalacao ${classe} ${classeExecucao}"
+              >
+                <div class="escala-topo">
+                  <div>
+                    <h3>
+                      ${escapar(
+                        `Escalação #${item.id} · ${obrasDoItem(item).length} ${obrasDoItem(item).length === 1 ? "obra" : "obras"}`
+                      )}
+                    </h3>
+
+                    ${item.obras?.length > 1 ? "" : `
+                    <p>
+                      ${escapar(
+                        item.contratante ||
+                          "Contratante não informado"
+                      )}
+                      ${
+                        item.localizacaoNome
+                          ? ` · ${escapar(item.localizacaoNome)}`
+                          : ""
+                      }
+                    </p>
+                    `}
+                  </div>
+
+                  <div class="tags">
+                    ${item.statusAprovacao === "RASCUNHO" ? '<span class="tag tag-cinza">Rascunho</span>' : ""}
+
+                    <span class="tag tag-status">
+                      ${
+                        nomesSituacao[
+                          item.situacaoExecucao
+                        ]
+                      }
+                    </span>
+                  </div>
+                </div>
+
+                <div class="detalhes">
+                  ${listaObrasHtml(item, true)}
+                  <div class="detalhe">
+                    <span>Período previsto</span>
+
+                    <strong>
+                      ${formatarData(
+                        item.dataInicio
+                      )}
+                      a
+                      ${formatarData(
+                        item.dataFimPrevista
+                      )}
+                    </strong>
+                  </div>
+
+                  <div class="detalhe">
+                    <span>Líder</span>
+                    <strong>
+                      ${escapar(descricaoLider(item))}
+                    </strong>
+                  </div>
+
+                  <div class="detalhe">
+                    <span>Veículos</span>
+                    <strong>
+                      ${escapar(veiculos || "-")}
+                    </strong>
+                  </div>
+
+                  <div class="detalhe">
+                    <span>Localização</span>
+
+                    <strong>
+                      ${
+                        item.localizacaoUrl
+                          ? `
+                            <a
+                              class="local-link"
+                              href="${escapar(
+                                item.localizacaoUrl
+                              )}"
+                              target="_blank"
+                              rel="noopener"
+                            >
+                              ${escapar(
+                                item.localizacaoNome ||
+                                  "Abrir mapa"
+                              )}
+                            </a>
+                          `
+                          : escapar(
+                            item.localizacaoNome ||
+                              "Não informada"
+                          )
+                      }
+                    </strong>
+                  </div>
+
+                  <div class="detalhe campo-largo">
+                    <span>Integrantes</span>
+                    <strong>
+                      ${escapar(integrantes)}
+                    </strong>
+                  </div>
+                  ${item.terceirizados?.length ? `<div class="detalhe campo-largo"><span>Terceirizados / diaristas</span><strong>${escapar(item.terceirizados.map((pessoa) => pessoa.nome).join(", "))}</strong></div>` : ""}
+                </div>
+
+                ${
+                  item.motivoRejeicao
+                    ? `
+                      <p style="color:#991b1b">
+                        <strong>
+                                                    Motivo da rejeição:
+                        </strong>
+                        ${escapar(
+                          item.motivoRejeicao
+                        )}
+                      </p>
+                    `
+                    : ""
+                }
+
+                ${
+                  item.observacoes
+                    ? `
+                      <p
+                        class="subtitulo"
+                        style="margin:14px 0 0"
+                      >
+                        <strong>Observações gerais:</strong>
+                        ${escapar(item.observacoes)}
+                      </p>
+                    `
+                    : ""
+                }
+
+                <div class="acoes">
+                  ${botoesFormacao(item)}
+                </div>
+              </article>
+            `;
+          })
+          .join("") ||
+        `<div class="vazio">
+          Nenhuma escalação encontrada.
+        </div>`;
+    }
+
+    function formacoesAtivas() {
+      return estado.formacoes.filter(
+        (item) =>
+          item.situacaoExecucao !==
+          "CANCELADA"
+      );
+    }
+
+    function atualizarResumos() {
+      $("#resumo-rascunhos").textContent =
+        formacoesAtivas().filter(
+          (item) =>
+            item.statusAprovacao ===
+            "RASCUNHO"
+        ).length;
+
+      $("#resumo-planejadas").textContent =
+        formacoesAtivas().filter(
+          (item) =>
+            ["LIBERADA", "APROVADA"].includes(item.statusAprovacao) && item.situacaoExecucao === "PLANEJADA"
+        ).length;
+
+      $("#resumo-concluidas").textContent =
+        formacoesAtivas().filter(
+          (item) =>
+            item.situacaoExecucao ===
+              "CONCLUIDA"
+        ).length;
+
+      $("#resumo-andamento").textContent =
+        formacoesAtivas().filter(
+          (item) =>
+            item.situacaoExecucao ===
+            "EM_ANDAMENTO"
+        ).length;
+    }
+
+    async function carregarTudo() {
+  const [
+    equipes,
+    veiculos,
+    funcionarios,
+    terceirizados,
+  ] = await Promise.all([
+    requisitar("/api/equipes"),
+    requisitar("/api/veiculos"),
+    requisitar("/api/funcionarios"),
+    requisitar("/api/terceirizados"),
+  ]);
+
+  estado.equipes =
+    equipes.equipes;
+
+  estado.veiculos =
+    veiculos.veiculos;
+
+  estado.funcionarios =
+    funcionarios.funcionarios;
+  estado.terceirizados = terceirizados.terceirizados;
+
+  if (!estado.editandoId) renderizarSeletores();
+
+  await carregarFormacoesDoPeriodo();
+}
+
+async function carregarFormacoesDoPeriodo() {
+  const inicio =
+    $("#filtro-data-inicio").value;
+
+  const fim =
+    $("#filtro-data-fim").value;
+
+  if (!inicio || !fim) {
+    return;
+  }
+
+  if (fim < inicio) {
+    throw new Error(
+      "A data final não pode ser anterior à data inicial."
+    );
+  }
+
+  const resultado = await requisitar(
+    `/api/formacoes/periodo/${inicio}/${fim}`
+  );
+
+  estado.formacoes =
+    resultado.formacoes;
+
+  renderizarFormacoes();
+  atualizarResumos();
+}
+
+    const nomesStatusObra = {
+      PENDENTE: "A escalar", PENDENTE_REESCALACAO: "Pendente de reescalação", PARCIALMENTE_ESCALADA: "Parcialmente escalada",
+      ESCALADA: "Equipe escalada", ADIADA: "Deixado para depois", CANCELADA: "Cancelado",
+    };
+    let obrasNaoConcluidas = [];
+    let pendenciasExpandidas = false;
+    function atualizarExpansaoPendencias() {
+      $("#conteudo-obras-nao-concluidas").hidden = !pendenciasExpandidas;
+      $("#alternar-obras-nao-concluidas").ariaExpanded = String(pendenciasExpandidas);
+      $("#alternar-obras-nao-concluidas").textContent = pendenciasExpandidas ? 'Ocultar obras não concluídas' : `Mostrar obras não concluídas (${obrasNaoConcluidas.length})`;
+    }
+    $("#alternar-obras-nao-concluidas").addEventListener('click', () => { pendenciasExpandidas = !pendenciasExpandidas; atualizarExpansaoPendencias(); });
+    function renderizarObrasNaoConcluidas() {
+      atualizarExpansaoPendencias();
+      const normalizar = valor => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+      const termo = normalizar($("#busca-obras-nao-concluidas").value.trim());
+      const obras = obrasNaoConcluidas.filter(o => normalizar([o.nome,o.servico,o.contratante,o.localizacaoNome,o.localizacaoUrl,o.observacoes,`#${o.formacaoId}`].join(" ")).includes(termo));
+      $("#lista-obras-nao-concluidas").innerHTML = obras.map(o => `<article class="obra-semana-card">
+        <h3>${escapar(o.nome || o.servico)} · ${escapar(o.contratante)}</h3>
+        <p>${escapar(o.servico)} · ${escapar(o.localizacaoNome || "Localização não informada")}</p>
+        ${o.localizacaoUrl ? `<p>${escapar(o.localizacaoUrl)}</p>` : ""}
+        ${o.observacoes ? `<p>${escapar(o.observacoes)}</p>` : ""}
+        <p><strong>${o.resultadoEtapa === "PARCIAL" ? "Etapa parcialmente executada — precisa de nova escalação" : "Obra não executada"}</strong> · ${o.tipoExecucao === "ENTREGA" ? "🚚 Entrega" : "🛠 Montagem / instalação"} · Escalação de origem #${o.formacaoId}<br>
+          <strong>ESCALAÇÃO DE ORIGEM: #${o.formacaoId}</strong><br>${formatarData(o.dataInicio)} a ${formatarData(o.dataFimPrevista)} · Encerrada em ${escapar(o.encerradaEm)}</p>
+        ${o.tentativas.length ? `<p>Reescalada em: ${o.tentativas.map(t => `#${t.formacaoId} (${escapar(t.situacaoExecucao)})`).join(", ")}</p>` : ""}
+        ${o.historicoResumo ? `<p>Histórico: ${escapar(o.historicoResumo)}</p>` : ""}
+        <button type="button" class="primario" data-reescalar-obra="${o.obraId}">Escalar novamente</button>
+      </article>`).join("") || `<p class="vazio">${obrasNaoConcluidas.length ? "Nenhuma pendência corresponde à busca." : "Não há obras não concluídas para reescalar."}</p>`;
+    }
+    $("#busca-obras-nao-concluidas").addEventListener("input", renderizarObrasNaoConcluidas);
+    function iniciarReescala(obra) {
+      limparFormulario();
+      renderizarSeletores();
+      const card = $("#obra-primeira");
+      for (const campo of ["nome", "servico", "contratante", "localizacaoNome", "localizacaoUrl", "observacoes"]) {
+        campoDaObra(card, campo).value = obra[campo] || "";
+      }
+      preencherServicoPrincipal(card, obra);
+      card.dataset.reescalaObraId = String(obra.obraId);
+      card.querySelector("[data-vinculo-planejada]").textContent = `Reescalação da obra #${obra.obraId} · escalação de origem #${obra.formacaoId}. Escolha equipe e recursos novos.`;
+      abrirPainel("planejamento");
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      campoDaObra(card, "servico").focus({ preventScroll: true });
+    }
+    $("#lista-obras-nao-concluidas").addEventListener("click", async evento => {
+      const botao = evento.target.closest("[data-reescalar-obra]");
+      if (!botao) return;
+      try {
+        const { obras } = await requisitar("/api/obras-nao-concluidas");
+        obrasNaoConcluidas = obras;
+        renderizarObrasNaoConcluidas();
+        const obra = obras.find(o => o.obraId === Number(botao.dataset.reescalarObra));
+        if (!obra) throw new Error("Pendência já atendida. A lista foi atualizada.");
+        if (formularioEscalacaoPreenchido() && !window.confirm("Iniciar nova escalação? Os campos atuais serão limpos; escolha equipe e recursos novos.")) return;
+        iniciarReescala(obra);
+      } catch (erro) { mostrarMensagem(erro.message, "erro"); }
+    });
+    let consultaObrasSemana = 0;
+    let consultaSeletorObras = 0;
+    const consultasDisponibilidade = new WeakMap();
+
+    async function carregarObrasSemana() {
+      const consulta = ++consultaObrasSemana;
+      $("#obras-semana-contador").textContent = "Carregando obras…";
+      try {
+        const [{ obras }, pendencias] = await Promise.all([requisitar("/api/obras-planejadas"), requisitar("/api/obras-nao-concluidas").catch(() => null)]);
+        if (consulta !== consultaObrasSemana) return;
+        if (pendencias) {
+          obrasNaoConcluidas = pendencias.obras;
+          renderizarObrasNaoConcluidas();
+        } else $("#lista-obras-nao-concluidas").innerHTML = '<p class="vazio">Não foi possível consultar as pendências. Atualize a lista para tentar novamente.</p>';
+        estado.obrasPlanejadas = obras;
+        renderizarObrasSemana();
+      } catch (erro) {
+        if (consulta === consultaObrasSemana) {
+          estado.obrasPlanejadas = [];
+          $("#lista-obras-semana").innerHTML = '<p class="vazio">Não foi possível carregar as obras. Tente buscar novamente.</p>';
+          $("#obras-semana-contador").textContent = "Consulta indisponível";
+        }
+        throw erro;
+      }
+    }
+    function resumoVinculosPlanejados(obra) {
+      if (!obra.vinculos.length) return "Nenhuma escalação vinculada.";
+      return obra.vinculos.map((v) => `#${v.formacaoId} · ${v.liderNome} · ${formatarData(v.dataInicio)} a ${formatarData(v.dataFimPrevista)}${v.situacaoExecucao === "CONCLUIDA" ? (v.concluida ? " (obra concluída)" : " (obra não concluída)") : v.ativo ? "" : " (rascunho ou cancelada)"}`).join("\n");
+    }
+    const GRUPOS_PLANEJAMENTO = [
+      { nome: "Cisternas a fazer", servico: "CISTERNA" },
+      { nome: "Coberturas", servico: "CISTERNA COBERTURA" },
+      { nome: "Lagoas / Esterqueiras", servico: "LAGOA" },
+      { nome: "Biodigestor", servico: "BIODIGESTOR" },
+      { nome: "Calhas e encanamentos", servico: "CALHA" },
+      { nome: "Consertos e pendências", servico: "CONSERTO" },
+      { nome: "Aterro", servico: "ATERRO" },
+      { nome: "Pontaletes", servico: "PONTALETES" },
+      { nome: "Outros serviços", servico: "" },
+    ];
+    function grupoDoServico(servico) {
+      const texto = normalizarPesquisaIntegrante(servico);
+      if (/consert|repar|manutenc|pendenc|pendent|correc|corrig|reforma|restaur/.test(texto)) return "Consertos e pendências";
+      if (/biodigestor|\bbio\b/.test(texto)) return "Biodigestor";
+      if (/cobertura/.test(texto)) return "Coberturas";
+      if (/lagoa|esterqueira/.test(texto)) return "Lagoas / Esterqueiras";
+      if (/calha|encan|tubul|canaliz|hidraulic/.test(texto)) return "Calhas e encanamentos";
+      if (/aterro/.test(texto)) return "Aterro";
+      if (/pontalete/.test(texto)) return "Pontaletes";
+      if (/cisterna/.test(texto)) return "Cisternas a fazer";
+      return "Outros serviços";
+    }
+    function linhaPlanejamentoHtml(obra) {
+      return `<article class="obra-semana-card">
+        <div class="obra-cadastro-topo"><h4>${escapar(obra.contratante)}${obra.localizacaoNome ? ` · ${escapar(obra.localizacaoNome)}` : ""}</h4>
+          <span class="obras-status">${nomesStatusObra[obra.status]}</span></div>
+        <p>${escapar(obra.servico)}${obra.nome && obra.nome !== obra.servico ? ` · ${escapar(obra.nome)}` : ""}</p>
+        ${obra.pendenciasReescalacao?.length ? `<p>${obra.pendenciasReescalacao.length} pendência(s) de execução para reescalar.</p>` : ""}
+        ${obra.observacoes ? `<p>${escapar(obra.observacoes)}</p>` : ""}
+        <div class="acoes">${obra.situacao !== "CANCELADA" ? `
+          ${obra.vinculos.some(v => ["LIBERADA","APROVADA"].includes(v.statusAprovacao) && !["CONCLUIDA","CANCELADA"].includes(v.situacaoExecucao)) ? `<button class="primario pequeno" type="button" data-acao-obra="extra" data-id="${obra.id}">Adicionar equipe extra a esta obra</button>` : ""}
+          <button class="primario pequeno" type="button" data-acao-obra="escalar" data-id="${obra.id}">Escalar equipe</button>
+          <button class="secundario pequeno" type="button" data-acao-obra="editar" data-id="${obra.id}">Editar</button>` : ""}</div>
+        <details><summary>Mais opções${obra.vinculos.length ? ` · ${obra.vinculos.length} ${obra.vinculos.length === 1 ? "escalação" : "escalações"}` : ""}</summary>
+          ${obra.escalacoesNecessarias ? `<p>${obra.quantidadeEscalacoes} de ${obra.escalacoesNecessarias} escalações previstas.</p>` : ""}
+          ${obra.vinculos.length ? `<p style="white-space:pre-line">${escapar(resumoVinculosPlanejados(obra))}</p><p>Alterar este cadastro preserva as escalações salvas.</p>` : ""}
+          ${obra.localizacaoUrl ? `<p><a class="local-link" target="_blank" rel="noopener" href="${escapar(obra.localizacaoUrl)}">Abrir localização</a></p>` : ""}
+          <div class="acoes">${obra.situacao !== "CANCELADA" ? `
+            <button class="secundario pequeno" type="button" data-acao-obra="${obra.situacao === "ADIADA" ? "retomar" : "adiar"}" data-id="${obra.id}">${obra.situacao === "ADIADA" ? "Voltar à lista" : "Deixar para depois"}</button>
+            <button class="perigo pequeno" type="button" data-acao-obra="cancelar" data-id="${obra.id}">Cancelar cadastro</button>` : ""}
+            <button class="secundario pequeno" type="button" data-acao-obra="historico" data-id="${obra.id}">Histórico</button></div>
+          <div data-historico-obra hidden></div>
+        </details></article>`;
+    }
+    function renderizarObrasSemana() {
+      const busca = normalizarPesquisaIntegrante($("#obras-semana-busca").value);
+      const status = $("#obras-semana-status").value;
+      const obras = estado.obrasPlanejadas.filter((obra) => (typeof filtrarEtapaPlanejamento !== "function" || filtrarEtapaPlanejamento(obra)) && (obra.situacao !== "CANCELADA" || status === "CANCELADA") && (!status || (status === "PENDENTES" ? obra.fluxoGerenciado ? obra.fluxo.situacaoGeral !== "OBRA_CONCLUIDA" : ["PENDENTE", "PENDENTE_REESCALACAO", "ADIADA", "PARCIALMENTE_ESCALADA"].includes(obra.status)
+        : status === "COM_ESCALACAO" ? obra.situacao !== "CANCELADA" && obra.quantidadeEscalacoes > 0 : obra.status === status))
+        && normalizarPesquisaIntegrante(`${obra.nome} ${obra.contratante} ${obra.servico} ${obra.localizacaoNome || ""}`).includes(busca))
+        .sort((a, b) => a.contratante.localeCompare(b.contratante, "pt-BR") || a.id - b.id);
+      $("#obras-semana-contador").textContent = `${obras.length} ${obras.length === 1 ? "cliente / serviço nesta lista" : "clientes / serviços nesta lista"}`;
+      $("#lista-obras-semana").dataset.visualizacao = $("#obras-semana-visualizacao").value;
+      if ($("#obras-semana-visualizacao").value === "lista") {
+        $("#lista-obras-semana").innerHTML = `<section class="planejamento-grupo">${obras.map(linhaPlanejamentoHtml).join("") || '<p class="vazio">Nenhum cliente / serviço neste filtro.</p>'}</section>`;
+        return;
+      }
+      $("#lista-obras-semana").innerHTML = GRUPOS_PLANEJAMENTO.map((grupo) => {
+        const itens = obras.filter((obra) => grupoDoServico(obra.servico) === grupo.nome);
+        if (!itens.length && (busca || (status && status !== "PENDENTES"))) return "";
+        return `<section class="planejamento-grupo"><div class="planejamento-grupo-topo"><h3>${grupo.nome} (${itens.length})</h3>
+          <button type="button" class="secundario pequeno" data-novo-servico="${grupo.servico}">+ Adicionar</button></div>
+          ${itens.map(linhaPlanejamentoHtml).join("") || '<p class="vazio">Nenhum cliente nesta lista.</p>'}</section>`;
+      }).join("") || '<p class="vazio">Nenhum cliente / serviço neste filtro.</p>';
+    }
+    function abrirCadastroObra(obra = null) {
+      estado.editandoObraPlanejada = obra;
+      $("#formulario-obra-semana").reset();
+      const campos = { nome: "nome", contratante: "cliente", servico: "servico", localizacaoNome: "local", localizacaoUrl: "mapa",
+        observacoes: "observacoes" };
+      for (const [chave, sufixo] of Object.entries(campos)) {
+        const campo = $(`#obra-semana-${sufixo}`);
+        campo.value = obra?.[chave] ?? "";
+        campo.disabled = false;
+      }
+      $("#obra-semana-nome").value = obra?.nome !== obra?.servico ? obra?.nome || "" : "";
+      $("#detalhes-obra-semana").open = Boolean(obra && ($("#obra-semana-nome").value || obra.observacoes || obra.localizacaoUrl));
+      $("#titulo-obra-semana").textContent = obra ? `Editar cliente / serviço #${obra.id}` : "Adicionar cliente / serviço";
+      $("#aviso-vinculos-obra-semana").hidden = !obra?.vinculos.length;
+      $("#aviso-vinculos-obra-semana").textContent = obra?.vinculos.length
+        ? `Esta obra possui ${obra.vinculos.length} vínculos. As escalações existentes serão preservadas e precisam ser revisadas separadamente.` : "";
+      $("#salvar-obra-semana").textContent = obra ? "Salvar alterações" : "Salvar e adicionar outro";
+      $("#cadastro-obra-semana").hidden = false;
+      normalizarCamposDoFormulario($("#formulario-obra-semana"));
+      $("#cadastro-obra-semana").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("#obra-semana-cliente").focus();
+    }
+    async function salvarAlteracaoPlanejada(obra, corpo) {
+      try {
+        return await requisitar(`/api/obras-planejadas/${obra.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...corpo, versao: obra.versao }) });
+      } catch (erro) {
+        if (erro.resultado?.requerConfirmacaoVinculos) {
+          const aviso = `${erro.message}\n\n${resumoVinculosPlanejados(erro.resultado.obra)}\n\nConfirmar ${corpo.acao === "CANCELAR" ? "cancelamento" : corpo.acao === "ADIAR" ? "adiamento" : "alteração"} somente do planejamento?`;
+          if (!window.confirm(aviso)) return null;
+          return requisitar(`/api/obras-planejadas/${obra.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...corpo, versao: obra.versao, confirmarVinculos: true }) });
+        }
+        throw erro;
+      }
+    }
+    function campoDaObra(card, campo) {
+      const primeira = { nome: "obra-nome", servico: "servico", contratante: "contratante", localizacaoNome: "localizacao-nome",
+        localizacaoUrl: "localizacao-url", dataInicio: "data-inicio", dataFimPrevista: "data-fim-prevista", observacoes: "observacoes-obra" };
+      return card.id === "obra-primeira" ? $(`#${primeira[campo]}`) : card.querySelector(`[data-obra="${campo}"]`);
+    }
+    function limparVinculoPlanejada(card) {
+      for (const chave of ["planejadaId", "planejadaVersao", "concluida", "reescalaObraId", "equipeExtra"]) delete card.dataset[chave];
+      const identificacao = card.querySelector("[data-vinculo-planejada]");
+      identificacao.textContent = "Obra manual: preencha ou ajuste os campos abaixo.";
+      card.querySelector("[data-selecionar-planejada]").textContent = "Selecionar obra planejada ▾";
+      card.querySelector("[data-selecionar-planejada]").disabled = false;
+      card.querySelector("[data-obra-manual]").hidden = false;
+      card.querySelector("[data-obra-manual]").disabled = false;
+    }
+    function exibirVinculoPlanejada(card, obra) {
+      limparVinculoPlanejada(card);
+      if (obra.equipeExtra) card.dataset.equipeExtra = "true";
+      if (obra.reescalaObraId) {
+        card.dataset.reescalaObraId = String(obra.reescalaObraId);
+        card.querySelector("[data-vinculo-planejada]").textContent = `Reescalação da obra de origem #${obra.reescalaObraId}.`;
+      }
+      if (!obra.obraPlanejadaId) return;
+      card.dataset.planejadaId = String(obra.obraPlanejadaId);
+      card.dataset.planejadaVersao = String(obra.obraPlanejadaVersao);
+      card.dataset.concluida = obra.concluida ? "true" : "false";
+      card.querySelector("[data-vinculo-planejada]").textContent = `${obra.equipeExtra ? 'EQUIPE EXTRA · ' : ''}✓ Obra planejada vinculada: ${obra.nome || obra.servico} — ${obra.contratante}`
+        + (obra.planejamentoSituacao === "CANCELADA" ? " · planejamento cancelado; dados da escalação preservados."
+          : obra.planejamentoVersaoAtual && obra.planejamentoVersaoAtual !== obra.obraPlanejadaVersao ? " · planejamento alterado; dados da escalação preservados." : "");
+      const trocar = card.querySelector("[data-selecionar-planejada]");
+      trocar.textContent = "Trocar obra";
+      trocar.disabled = Boolean(obra.concluida);
+      card.querySelector("[data-obra-manual]").disabled = Boolean(obra.concluida);
+    }
+    function aplicarObraPlanejada(card, obra) {
+      if (obra.situacao === "CANCELADA") throw new Error("Esta obra planejada foi cancelada.");
+      const outros = [$("#obra-primeira"), ...document.querySelectorAll(".obra-adicional")].filter((item) => item !== card);
+      if (outros.some((item) => Number(item.dataset.planejadaId) === obra.id)) throw new Error("Esta obra já foi selecionada em outro card da escalação.");
+      for (const campo of ["nome", "servico", "contratante", "localizacaoNome", "localizacaoUrl", "observacoes"]) {
+        campoDaObra(card, campo).value = obra[campo] || "";
+      }
+      preencherServicoPrincipal(card, obra);
+      exibirVinculoPlanejada(card, { ...obra, obraPlanejadaId: obra.id, obraPlanejadaVersao: obra.versao });
+    }
+    async function atualizarPlanejamentoNasTelas(planejada) {
+      for (const card of [$("#obra-primeira"), ...document.querySelectorAll(".obra-adicional")]) {
+        if (Number(card.dataset.planejadaId) !== planejada.id) continue;
+        exibirVinculoPlanejada(card, { nome: campoDaObra(card, "nome").value, servico: campoDaObra(card, "servico").value,
+          contratante: campoDaObra(card, "contratante").value, obraPlanejadaId: planejada.id,
+          obraPlanejadaVersao: Number(card.dataset.planejadaVersao), planejamentoVersaoAtual: planejada.versao,
+          planejamentoSituacao: planejada.situacao, concluida: card.dataset.concluida === "true" });
+      }
+      await carregarFormacoesDoPeriodo();
+    }
+    async function atualizarDisponibilidadePlanejadas(card = null) {
+      const cards = card ? [card] : [$("#obra-primeira"), ...document.querySelectorAll(".obra-adicional")];
+      await Promise.all(cards.map(async (item) => {
+        if (item.dataset.planejadaId) return;
+        const botao = item.querySelector("[data-selecionar-planejada]");
+        const token = {};
+        consultasDisponibilidade.set(item, token);
+        try {
+          const { obras } = await requisitar("/api/obras-planejadas?disponiveis=true");
+          if (consultasDisponibilidade.get(item) !== token || item.dataset.planejadaId) return;
+          botao.textContent = `Selecionar obra planejada${obras.length ? ` (${obras.length})` : ""} ▾`;
+        } catch { /* O seletor oferece nova tentativa e o cadastro manual permanece disponível. */ }
+      }));
+    }
+    async function carregarSeletorObras() {
+      const consulta = ++consultaSeletorObras;
+      $("#seletor-obras-periodo").textContent = "Clientes / serviços do planejamento. As datas são definidas ao escalar a equipe.";
+      $("#seletor-obras-lista").innerHTML = '<p class="vazio">Carregando obras…</p>';
+      try {
+        const { obras } = await requisitar("/api/obras-planejadas?disponiveis=true");
+        if (consulta !== consultaSeletorObras) return;
+        estado.obrasDisponiveis = obras;
+        renderizarSeletorObras();
+      } catch (erro) {
+        if (consulta === consultaSeletorObras) $("#seletor-obras-lista").innerHTML = '<p class="vazio">Falha ao buscar as obras. Feche e abra o seletor para tentar novamente.</p>';
+        throw erro;
+      }
+    }
+    function renderizarSeletorObras() {
+      const busca = normalizarPesquisaIntegrante($("#seletor-obras-busca").value);
+      const outros = [$("#obra-primeira"), ...document.querySelectorAll(".obra-adicional")].filter((item) => item !== estado.cardSelecionandoObra);
+      $("#seletor-obras-lista").innerHTML = estado.obrasDisponiveis.filter((obra) => normalizarPesquisaIntegrante(`${obra.nome} ${obra.contratante} ${obra.servico} ${obra.localizacaoNome || ""}`).includes(busca))
+        .sort((a, b) => Number(a.quantidadeEscalacoes > 0) - Number(b.quantidadeEscalacoes > 0) || a.contratante.localeCompare(b.contratante, "pt-BR"))
+        .map((obra) => {
+        const duplicada = outros.some((card) => Number(card.dataset.planejadaId) === obra.id);
+        return `<button type="button" class="obra-planejada-opcao ${obra.status === "PENDENTE" || obra.status === "ADIADA" ? "pendente" : ""}" data-escolher-planejada="${obra.id}" ${duplicada ? "disabled" : ""}>
+          <strong>${escapar(obra.contratante)}${obra.localizacaoNome ? ` · ${escapar(obra.localizacaoNome)}` : ""}</strong>
+          <small>${escapar(obra.servico)}</small><small>${duplicada ? "Já selecionada nesta escalação" : nomesStatusObra[obra.status]}</small></button>`;
+      }).join("") || '<p class="vazio">Nenhum cliente / serviço nesta busca. Cadastre no Planejamento ou preencha a obra manualmente.</p>';
+    }
+    function abrirSeletorObras(card) {
+      estado.cardSelecionandoObra = card;
+      $("#seletor-obras-busca").value = "";
+      estado.obrasDisponiveis = [];
+      $("#seletor-obras-lista").innerHTML = "";
+      $("#seletor-obras-planejadas").showModal();
+      $("#seletor-obras-busca").focus();
+      carregarSeletorObras().catch((erro) => {
+        $("#seletor-obras-periodo").textContent = erro.message;
+      });
+    }
+    $("#fechar-seletor-obras").addEventListener("click", () => $("#seletor-obras-planejadas").close());
+    $("#seletor-obras-planejadas").addEventListener("close", () => {
+      ++consultaSeletorObras;
+      estado.cardSelecionandoObra = null;
+    });
+    $("#seletor-obras-busca").addEventListener("input", renderizarSeletorObras);
+    $("#seletor-obras-lista").addEventListener("click", async (evento) => {
+      const botao = evento.target.closest("[data-escolher-planejada]");
+      if (!botao || botao.disabled) return;
+      const card = estado.cardSelecionandoObra;
+      const consulta = consultaSeletorObras;
+      if (!card) return;
+      const temDados = campoDaObra(card, "contratante").value.trim() || campoDaObra(card, "servico").value.trim();
+      if (temDados && !window.confirm("Substituir os dados desta obra pelos dados do planejamento selecionado?")) return;
+      botao.disabled = true;
+      try {
+        const { obra } = await requisitar(`/api/obras-planejadas/${botao.dataset.escolherPlanejada}`);
+        if (consulta !== consultaSeletorObras || card !== estado.cardSelecionandoObra) return;
+        aplicarObraPlanejada(card, obra);
+        $("#seletor-obras-planejadas").close();
+        campoDaObra(card, "nome").focus();
+      } catch (erro) { $("#seletor-obras-periodo").textContent = erro.message; }
+      finally { botao.disabled = false; }
+    });
+    $("#formulario-formacao").addEventListener("click", (evento) => {
+      const botao = evento.target.closest("[data-selecionar-planejada], [data-obra-manual]");
+      if (!botao || botao.disabled) return;
+      const card = botao.closest("#obra-primeira, .obra-adicional");
+      if (botao.hasAttribute("data-selecionar-planejada")) abrirSeletorObras(card);
+      else {
+        if (card.dataset.planejadaId && !window.confirm("Usar esta obra como cadastro manual, removendo o vínculo e preservando os campos atuais?")) return;
+        limparVinculoPlanejada(card);
+        campoDaObra(card, "nome").focus();
+      }
+    });
+    $("#formulario-formacao").addEventListener("change", (evento) => {
+      const card = evento.target.closest("#obra-primeira, .obra-adicional");
+      if (card && evento.target.type === "date") atualizarDisponibilidadePlanejadas(card);
+    });
+    $("#nova-obra-semana").addEventListener("click", () => abrirCadastroObra());
+    $("#fechar-obra-semana").addEventListener("click", () => { $("#cadastro-obra-semana").hidden = true; estado.editandoObraPlanejada = null; });
+    $("#buscar-obras-semana").addEventListener("click", () => carregarObrasSemana().catch((erro) => mostrarMensagem(erro.message, "erro")));
+    for (const seletor of ["#obras-semana-busca", "#obras-semana-status", "#obras-semana-visualizacao"]) $(seletor).addEventListener("input", renderizarObrasSemana);
+    $("#formulario-obra-semana").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      normalizarCamposDoFormulario($("#formulario-obra-semana"));
+      const botao = $("#salvar-obra-semana");
+      if (botao.disabled) return;
+      const controles = [...$("#formulario-obra-semana").querySelectorAll("input, textarea, button"), $("#nova-obra-semana")];
+      const desabilitados = controles.map((campo) => campo.disabled);
+      controles.forEach((campo) => { campo.disabled = true; });
+      try {
+        const servico = $("#obra-semana-servico").value;
+        const corpo = { nome: $("#obra-semana-nome").value || null, contratante: $("#obra-semana-cliente").value, servico,
+          ...(typeof dadosPlanejamentoFluxo === "function" ? dadosPlanejamentoFluxo() : {}),
+          localizacaoNome: $("#obra-semana-local").value || null, localizacaoUrl: $("#obra-semana-mapa").value || null,
+          observacoes: $("#obra-semana-observacoes").value || null };
+        const editando = estado.editandoObraPlanejada;
+        const resultado = editando ? await salvarAlteracaoPlanejada(editando, { ...corpo, acao: "EDITAR" })
+          : await requisitar("/api/obras-planejadas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+        if (!resultado) return;
+        if (editando) { $("#cadastro-obra-semana").hidden = true; estado.editandoObraPlanejada = null; }
+        else { abrirCadastroObra(); $("#obra-semana-servico").value = servico; }
+        mostrarMensagem(resultado.mensagem);
+        await carregarObrasSemana();
+        await atualizarPlanejamentoNasTelas(resultado.obra);
+        atualizarDisponibilidadePlanejadas();
+      } catch (erro) { mostrarMensagem(erro.message, "erro"); }
+      finally { controles.forEach((campo, i) => { campo.disabled = desabilitados[i]; }); }
+    });
+    $("#lista-obras-semana").addEventListener("click", async (evento) => {
+      const novo = evento.target.closest("[data-novo-servico]");
+      if (novo) {
+        abrirCadastroObra();
+        $("#obra-semana-servico").value = novo.dataset.novoServico;
+        return;
+      }
+      const botao = evento.target.closest("[data-acao-obra]");
+      if (!botao || botao.disabled) return;
+      botao.disabled = true;
+      try {
+        const { obra } = await requisitar(`/api/obras-planejadas/${botao.dataset.id}`);
+        const acao = botao.dataset.acaoObra;
+        if (acao === "editar") abrirCadastroObra(obra);
+        else if (acao === "adiar" || acao === "retomar") {
+          const resultado = await salvarAlteracaoPlanejada(obra, { acao: acao === "adiar" ? "ADIAR" : "RETOMAR" });
+          if (!resultado) return;
+          mostrarMensagem(acao === "adiar" ? "Cliente / serviço deixado para depois." : "Cliente / serviço voltou à lista.");
+          await carregarObrasSemana();
+          await atualizarPlanejamentoNasTelas(resultado.obra);
+          atualizarDisponibilidadePlanejadas();
+        }
+        else if (acao === "cancelar") {
+          if (!window.confirm(`Cancelar o planejamento da obra “${obra.nome}”? As escalações vinculadas serão preservadas.${obra.vinculos.length ? `\n\n${resumoVinculosPlanejados(obra)}` : ""}`)) return;
+          const resultado = await salvarAlteracaoPlanejada(obra, { acao: "CANCELAR", confirmarVinculos: obra.vinculos.length > 0 });
+          if (!resultado) return;
+          mostrarMensagem(resultado.mensagem);
+          await carregarObrasSemana();
+          await atualizarPlanejamentoNasTelas(resultado.obra);
+          atualizarDisponibilidadePlanejadas();
+        } else if (acao === "extra") {
+          if (formularioEscalacaoPreenchido() && !window.confirm("Iniciar equipe extra? Os campos atuais serão limpos; escolha recursos e período próprios.")) return;
+          iniciarEquipeExtra(obra);
+        } else if (acao === "escalar") {
+          if (formularioEscalacaoPreenchido() && !window.confirm("Iniciar uma nova escalação com esta obra? Os dados atuais do formulário serão limpos; escolha novamente equipe, pessoas, veículos e datas.")) return;
+          limparFormulario();
+          renderizarSeletores();
+          const card = $("#obra-primeira");
+          aplicarObraPlanejada(card, obra);
+          abrirPainel("planejamento");
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+          campoDaObra(card, "servico").focus({ preventScroll: true });
+        } else if (acao === "historico") {
+          const historico = botao.closest(".obra-semana-card").querySelector("[data-historico-obra]");
+          if (!historico.hidden) { historico.hidden = true; return; }
+          const resultado = await requisitar(`/api/obras-planejadas/${obra.id}/historico`);
+          historico.innerHTML = resultado.historico.map((registro) => {
+            const dados = JSON.parse(registro.dadosNovosJson);
+            return `<p><strong>${escapar(registro.descricao)}</strong><br>${escapar(registro.criadoEm)}${dados.dataInicio && dados.dataFimPrevista ? ` · período registrado anteriormente: ${formatarData(dados.dataInicio)} a ${formatarData(dados.dataFimPrevista)}` : ""}</p>`;
+          }).join("");
+          historico.hidden = false;
+        }
+      } catch (erro) { mostrarMensagem(erro.message, "erro"); }
+      finally { botao.disabled = false; }
+    });
+
+    function formularioEscalacaoPreenchido() {
+      return Boolean(estado.editandoId || estado.veiculosSelecionados.length
+        || document.querySelectorAll('[name="integrante"]:checked, [name="terceirizado-formacao"]:checked, [name="veiculo-formacao"]:checked').length
+        || $("#formacao-lider").value || $("#observacoes").value.trim()
+        || [$("#obra-primeira"), ...document.querySelectorAll(".obra-adicional")].some((card) =>
+          card.dataset.planejadaId || ["nome", "servico", "contratante", "localizacaoNome", "localizacaoUrl", "observacoes"]
+            .some((campo) => campoDaObra(card, campo).value.trim())));
+    }
+
+    function iniciarEquipeExtra(obra) {
+      const fonte = obra.fluxo.etapas.filter(e => ["LIBERADA","APROVADA"].includes(e.statusAprovacao)
+        && !["CONCLUIDA","CANCELADA"].includes(e.situacaoExecucao)).sort((a,b) => Number(a.equipeExtra) - Number(b.equipeExtra))[0];
+      if (!fonte || obra.situacao === "CANCELADA") throw new Error("Esta obra não possui escalação ativa. Atualize o Planejamento.");
+      limparFormulario();
+      renderizarSeletores();
+      $("#tipo-execucao").value = fonte.tipoExecucao;
+      $("#tipo-execucao").disabled = true;
+      aplicarObraPlanejada($("#obra-primeira"), obra);
+      $("#obra-primeira").dataset.equipeExtra = "true";
+      $("#data-inicio").value = "";
+      $("#data-fim-prevista").value = "";
+      $("#aviso-equipe-extra").hidden = false;
+      if (typeof atualizarCamposExecucao === "function") atualizarCamposExecucao();
+      abrirPainel("planejamento");
+      $("#aviso-equipe-extra").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("#data-inicio").focus({ preventScroll: true });
+    }
+
+    function camposObra(container) {
+      const campo = (nome) => container.querySelector(`[data-obra="${nome}"]`)?.value.trim() || "";
+      return {
+        equipeExtra: container.dataset.equipeExtra === "true",
+        materialEntregue: campo("materialEntregue") || null,
+        reescalaObraId: container.dataset.reescalaObraId ? Number(container.dataset.reescalaObraId) : null,
+        id: container.dataset.obraId ? Number(container.dataset.obraId) : undefined,
+        nome: campo("nome") || null,
+        obraPlanejadaId: container.dataset.planejadaId ? Number(container.dataset.planejadaId) : null,
+        obraPlanejadaVersao: container.dataset.planejadaVersao ? Number(container.dataset.planejadaVersao) : null,
+        ...dadosServicoPrincipal(campoDaObra(container, "servico")),
+        contratante: campo("contratante"),
+        localizacaoNome: campo("localizacaoNome") || null,
+        localizacaoUrl: campo("localizacaoUrl") || null,
+        dataInicio: campo("dataInicio"),
+        dataFimPrevista: campo("dataFimPrevista"),
+        observacoes: campo("observacoes") || null,
+      };
+    }
+
+    function obrasFormulario() {
+      const primeira = {
+        equipeExtra: $("#obra-primeira").dataset.equipeExtra === "true",
+        materialEntregue: $("#material-entregue").value.trim() || null,
+        reescalaObraId: $("#obra-primeira").dataset.reescalaObraId ? Number($("#obra-primeira").dataset.reescalaObraId) : null,
+        id: $("#obra-primeira").dataset.obraId ? Number($("#obra-primeira").dataset.obraId) : undefined,
+        nome: $("#obra-nome").value.trim() || null,
+        obraPlanejadaId: $("#obra-primeira").dataset.planejadaId ? Number($("#obra-primeira").dataset.planejadaId) : null,
+        obraPlanejadaVersao: $("#obra-primeira").dataset.planejadaVersao ? Number($("#obra-primeira").dataset.planejadaVersao) : null,
+        ...dadosServicoPrincipal($("#servico")),
+        contratante: $("#contratante").value.trim(),
+        localizacaoNome: $("#localizacao-nome").value.trim() || null,
+        localizacaoUrl: $("#localizacao-url").value.trim() || null,
+        dataInicio: $("#data-inicio").value,
+        dataFimPrevista: $("#data-fim-prevista").value,
+        observacoes: $("#observacoes-obra").value.trim() || null,
+      };
+      return [primeira, ...[...document.querySelectorAll(".obra-adicional")].map(camposObra)];
+    }
+
+    function adicionarObra() {
+      if (document.querySelectorAll(".obra-adicional").length >= 14) {
+        return;
+      }
+      const numero = document.querySelectorAll(".obra-adicional").length + 2;
+      const secao = document.createElement("section");
+      secao.className = "card obra-adicional";
+      secao.innerHTML = `
+        <h2>Obra ${numero} e período</h2>
+        <div class="planejada-seletor"><div class="acoes"><button type="button" class="primario" data-selecionar-planejada>Selecionar obra planejada ▾</button>
+          <button type="button" class="secundario" data-obra-manual>Cadastrar obra manualmente</button></div>
+          <p data-vinculo-planejada>Nenhuma obra planejada selecionada. Você também pode preencher os campos manualmente.</p></div>
+        <div class="grade">
+          <div class="campo-largo"><label>Nome ou identificação da obra (opcional) <input data-obra="nome" maxlength="200"></label></div>
+          <div class="campo-largo"><label>Serviço principal <input data-obra="servico" maxlength="150" list="servicos-planejados" required></label>
+            <p data-servicos-anteriores class="subtitulo" hidden></p></div>
+          <div><label>Cliente, prefeitura ou empresa <input data-obra="contratante" maxlength="200" required></label></div>
+          <div><label>Nome da localização <input data-obra="localizacaoNome" maxlength="200"></label></div>
+          <div><label>Link da localização <input data-obra="localizacaoUrl" type="url" placeholder="Link do Google Maps"></label></div>
+          <div><label>Início <input data-obra="dataInicio" type="date" required></label></div>
+          <div><label>Término previsto <input data-obra="dataFimPrevista" type="date" required></label></div>
+          <div class="campo-largo"><label>Observações da obra <textarea data-obra="observacoes" maxlength="2000" placeholder="Orientações e informações específicas desta obra"></textarea></label></div>
+          <div class="campo-largo"><label>Material / etapa (opcional)<input data-obra="materialEntregue" maxlength="2000" list="materiais-entrega"></label></div>
+        </div>
+        <div class="acoes"><button type="button" class="perigo remover-obra">Cancelar esta obra</button></div>`;
+      $("#obras-adicionais").append(secao);
+      secao.querySelector('[data-obra="dataInicio"]').value = $("#data-inicio").value;
+      secao.querySelector('[data-obra="dataFimPrevista"]').value = $("#data-fim-prevista").value;
+      secao.querySelector('[data-obra="servico"]').focus();
+      atualizarContadorObras();
+      atualizarDisponibilidadePlanejadas(secao);
+      return secao;
+    }
+
+    function atualizarContadorObras() {
+  const quantidade =
+    1 +
+    document.querySelectorAll(
+      ".obra-adicional"
+    ).length;
+
+  const botaoAdicionar =
+    $("#adicionar-obra");
+
+  if (botaoAdicionar) {
+    botaoAdicionar.disabled =
+      quantidade >= 15;
+  }
+}
+
+    function obrasDoItem(item) {
+      return item.obras?.length ? item.obras : [{
+        servico: item.servico || item.equipeNome, contratante: item.contratante,
+        localizacaoNome: item.localizacaoNome, localizacaoUrl: item.localizacaoUrl,
+        dataInicio: item.dataInicio, dataFimPrevista: item.dataFimPrevista,
+        observacoes: null,
+      }];
+    }
+
+    function listaObrasHtml(item, mostrarConclusao = false) {
+      const obras = obrasDoItem(item);
+      return `<div class="detalhe campo-largo"><span>Obras planejadas${mostrarConclusao ? ` · ${obras.filter((obra) => obra.concluida).length} de ${obras.length} concluídas` : ""}</span>
+        <div>${obras.map((obra, i) => `
+          <p><strong>${i + 1}. ${escapar(obra.nome || descricaoServicos(obra))}</strong> · ${escapar(obra.contratante || "Cliente não informado")}<br>
+          ${obra.equipeExtra ? '<strong class="fluxo-selo">EQUIPE EXTRA</strong><br>' : ''}
+          ${obra.nome ? `Serviço: ${escapar(descricaoServicos(obra))}<br>` : ""}
+          ${obra.reescalaObraId ? `<small>Reescalação da obra de origem #${obra.reescalaObraId}</small><br>` : ""}
+          ${obra.reescalacoes?.length ? `<small>Reescalada em: ${obra.reescalacoes.map(t => `#${t.formacaoId} (${escapar(t.situacaoExecucao)}${t.situacaoExecucao === "CONCLUIDA" && t.concluida ? " · obra executada" : ""})`).join(", ")}</small><br>` : ""}
+          ${obra.obraPlanejadaId ? `<small>Obra planejada #${obra.obraPlanejadaId}${obra.planejamentoSituacao === "CANCELADA" ? " · planejamento cancelado; escalação preservada" : obra.planejamentoVersaoAtual !== obra.obraPlanejadaVersao ? " · planejamento alterado; dados desta escalação preservados" : ""}</small><br>` : ""}
+          ${formatarData(obra.dataInicio)} a ${formatarData(obra.dataFimPrevista)}
+          ${obra.localizacaoUrl ? ` · <a class="local-link" href="${escapar(obra.localizacaoUrl)}" target="_blank" rel="noopener">${escapar(obra.localizacaoNome || "Abrir mapa")}</a>` : obra.localizacaoNome ? ` · ${escapar(obra.localizacaoNome)}` : ""}
+          ${obra.observacoes ? `<br><strong>Observações da obra:</strong> ${escapar(obra.observacoes)}` : ""}
+          ${obra.materialEntregue ? `<br><strong>Material:</strong> ${escapar(obra.materialEntregue)}` : ""}
+          ${obra.resultadoEtapa ? `<br><strong>Resultado da etapa:</strong> ${escapar(obra.resultadoEtapa === "COMPLETA" ? "Completamente concluída" : obra.resultadoEtapa === "PARCIAL" ? "Parcialmente concluída" : "Não realizada")}` : ""}
+          ${obra.observacaoEtapa ? `<br><strong>Observação do resultado:</strong> ${escapar(obra.observacaoEtapa)}` : ""}
+</p>
+        `).join("")}</div></div>`;
+    }
+
+    async function salvarFormacao(
+      confirmarConflitos = false,
+      rascunho = false
+    ) {
+      normalizarCamposOperacionais();
+      const veiculosMarcados = [
+        ...document.querySelectorAll(
+          '[name="veiculo-formacao"]:checked'
+        ),
+      ].map((item) => Number(item.value));
+
+      const equipeTerceirizada = $("#equipe-terceirizada").checked === true;
+      const veiculoTerceirizado = $("#veiculo-terceirizado").checked === true;
+      const veiculosIds = veiculoTerceirizado ? [] : [...new Set([...estado.veiculosSelecionados, ...veiculosMarcados])]
+        .filter((id) => veiculosMarcados.includes(id));
+
+      const integrantesIds = [
+        ...document.querySelectorAll(
+          '[name="integrante"]:checked'
+        ),
+      ].map((item) => Number(item.value));
+      const terceirizadosIds = [...document.querySelectorAll('[name="terceirizado-formacao"]:checked')]
+        .map((item) => Number(item.value));
+
+      const liderId = equipeTerceirizada ? null : Number(
+        $("#formacao-lider").value
+      );
+
+      if ($("#tipo-execucao").value !== "ENTREGA" && !veiculoTerceirizado && !veiculosIds.length) {
+        throw new Error(
+          "Selecione pelo menos um veículo."
+        );
+      }
+
+      if ($("#tipo-execucao").value !== "ENTREGA" && !equipeTerceirizada && !liderId) {
+        throw new Error(
+          "Selecione o líder."
+        );
+      }
+
+      if (liderId && !integrantesIds.includes(liderId)) {
+        integrantesIds.push(liderId);
+      }
+
+      const obras = obrasFormulario();
+      if (obras.some((obra) => obra.dataFimPrevista < obra.dataInicio)) {
+        throw new Error("O término de uma obra não pode anteceder seu início.");
+      }
+
+      const corpo = {
+        ...(estado.editandoId ? {revisaoObras:estado.revisaoEdicao} : {}),
+        equipeTerceirizada, veiculoTerceirizado,
+        rascunho,
+        obras,
+        equipeId: Number(
+          $("#formacao-equipe").value
+        ),
+        veiculosIds,
+        liderId,
+        integrantesIds,
+        terceirizadosIds,
+        dataInicio:
+          $("#data-inicio").value,
+        dataFimPrevista:
+          $("#data-fim-prevista").value,
+        servico: $("#servico").value,
+        contratante:
+          $("#contratante").value,
+        localizacaoNome:
+          $("#localizacao-nome").value ||
+          null,
+        localizacaoUrl:
+          $("#localizacao-url").value ||
+          null,
+        observacoes:
+          $("#observacoes").value ||
+          null,
+        confirmarConflitos,
+        ...(typeof dadosExecucaoFormulario === "function" ? dadosExecucaoFormulario() : {}),
+      };
+
+      try {
+        return await requisitar(
+          estado.editandoId ? `/api/formacoes/${estado.editandoId}` : "/api/formacoes",
+          {
+            method: estado.editandoId ? "PATCH" : "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+
+            body: JSON.stringify(corpo),
+          }
+        );
+      } catch (erro) {
+        if (
+          erro.resultado
+            ?.requerConfirmacao &&
+          !confirmarConflitos
+        ) {
+          const lista = (
+            erro.resultado.conflitos || []
+          )
+            .map(
+              (item) =>
+                `• ${item.mensagem}`
+            )
+            .join("\n");
+                      if (
+            window.confirm(
+              `Foram encontrados conflitos:
+
+${lista}
+
+Deseja salvar mesmo assim?`
+            )
+          ) {
+            return salvarFormacao(true, rascunho);
+          }
+        }
+
+        if(erro.resultado?.codigo === "REVISAO_FORMACAO_DESATUALIZADA" && erro.resultado.formacao){
+          const atual=erro.resultado.formacao;
+          $("#conflito-edicao").hidden=false;$("#conflito-edicao").open=true;
+          $("#versao-atual-edicao").textContent=`Escalação #${atual.id} · ${atual.situacaoExecucao}\n${formatarData(atual.dataInicio)} a ${formatarData(atual.dataFim || atual.dataFimPrevista)}\nEquipe: ${atual.equipeNome}\nPessoas: ${atual.integrantes.map(p=>p.nome).join(', ')}\nTerceirizados: ${atual.terceirizados.map(p=>p.nome).join(', ')}\nVeículos: ${atual.veiculos.map(v=>v.placa).join(', ')}\nEquipe terceirizada: ${atual.equipeTerceirizada?'Sim':'Não'} · Veículo terceirizado: ${atual.veiculoTerceirizado?'Sim':'Não'}\nObservações atuais: ${atual.observacoes || 'Sem observações'}\nObras atuais:\n${atual.obras.map(o=>`${o.servico} · ${o.contratante} · ${formatarData(o.dataInicio)} a ${formatarData(o.dataFimPrevista)} · ${o.observacoes || ''}`).join('\n')}`;
+        }
+        throw erro;
+      }
+    }
+
+    function limparFormulario() {
+      $("#aviso-equipe-extra").hidden = true;
+      $("#formulario-formacao").reset();
+      $("#obras-adicionais").replaceChildren();
+      preencherServicoPrincipal($("#obra-primeira"));
+      atualizarContadorObras();
+
+      estado.editandoId = null;
+      estado.revisaoEdicao = null;
+      $("#conflito-edicao").hidden=true;
+      $("#tipo-execucao").disabled = false;
+      estado.recursosProtegidos = false;
+      atualizarControlesTerceirizados();
+      delete $("#obra-primeira").dataset.obraId;
+      limparVinculoPlanejada($("#obra-primeira"));
+      preencherPeriodoPadrao();
+      atualizarDisponibilidadePlanejadas();
+      estado.veiculosSelecionados = [];
+      $("#pesquisa-veiculo").value = "";
+      filtrarVeiculos();
+      document.querySelectorAll('[name="integrante"], [name="veiculo-formacao"], #formacao-lider').forEach((campo) => { campo.disabled = false; });
+      $("#aviso-edicao").hidden = true;
+      $("#salvar-escalacao").textContent = "Salvar escalação";
+      $("#salvar-rascunho").hidden = false;
+      $("#limpar-formulario").textContent = "Limpar";
+
+      $("#pesquisa-integrante")
+        .dispatchEvent(
+          new Event("input")
+        );
+    }
+
+    document
+      .querySelectorAll(".aba")
+      .forEach((aba) => {
+        aba.addEventListener(
+          "click",
+          () => abrirPainel(
+            aba.dataset.painel
+          )
+        );
+      });
+
+    function normalizarPesquisaIntegrante(texto) {
+      return texto.trim().toLowerCase().normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function filtrarIntegrantes() {
+      const termo = normalizarPesquisaIntegrante($("#pesquisa-integrante").value);
+      const lista = $("#lista-integrantes");
+      lista.querySelectorAll(".opcao").forEach((item) => {
+        item.hidden = !normalizarPesquisaIntegrante(item.dataset.nome).includes(termo);
+      });
+      lista.scrollTop = 0;
+    }
+
+    $("#pesquisa-integrante").addEventListener("input", filtrarIntegrantes);
+
+    function atualizarControlesTerceirizados() {
+      const equipe = $("#equipe-terceirizada").checked === true;
+      const veiculo = $("#veiculo-terceirizado").checked === true;
+      $("#formacao-lider").required = !equipe && $("#tipo-execucao").value !== "ENTREGA";
+      $("#formacao-lider").disabled = equipe || Boolean(estado.recursosProtegidos);
+      $("#aviso-equipe-terceirizada").hidden = !equipe;
+      $("#aviso-veiculo-terceirizado").hidden = !veiculo;
+      $("#lista-veiculos-formacao").querySelectorAll("input").forEach(campo => { campo.disabled = veiculo || Boolean(estado.recursosProtegidos); });
+      $("#pesquisa-veiculo").disabled = veiculo;
+      $("#equipe-terceirizada").disabled = Boolean(estado.recursosProtegidos);
+      $("#veiculo-terceirizado").disabled = Boolean(estado.recursosProtegidos);
+    }
+    $("#equipe-terceirizada").addEventListener("change", atualizarControlesTerceirizados);
+    $("#veiculo-terceirizado").addEventListener("change", atualizarControlesTerceirizados);
+
+    function filtrarVeiculos() {
+      const normalizarPlaca = (valor) => valor.toLowerCase().replace(/[\s-]/g, "");
+      const termo = normalizarPlaca($("#pesquisa-veiculo").value);
+      $("#lista-veiculos-formacao").querySelectorAll(".opcao").forEach((opcao) => {
+        opcao.hidden = !normalizarPlaca(opcao.dataset.placa).includes(termo);
+      });
+    }
+    $("#pesquisa-veiculo").addEventListener("input", filtrarVeiculos);
+
+    function converterCampoParaCaixaAlta(campo) {
+      if (!campo.matches('textarea, input[type="text"], input:not([type])') || campo.type === "search") return;
+      const original = campo.value;
+      const inicio = campo.selectionStart;
+      const fim = campo.selectionEnd;
+      const convertido = caixaAltaWhatsApp(original);
+      if (original === convertido) return;
+      campo.value = convertido;
+      if (inicio !== null && fim !== null) {
+        campo.setSelectionRange(original.slice(0, inicio).toLocaleUpperCase("pt-BR").length,
+          original.slice(0, fim).toLocaleUpperCase("pt-BR").length, campo.selectionDirection || "none");
+      }
+    }
+
+    function normalizarCamposDoFormulario(formulario) {
+      formulario.querySelectorAll("input, textarea").forEach(converterCampoParaCaixaAlta);
+    }
+    function normalizarCamposOperacionais() {
+      normalizarCamposDoFormulario($("#formulario-formacao"));
+    }
+
+    [$("#formulario-formacao"), $("#formulario-obra-semana")].forEach((formulario) => {
+      formulario.addEventListener("input", (evento) => {
+        if (!evento.isComposing) converterCampoParaCaixaAlta(evento.target);
+      });
+      formulario.addEventListener("compositionend", (evento) => converterCampoParaCaixaAlta(evento.target));
+    });
+    $("#lista-veiculos-formacao").addEventListener("change", (evento) => {
+      const id = Number(evento.target.value);
+      estado.veiculosSelecionados = estado.veiculosSelecionados.filter((atual) => atual !== id);
+      if (evento.target.checked) estado.veiculosSelecionados.push(id);
+    });
+
+    async function editarFormacao(id) {
+      const [{ formacao }, { jornadas }] = await Promise.all([
+        requisitar(`/api/formacoes/${id}`), requisitar(`/api/formacoes/${id}/rastreador`),
+      ]);
+      if (["CONCLUIDA", "CANCELADA"].includes(formacao.situacaoExecucao)) {
+        throw new Error("Esta escalação já está encerrada e não pode ser editada.");
+      }
+      if ($("#servico").value.trim() && !window.confirm("Há dados no formulário. Deseja descartá-los para editar esta escalação?")) return;
+      limparFormulario();
+      renderizarSeletores(formacao);
+      estado.editandoId = formacao.id;
+      estado.revisaoEdicao = formacao.revisaoObras;
+      $("#equipe-terceirizada").checked = Boolean(formacao.equipeTerceirizada);
+      $("#tipo-execucao").value = formacao.tipoExecucao || "MONTAGEM_INSTALACAO";
+      $("#tipo-execucao").disabled = true;
+      $("#modalidade-entrega").value = formacao.modalidadeEntrega || "PROPRIA";
+      $("#operador-entrega").value = formacao.operadorEntrega || "";
+      $("#veiculo-terceirizado").checked = Boolean(formacao.veiculoTerceirizado);
+      estado.veiculosSelecionados = formacao.veiculos.map((veiculo) => veiculo.id);
+      const obras = obrasDoItem(formacao);
+      const preencher = (obra, container = null) => {
+        (container || $("#obra-primeira")).dataset.obraId = obra.id ? String(obra.id) : "";
+        const ids = { nome: "obra-nome", servico: "servico", contratante: "contratante", localizacaoNome: "localizacao-nome",
+          localizacaoUrl: "localizacao-url", dataInicio: "data-inicio", dataFimPrevista: "data-fim-prevista", observacoes: "observacoes-obra" };
+        Object.entries(ids).forEach(([campo, identificador]) => {
+          const input = container ? container.querySelector(`[data-obra="${campo}"]`) : $(`#${identificador}`);
+          input.value = obra[campo] || "";
+        });
+        if (container) container.querySelector('[data-obra="materialEntregue"]').value = obra.materialEntregue || "";
+        else $("#material-entregue").value = obra.materialEntregue || "";
+        preencherServicoPrincipal(container || $("#obra-primeira"), obra);
+        exibirVinculoPlanejada(container || $("#obra-primeira"), obra);
+      };
+      preencher(obras[0]);
+      obras.slice(1).forEach((obra) => {
+        adicionarObra();
+        preencher(obra, $("#obras-adicionais").lastElementChild);
+      });
+      $("#formacao-lider").value = formacao.liderId == null ? "" : String(formacao.liderId);
+      document.querySelectorAll('[name="integrante"]').forEach((campo) => {
+        campo.checked = formacao.integrantes.some((pessoa) => pessoa.id === Number(campo.value));
+      });
+      document.querySelectorAll('[name="terceirizado-formacao"]').forEach((campo) => {
+        campo.checked = formacao.terceirizados?.some((pessoa) => pessoa.id === Number(campo.value)) || false;
+      });
+      document.querySelectorAll('[name="veiculo-formacao"]').forEach((campo) => {
+        campo.checked = estado.veiculosSelecionados.includes(Number(campo.value));
+      });
+      $("#observacoes").value = formacao.observacoes || "";
+      normalizarCamposOperacionais();
+      $("#aviso-edicao").hidden = false;
+      $("#aviso-jornadas").hidden = !jornadas.length;
+      document.querySelectorAll('[name="integrante"], [name="veiculo-formacao"], #formacao-lider').forEach((campo) => { campo.disabled = Boolean(jornadas.length); });
+      estado.recursosProtegidos = Boolean(jornadas.length);
+      atualizarControlesTerceirizados();
+      $("#titulo-edicao").textContent = `Editar escalação #${formacao.id}`;
+      $("#salvar-escalacao").textContent = "Salvar alterações";
+      $("#salvar-rascunho").hidden = formacao.situacaoExecucao !== "PLANEJADA";
+      $("#limpar-formulario").textContent = "Cancelar edição";
+      abrirPainel("planejamento");
+      $("#aviso-edicao").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    $("#cancelar-edicao").addEventListener("click", () => {
+      limparFormulario();
+      renderizarSeletores();
+      abrirPainel("escalacoes");
+    });
+
+    async function cadastrarTerceirizadoNoPlanejamento() {
+      const botao = $("#cadastrar-terceirizado");
+      if (botao.disabled) return;
+      botao.disabled = true;
+      try {
+        const selecionados = [...document.querySelectorAll('[name="terceirizado-formacao"]:checked')]
+          .map((campo) => Number(campo.value));
+        const resultado = await requisitar("/api/terceirizados", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome: $("#nome-terceirizado").value }),
+        });
+        const lista = await requisitar("/api/terceirizados");
+        estado.terceirizados = lista.terceirizados;
+        renderizarTerceirizados();
+        document.querySelectorAll('[name="terceirizado-formacao"]').forEach((campo) => {
+          campo.checked = selecionados.includes(Number(campo.value)) ||
+            Number(campo.value) === resultado.terceirizado.id;
+        });
+        $("#nome-terceirizado").value = "";
+        mostrarMensagem(`${resultado.terceirizado.nome} cadastrado e selecionado nesta escalação.`);
+      } catch (erro) { mostrarMensagem(erro.message, "erro"); }
+      finally { botao.disabled = false; }
+    }
+
+    $("#cadastrar-terceirizado").addEventListener("click", cadastrarTerceirizadoNoPlanejamento);
+    $("#nome-terceirizado").addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter") {
+        evento.preventDefault();
+        cadastrarTerceirizadoNoPlanejamento();
+      }
+    });
+
+    function solicitarDataBrasileira(mensagem, dataPadrao) {
+      const resposta = window.prompt(`${mensagem} (DD/MM/AAAA):`, formatarData(dataPadrao));
+      if (resposta === null) return null;
+      const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(resposta.trim());
+      if (partes) {
+        const [, dia, mes, ano] = partes;
+        const iso = `${ano}-${mes}-${dia}`;
+        const data = new Date(`${iso}T12:00:00Z`);
+        if (Number(ano) >= 1 && !Number.isNaN(data.getTime()) &&
+          data.toISOString().slice(0, 10) === iso) return iso;
+      }
+      mostrarMensagem("Informe uma data válida no formato DD/MM/AAAA, por exemplo 02/10/2026.", "erro");
+      return null;
+    }
+
+    $("#formacao-lider").addEventListener(
+      "change",
+      (evento) => {
+        const caixa =
+          document.querySelector(
+            `[name="integrante"][value="${evento.target.value}"]`
+          );
+
+        if (caixa) {
+          caixa.checked = true;
+        }
+      }
+    );
+
+    $("#adicionar-obra").addEventListener("click", adicionarObra);
+    $("#obras-adicionais").addEventListener("click", (evento) => {
+      if (evento.target.closest(".remover-obra")) {
+        evento.target.closest(".obra-adicional").remove();
+        document.querySelectorAll(".obra-adicional h2").forEach((titulo, i) => {
+          titulo.textContent = `Obra ${i + 2} e período`;
+        });
+        atualizarContadorObras();
+      }
+    });
+
+    $("#formulario-formacao").addEventListener(
+      "submit",
+      async (evento) => {
+        evento.preventDefault();
+
+        const botao =
+          evento.submitter || $("#salvar-escalacao");
+
+        $("#salvar-escalacao").disabled = true;
+        $("#salvar-rascunho").disabled = true;
+
+        try {
+          const resultado =
+            await salvarFormacao(false, botao.id === "salvar-rascunho");
+
+          mostrarMensagem(
+            resultado.mensagem
+          );
+
+          limparFormulario();
+
+          if (resultado.formacao && (resultado.formacao.dataInicio > $("#filtro-data-fim").value
+            || resultado.formacao.dataFimPrevista < $("#filtro-data-inicio").value)) {
+            $("#filtro-data-inicio").value = resultado.formacao.dataInicio;
+            $("#filtro-data-fim").value = resultado.formacao.dataFimPrevista;
+          }
+
+          await carregarTudo();
+
+          abrirPainel("escalacoes");
+        } catch (erro) {
+          mostrarMensagem(
+            erro.message,
+            "erro"
+          );
+        } finally {
+          $("#salvar-escalacao").disabled = false;
+          $("#salvar-rascunho").disabled = false;
+        }
+      }
+    );
+
+    $("#limpar-formulario").addEventListener(
+      "click",
+      () => {
+        const emEdicao = Boolean(estado.editandoId);
+        limparFormulario();
+        renderizarSeletores();
+        if (emEdicao) abrirPainel("escalacoes");
+      }
+    );
+
+    $("#buscar-periodo-escalacoes")
+  .addEventListener(
+    "click",
+    () => {
+      carregarFormacoesDoPeriodo()
+        .catch((erro) => {
+          mostrarMensagem(
+            erro.message,
+            "erro"
+          );
+        });
+    }
+  );
+
+$("#semana-atual-escalacoes")
+  .addEventListener(
+    "click",
+    () => {
+      definirPeriodoEscalacoes();
+
+      carregarFormacoesDoPeriodo()
+        .catch((erro) => {
+          mostrarMensagem(
+            erro.message,
+            "erro"
+          );
+        });
+    }
+  );
+
+    [
+      "#filtro-texto",
+      "#filtro-situacao",
+    ].forEach((seletor) => {
+      $(seletor).addEventListener(
+        "input",
+        renderizarFormacoes
+      );
+    });
+
+    function sincronizarFormacao(formacao) {
+      for (const lista of [estado.formacoes, estado.formacoesComunicacao]) {
+        const indice = lista.findIndex((item) => item.id === formacao.id);
+        if (indice >= 0) lista[indice] = formacao;
+      }
+      renderizarFormacoes();
+      renderizarComunicacaoOperacional();
+      atualizarResumos();
+    }
+
+    function confirmarObrasPendentes(formacao) {
+      const dialogo = $("#confirmar-encerramento");
+      if (dialogo.open) throw new Error("Revise o encerramento já aberto antes de concluir outra escalação.");
+      const pendentes = formacao.obras.filter((obra) => !obra.concluida);
+      const etapa=formacao.tipoExecucao === "ENTREGA" ? "entrega" : "montagem";
+      const grupos={COMPLETA:[],PARCIAL:[],NAO_REALIZADA:[],SEM_RESULTADO:[]};
+      for(const obra of formacao.obras){const resultado=obra.fluxoGerenciado ? obra.resultadoEtapa || "SEM_RESULTADO" : obra.concluida ? "COMPLETA" : "NAO_REALIZADA";grupos[resultado].push(obra);}
+      const nomes={COMPLETA:"Completas",PARCIAL:"Parciais",NAO_REALIZADA:"Não realizadas",SEM_RESULTADO:"Sem resultado informado"};
+      $("#aviso-encerramento").textContent = `Confirme o encerramento desta ${etapa}: ${Object.entries(grupos).map(([r,obras])=>nomes[r]+": "+obras.length).join("; ")}. Parciais tiveram execução e ainda exigem continuidade. Não realizadas permanecem pendentes. Resultados obrigatórios ausentes precisam ser informados antes de encerrar. Volte para revisar se necessário.${!grupos.PARCIAL.length && !grupos.COMPLETA.length && !grupos.SEM_RESULTADO.length ? " Nenhuma obra foi registrada como executada. Confirme somente se nenhum serviço desta escalação foi executado." : ""}`;
+      $("#pendencias-encerramento").innerHTML = Object.entries(grupos).flatMap(([r,obras])=>obras.map(obra=>`<li>${nomes[r]} — ${escapar(obra.nome || descricaoServicos(obra))} · ${escapar(obra.contratante || "Cliente não informado")}</li>`)).join("");
+      dialogo.returnValue = "";
+      return new Promise((resolver) => {
+        dialogo.addEventListener("close", () => resolver(dialogo.returnValue === "confirmar"), { once: true });
+        dialogo.showModal();
+        $("#revisar-encerramento").focus();
+      });
+    }
+    $("#revisar-encerramento").addEventListener("click", () => $("#confirmar-encerramento").close("revisar"));
+    $("#aceitar-encerramento").addEventListener("click", () => $("#confirmar-encerramento").close("confirmar"));
+
+    async function encerrarFormacaoNaTela(id) {
+      if (formacoesEmAtualizacao.has(id)) return;
+      formacoesEmAtualizacao.add(id);
+      renderizarFormacoes();
+      try {
+        let { formacao } = await requisitar(`/api/formacoes/${id}`);
+        sincronizarFormacao(formacao);
+        while (true) {
+          if (["CONCLUIDA", "CANCELADA"].includes(formacao.situacaoExecucao)) throw new Error("Esta escalação já foi encerrada ou cancelada. A tela foi atualizada.");
+          const temPendencias = formacao.obras.some((obra) => !obra.concluida);
+          if (temPendencias && !await confirmarObrasPendentes(formacao)) return;
+          const dataFim = solicitarDataBrasileira("Informe o último dia do serviço", dataLocalIso());
+          if (!dataFim) return;
+          try {
+            const resultado = await requisitar(`/api/formacoes/${id}/encerramento`, {
+              method: "PATCH", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ dataFim, revisaoObras: formacao.revisaoObras, ...(temPendencias ? { confirmarPendencias: true } : {}) }),
+            });
+            sincronizarFormacao(resultado.formacao);
+            mostrarMensagem(resultado.mensagem);
+            await carregarObrasSemana();
+            return;
+          } catch (erro) {
+            if (["OBRAS_PENDENTES", "CONFIRMACAO_OBRAS_DESATUALIZADA"].includes(erro.resultado?.codigo)) {
+              ({ formacao } = await requisitar(`/api/formacoes/${id}`));
+              sincronizarFormacao(formacao);
+              mostrarMensagem("As obras mudaram. Revise a situação atual antes de confirmar novamente.", "erro");
+              continue;
+            }
+            throw erro;
+          }
+        }
+      } catch (erro) {
+        try {
+          const { formacao } = await requisitar(`/api/formacoes/${id}`);
+          sincronizarFormacao(formacao);
+          if (formacao.situacaoExecucao === "CONCLUIDA") await carregarObrasSemana();
+        } catch {}
+        mostrarMensagem(erro.message, "erro");
+      } finally {
+        formacoesEmAtualizacao.delete(id);
+        renderizarFormacoes();
+      }
+    }
+
+    $("#lista-formacoes").addEventListener("change", async (evento) => {
+      const campo = evento.target;
+      if (!campo.matches("[data-conclusao-obra]")) return;
+      const id = Number(campo.dataset.formacaoId);
+      if (formacoesEmAtualizacao.has(id)) { renderizarFormacoes(); return; }
+      formacoesEmAtualizacao.add(id);
+      const anterior = !campo.checked;
+      const controles = [...campo.closest(".escalacao").querySelectorAll("input, button")];
+      const desabilitados = controles.map((controle) => controle.disabled);
+      controles.forEach((controle) => { controle.disabled = true; });
+      try {
+        const { formacao } = await requisitar(`/api/formacoes/${campo.dataset.formacaoId}/obras/${campo.dataset.conclusaoObra}/conclusao`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ concluida: campo.checked }),
+        });
+        for (const lista of [estado.formacoes, estado.formacoesComunicacao]) {
+          const indice = lista.findIndex((item) => item.id === formacao.id);
+          if (indice >= 0) lista[indice] = formacao;
+        }
+        renderizarFormacoes();
+        renderizarComunicacaoOperacional();
+        mostrarMensagem("Conclusão da obra salva.");
+      } catch (erro) {
+        campo.checked = anterior;
+        try { const { formacao } = await requisitar(`/api/formacoes/${id}`); sincronizarFormacao(formacao); } catch {}
+        mostrarMensagem(erro.message, "erro");
+      } finally {
+        formacoesEmAtualizacao.delete(id);
+        controles.forEach((controle, i) => { controle.disabled = desabilitados[i]; });
+        renderizarFormacoes();
+      }
+    });
+
+    $("#lista-formacoes").addEventListener(
+      "click",
+      async (evento) => {
+        const botao = evento.target.closest(
+          "[data-acao]"
+        );
+
+        if (!botao || botao.disabled) {
+          return;
+        }
+
+        const id = Number(
+          botao.dataset.id
+        );
+
+        const acao =
+          botao.dataset.acao;
+        if (formacoesEmAtualizacao.has(id)) return;
+
+        let url;
+        let metodo = "POST";
+        let corpo;
+
+        if (acao === "editar") {
+          botao.disabled = true;
+          try { await editarFormacao(id); }
+          catch (erro) { mostrarMensagem(erro.message, "erro"); }
+          finally { botao.disabled = false; }
+          return;
+        }
+
+        if (acao === "copiar" || acao === "aproveitar") {
+          botao.disabled = true;
+          try {
+            const { formacao } = await requisitar(`/api/formacoes/${id}`);
+            if (formacao.situacaoExecucao === "CANCELADA") {
+              throw new Error("Esta escalação foi cancelada.");
+            }
+            if (acao === "copiar") {
+              await copiarTextoComunicacao(resumoIndividualComunicacao(formacao));
+              mostrarMensagem(`Escalação #${id} copiada para o WhatsApp.`);
+            } else {
+              if (formacao.statusAprovacao !== "RASCUNHO") {
+                throw new Error("Somente rascunhos podem servir de base para uma nova escalação.");
+              }
+              const obra = obrasDoItem(formacao)[Number(botao.dataset.obraIndice)];
+              if (!obra) throw new Error("A obra selecionada não foi encontrada.");
+              if (($("#servico").value.trim() || estado.editandoId) &&
+                !window.confirm("Há dados no formulário. Deseja descartá-los para criar uma nova escalação?")) return;
+              limparFormulario();
+              renderizarSeletores();
+              $("#contratante").value = obra.contratante || "";
+              $("#localizacao-nome").value = obra.localizacaoNome || "";
+              $("#localizacao-url").value = obra.localizacaoUrl || "";
+              abrirPainel("planejamento");
+              $("#contratante").focus();
+              mostrarMensagem("Cliente e localização aproveitados. Preencha os demais dados da nova escalação.");
+            }
+          } catch (erro) { mostrarMensagem(erro.message, "erro"); }
+          finally { botao.disabled = false; }
+          return;
+        }
+
+        if (acao === "situacao") {
+          if (
+            botao.dataset.situacao ===
+              "CANCELADA" &&
+            !window.confirm(
+              "Deseja cancelar esta escalação?"
+            )
+          ) {
+            return;
+          }
+
+          url =
+            `/api/formacoes/${id}` +
+            "/situacao";
+
+          metodo = "PATCH";
+
+          corpo = {
+            situacao:
+              botao.dataset.situacao,
+            revisaoObras: [...estado.formacoes, ...estado.formacoesComunicacao].find(f => f.id === id)?.revisaoObras,
+          };
+        }
+
+        if (acao === "encerrar") {
+          await encerrarFormacaoNaTela(id);
+          return;
+        }
+
+        if (acao === "excluir") {
+          if (typeof abrirExclusaoSegura === "function") await abrirExclusaoSegura(id);
+          return;
+        }
+
+        const controles = [...(botao.closest?.(".escalacao")?.querySelectorAll("input, button") || [botao])];
+        const desabilitados = controles.map((controle) => controle.disabled);
+        controles.forEach((controle) => { controle.disabled = true; });
+        try {
+          const executar = async (confirmarConflitos = false) => {
+            try { return await requisitar(
+            url,
+            {
+              method: metodo,
+
+              headers: corpo
+                ? {
+                    "Content-Type":
+                      "application/json",
+                  }
+                : undefined,
+
+              body: corpo
+                ? JSON.stringify({ ...corpo, confirmarConflitos })
+                : undefined,
+            }
+          ); } catch (erro) {
+            if (!confirmarConflitos && erro.resultado?.requerConfirmacao &&
+              window.confirm(`${erro.resultado.conflitos.map((item) => item.mensagem).join("\n")}\n\nDeseja salvar mesmo assim?`)) {
+              return executar(true);
+            }
+            throw erro;
+          }
+          };
+          const resultado = await executar();
+          if (resultado.formacao) {
+            for (const lista of [estado.formacoes, estado.formacoesComunicacao]) {
+              const indice = lista.findIndex((item) => item.id === resultado.formacao.id);
+              if (indice >= 0) lista[indice] = resultado.formacao;
+            }
+            renderizarFormacoes();
+            renderizarComunicacaoOperacional();
+            atualizarResumos();
+          }
+
+          mostrarMensagem(
+            resultado.mensagem
+          );
+
+          await carregarTudo();
+        } catch (erro) {
+          mostrarMensagem(
+            erro.message,
+            "erro"
+          );
+
+          botao.disabled = false;
+        } finally {
+          controles.forEach((controle, i) => { controle.disabled = desabilitados[i]; });
+        }
+      }
+    );
+
+    $("#comunicacao-inicio").addEventListener(
+  "change",
+  () => {
+    carregarComunicacaoOperacional()
+      .catch((erro) => {
+        mostrarMensagem(
+          erro.message,
+          "erro"
+        );
+      });
+  }
+);
+
+$("#comunicacao-fim").addEventListener(
+  "change",
+  () => {
+    carregarComunicacaoOperacional()
+      .catch((erro) => {
+        mostrarMensagem(
+          erro.message,
+          "erro"
+        );
+      });
+  }
+);
+
+
+$("#lista-comunicacao-operacional").addEventListener(
+  "click",
+  async (evento) => {
+    const botao = evento.target.closest(
+      '[data-acao-comunicacao="copiar"]'
+    );
+
+    if (!botao || botao.disabled) return;
+
+    const item = escalacoesAprovadasComunicacao().find(
+      (formacao) => formacao.id === Number(botao.dataset.id)
+    );
+
+    if (!item) {
+      mostrarMensagem("Escalação não encontrada.", "erro");
+      return;
+    }
+
+    botao.disabled = true;
+    try {
+      const { formacao } = await requisitar(`/api/formacoes/${item.id}`);
+      if (formacao.situacaoExecucao === "CANCELADA" || !["LIBERADA", "APROVADA"].includes(formacao.statusAprovacao)) {
+        throw new Error("A escalação não está mais disponível para comunicação.");
+      }
+      await copiarTextoComunicacao(
+        resumoIndividualComunicacao(formacao)
+      );
+      mostrarMensagem(
+        `Escalação #${item.id} copiada para o WhatsApp.`
+      );
+    } catch (erro) {
+      mostrarMensagem(
+        erro.message || "Não foi possível copiar automaticamente. Selecione o texto do resumo e copie manualmente.",
+        "erro"
+      );
+    } finally {
+      botao.disabled = false;
+    }
+  }
+);
+
+$("#copiar-whatsapp-operacional").addEventListener(
+  "click",
+  copiarResumoComunicacao
+);
+
+$("#imprimir-comunicacao-operacional").addEventListener(
+  "click",
+  () => window.print()
+);
+
+definirSemanaComunicacao();
+
+    preencherPeriodoPadrao();
+    definirPeriodoEscalacoes();
+    $("#servicos-planejados").innerHTML = SERVICOS_PADRAO.map((nome) => `<option value="${nome}">`).join("");
+    atualizarDisponibilidadePlanejadas();
+    carregarObrasSemana().catch((erro) => mostrarMensagem(erro.message, "erro"));
+
+    carregarTudo().catch((erro) => {
+      mostrarMensagem(
+        erro.message ||
+          "Não foi possível carregar a página.",
+        "erro"
+      );
+    });
+  </script>
+
+  <script src="/assets/lj-core.js"></script>
+  <script src="/assets/fluxo-operacional.js"></script>
+</body>
+</html>

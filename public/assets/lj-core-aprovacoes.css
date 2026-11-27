@@ -1,0 +1,33 @@
+/* Prioridade sobre o CSS legado da página */
+body.lj-pagina-aprovacoes .periodo-card {
+  background:
+    radial-gradient(circle at 88% 12%, rgb(55 181 103 / 20%), transparent 28%),
+    linear-gradient(120deg, #ffffff 0%, #f4faf7 58%, #e6f4eb 100%) !important;
+}
+
+body.lj-pagina-aprovacoes .resumo {
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 85%),
+    rgb(223 244 233 / 75%)
+  ) !important;
+  border-color: rgb(7 83 67 / 13%) !important;
+}
+
+body.lj-pagina-aprovacoes .resumo:nth-child(2) {
+  background: linear-gradient(135deg, #f8fbfa, #e9f5ee) !important;
+}
+
+body.lj-pagina-aprovacoes .resumo:nth-child(3) {
+  background: linear-gradient(135deg, #f0faf4, #d8f0e1) !important;
+}
+
+body.lj-pagina-aprovacoes .resumo:nth-child(4) {
+  background: linear-gradient(135deg, #edf7f1, #c9e8d5) !important;
+}
+
+body.lj-pagina-aprovacoes .aba.ativa {
+  background: var(--lj-verde-800) !important;
+  border-color: var(--lj-verde-800) !important;
+  color: #fff !important;
+}

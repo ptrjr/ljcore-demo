@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entregas e montagens — LJ Core</title>
+<link rel="stylesheet" href="/assets/fluxo-operacional.css"></head>
+<body><main class="relatorio-operacional"><nav class="nao-imprimir"><a href="/equipes.html">← Operacional / Planejamento</a></nav>
+<h1>Entregas e montagens</h1><p>Situação das obras e resultados de cada etapa. Entrega completa com montagem pendente não é obra finalizada.</p>
+<form id="filtros-relatorio" class="filtros nao-imprimir">
+  <label>De<input name="inicio" type="date"></label><label>Até<input name="fim" type="date"></label>
+  <label>Etapa<select name="etapa"><option value="">Todas</option><option value="ENTREGA">Entregas</option><option value="MONTAGEM_INSTALACAO">Montagens / instalações</option></select></label>
+  <label>Serviço<input name="servico" type="search"></label><label>Cliente<input name="cliente" type="search"></label>
+  <label>Situação<select name="situacao"><option value="">Todas, exceto canceladas</option><option value="PENDENTE_ENTREGA">Entrega pendente</option><option value="ENTREGA_PARCIAL">Aguardando nova entrega</option><option value="PENDENTE_MONTAGEM">Aguardando montagem</option><option value="MONTAGEM_PARCIAL">Montagem parcial</option><option value="OBRA_CONCLUIDA">Obra finalizada</option><option value="NAO_REALIZADA">Etapa não realizada</option><option value="PARCIAL">Etapa parcial</option><option value="COMPLETA">Etapa completa</option><option value="CANCELADA">Etapas canceladas</option></select></label>
+  <label>Equipe<input name="equipe" type="search"></label><label>Veículo / placa<input name="veiculo" type="search"></label>
+  <button type="submit">Consultar</button><button type="button" id="imprimir-operacional">Imprimir</button>
+</form><p id="erro-relatorio" role="alert"></p><div id="resumo-relatorio" aria-live="polite"></div><div id="itens-relatorio"></div></main>
+<script src="/assets/lj-core.js"></script><script src="/assets/relatorio-operacional.js"></script></body></html>

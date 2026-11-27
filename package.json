@@ -1,0 +1,41 @@
+{
+  "name": "controle-ponto",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "dev": "tsx watch src/server.ts",
+    "dev:demo": "npm run build && node scripts/demo.mjs",
+    "demo:recriar": "npm run build && node scripts/demo.mjs --recriar",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test:browser": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "multer": "^2.4.0",
+    "read-excel-file": "^9.3.10"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.2.0",
+    "@types/node": "^26.5.1",
+    "tsx": "^4.23.13",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "^11.1.1"
+    }
+  }
+}

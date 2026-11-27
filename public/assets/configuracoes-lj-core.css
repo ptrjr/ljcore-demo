@@ -1,0 +1,155 @@
+body.lj-pagina-configuracoes {
+  background: var(--lj-fundo);
+}
+
+body.lj-pagina-configuracoes main {
+  display: grid;
+  width: min(1260px, 100%);
+  max-width: 100%;
+  gap: 18px;
+  margin: 0 auto;
+  padding: 0 30px 30px;
+}
+
+.lj-pagina-configuracoes .lj-cabecalho-pagina {
+  width: min(1260px, 100%);
+  margin: 0 auto 24px;
+  padding: 30px;
+  border: 1px solid #d9e9e1;
+  border-radius: 0 0 18px 18px;
+  background: linear-gradient(120deg, #fff 0%, #f4faf7 58%, #dff4e9 100%);
+  box-shadow: var(--lj-sombra);
+}
+
+.lj-pagina-configuracoes .lj-cabecalho-pagina h1 {
+  margin: 0 0 8px;
+  color: var(--lj-texto);
+  font-size: clamp(28px, 3vw, 36px);
+}
+
+.lj-pagina-configuracoes .lj-cabecalho-pagina p {
+  max-width: 720px;
+  margin: 0;
+  color: var(--lj-texto-suave);
+  line-height: 1.55;
+}
+
+.lj-pagina-configuracoes .card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--lj-borda);
+  border-radius: 16px;
+  background: var(--lj-branco);
+  box-shadow: 0 5px 18px rgb(21 61 48 / 5%);
+}
+
+.lj-pagina-configuracoes h2 {
+  margin: 0 0 8px;
+  color: var(--lj-texto);
+  font-size: 21px;
+}
+
+.lj-pagina-configuracoes form {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lj-pagina-configuracoes label {
+  display: grid;
+  gap: 6px;
+  color: var(--lj-texto);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lj-pagina-configuracoes input,
+.lj-pagina-configuracoes select {
+  min-width: 150px;
+  min-height: 42px;
+  border: 1px solid #cbdad4;
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--lj-texto);
+}
+
+.lj-pagina-configuracoes #descricao { min-width: 280px; }
+.lj-pagina-configuracoes #notificacao-remetente,
+.lj-pagina-configuracoes #notificacao-destino { min-width: 230px; }
+
+.lj-pagina-configuracoes .campo-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+}
+
+.lj-pagina-configuracoes .campo-checkbox input {
+  width: auto;
+  min-width: auto;
+  min-height: auto;
+  accent-color: var(--lj-verde-700, var(--lj-verde-800));
+}
+
+.lj-pagina-configuracoes button:not(.lj-botao-menu) {
+  min-height: 42px;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 17px;
+  background: var(--lj-verde-800);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.lj-pagina-configuracoes button:not(.lj-botao-menu):hover { background: var(--lj-verde-900); }
+
+.lj-pagina-configuracoes .excluir {
+  min-height: auto;
+  padding: 7px 10px;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.lj-pagina-configuracoes .excluir:hover { background: #fecaca; }
+
+.lj-pagina-configuracoes .observacao {
+  color: var(--lj-texto-suave);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.lj-pagina-configuracoes .mensagem {
+  display: none;
+  margin-top: 14px;
+  border-radius: 9px;
+  padding: 12px;
+}
+
+.lj-pagina-configuracoes .sucesso { display: block; background: var(--lj-verde-100); color: var(--lj-verde-900); }
+.lj-pagina-configuracoes .erro { display: block; background: #fee2e2; color: #991b1b; }
+
+.lj-pagina-configuracoes #lista-excecoes { max-width: 100%; overflow-x: auto; }
+
+.lj-pagina-configuracoes table { width: 100%; min-width: 620px; margin-top: 18px; border-collapse: collapse; }
+.lj-pagina-configuracoes th,
+.lj-pagina-configuracoes td { border-bottom: 1px solid var(--lj-borda); padding: 11px 8px; text-align: left; font-size: 13px; }
+.lj-pagina-configuracoes th { background: var(--lj-verde-900); color: #fff; }
+
+@media (min-width: 761px) {
+  body.lj-pagina-configuracoes .lj-botao-menu { display: none !important; }
+}
+
+@media (max-width: 760px) {
+  body.lj-pagina-configuracoes main { padding: 0 14px 28px; }
+  .lj-pagina-configuracoes .lj-cabecalho-pagina { margin-bottom: 18px; padding: 24px 18px; }
+  .lj-pagina-configuracoes .card { padding: 18px; }
+  .lj-pagina-configuracoes input,
+  .lj-pagina-configuracoes select,
+  .lj-pagina-configuracoes #descricao,
+  .lj-pagina-configuracoes #notificacao-remetente,
+  .lj-pagina-configuracoes #notificacao-destino { width: 100%; min-width: 0; }
+  .lj-pagina-configuracoes form > label { width: 100%; }
+}

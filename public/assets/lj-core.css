@@ -1,0 +1,735 @@
+:root {
+  --lj-verde-950: #063e32;
+  --lj-verde-900: #075343;
+  --lj-verde-800: #09634f;
+  --lj-verde-600: #16845f;
+  --lj-verde-500: #29a568;
+  --lj-verde-100: #dff4e9;
+  --lj-verde-50: #effaf4;
+  --lj-texto: #17232c;
+  --lj-texto-suave: #66757f;
+  --lj-borda: #dce5e1;
+  --lj-fundo: #f3f7f5;
+  --lj-branco: #ffffff;
+  --lj-sombra:
+    0 10px 30px rgb(22 56 45 / 8%);
+  --lj-sidebar: 250px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family:
+    Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--lj-fundo);
+  color: var(--lj-texto);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+.lj-app {
+  min-height: 100vh;
+}
+
+.lj-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  display: flex;
+  width: var(--lj-sidebar);
+  flex-direction: column;
+  overflow-y: auto;
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--lj-verde-950),
+      #064b3c 58%,
+      #053a30
+    );
+
+  color: white;
+
+  box-shadow:
+    8px 0 28px
+    rgb(3 48 38 / 12%);
+}
+
+.lj-marca {
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  padding: 22px 24px 18px;
+
+  border-bottom:
+    1px solid
+    rgb(255 255 255 / 12%);
+}
+
+.lj-marca img {
+  width: 178px;
+  max-height: 68px;
+  object-fit: contain;
+
+  /*
+   * A mesma logo escura é transformada
+   * em branca dentro da sidebar.
+   */
+  filter:
+    brightness(0)
+    invert(1);
+}
+
+.lj-menu {
+  display: grid;
+  gap: 6px;
+  padding: 20px 14px;
+}
+
+.lj-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 48px;
+  padding: 10px 13px;
+
+  border-radius: 10px;
+
+  color:
+    rgb(255 255 255 / 78%);
+
+  font-size: 14px;
+  text-decoration: none;
+
+  transition:
+    160ms ease;
+}
+
+.lj-menu a:hover,
+.lj-menu a.ativo {
+  background:
+    rgb(255 255 255 / 12%);
+
+  color: white;
+}
+
+.lj-menu a.ativo {
+  box-shadow:
+    inset 3px 0
+    var(--lj-verde-500);
+}
+
+.lj-menu-sigla {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+
+  border:
+    1px solid
+    rgb(255 255 255 / 18%);
+
+  border-radius: 9px;
+
+  background:
+    rgb(255 255 255 / 7%);
+
+  color: #c7f4d8;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.lj-menu a.ativo
+.lj-menu-sigla {
+  border-color:
+    rgb(255 255 255 / 26%);
+
+  background:
+    rgb(255 255 255 / 15%);
+
+  color: white;
+}
+
+.lj-sidebar-rodape {
+  margin-top: auto;
+  padding: 18px 26px 24px;
+
+  border-top:
+    1px solid
+    rgb(255 255 255 / 12%);
+
+  color:
+    rgb(255 255 255 / 62%);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lj-conteudo {
+  min-height: 100vh;
+  margin-left:
+    var(--lj-sidebar);
+}
+
+.lj-topo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 12px 30px;
+
+  border-bottom:
+    1px solid
+    var(--lj-borda);
+
+  background:
+    rgb(255 255 255 / 92%);
+
+  backdrop-filter:
+    blur(12px);
+}
+
+.lj-topo-esquerda,
+.lj-usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lj-botao-menu {
+  display: none;
+  width: 42px;
+  height: 42px;
+
+  border:
+    1px solid
+    var(--lj-borda);
+
+  border-radius: 10px;
+  background: white;
+  color: var(--lj-verde-900);
+
+  cursor: pointer;
+  font-size: 22px;
+}
+
+.lj-contexto small,
+.lj-usuario-texto small {
+  display: block;
+  color:
+    var(--lj-texto-suave);
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lj-contexto strong,
+.lj-usuario-texto strong {
+  font-size: 14px;
+}
+
+.lj-avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+
+  border-radius: 50%;
+
+  background:
+    var(--lj-verde-100);
+
+  color:
+    var(--lj-verde-900);
+
+  font-weight: 800;
+}
+
+.lj-principal {
+  width: min(1260px, 100%);
+  margin: 0 auto;
+  padding: 30px;
+}
+
+.lj-boas-vindas {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  padding: 38px;
+
+  border: 1px solid #d9e9e1;
+  border-radius: 18px;
+
+  background:
+    radial-gradient(
+      circle at 88% 12%,
+      rgb(55 181 103 / 22%),
+      transparent 28%
+    ),
+    linear-gradient(
+      120deg,
+      #ffffff 0%,
+      #f4faf7 58%,
+      #e6f4eb 100%
+    );
+
+  box-shadow: var(--lj-sombra);
+}
+
+.lj-boas-vindas::after {
+  position: absolute;
+  right: -70px;
+  bottom: -135px;
+
+  width: 360px;
+  height: 360px;
+
+  border:
+    52px solid
+    rgb(15 112 79 / 8%);
+
+  border-radius: 50%;
+
+  content: "";
+}
+
+.lj-sobrelinha {
+  margin: 0 0 10px;
+
+  color: #117555;
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.lj-boas-vindas h1 {
+  max-width: 650px;
+  margin: 0;
+
+  font-size:
+    clamp(30px, 4vw, 50px);
+
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.lj-boas-vindas h1 span {
+  color: var(--lj-verde-600);
+}
+
+.lj-boas-vindas > p:last-of-type {
+  max-width: 650px;
+  margin: 18px 0 0;
+
+  color:
+    var(--lj-texto-suave);
+
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.lj-secao-cabecalho {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+
+  margin: 34px 0 16px;
+}
+
+.lj-secao-cabecalho h2 {
+  margin: 0 0 5px;
+  font-size: 22px;
+}
+
+.lj-secao-cabecalho p {
+  margin: 0;
+
+  color:
+    var(--lj-texto-suave);
+
+  font-size: 14px;
+}
+
+.lj-modulos {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 16px;
+}
+
+.lj-modulo {
+  position: relative;
+
+  display: grid;
+  min-height: 190px;
+  align-content: start;
+
+  padding: 24px;
+
+  border:
+    1px solid
+    var(--lj-borda);
+
+  border-radius: 16px;
+  background: white;
+  color: inherit;
+
+  text-decoration: none;
+
+  box-shadow:
+    0 5px 18px
+    rgb(21 61 48 / 5%);
+
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.lj-modulo.disponivel:hover {
+  transform: translateY(-3px);
+
+  border-color: #94d3b3;
+
+  box-shadow:
+    0 14px 30px
+    rgb(21 91 65 / 12%);
+}
+
+.lj-modulo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lj-modulo-icone {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+
+  border-radius: 13px;
+
+  background:
+    var(--lj-verde-50);
+
+  color:
+    var(--lj-verde-800);
+
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.lj-status {
+  padding: 5px 9px;
+
+  border-radius: 999px;
+
+  background: #eef2f1;
+  color: #6f7d78;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lj-status.ativo {
+  background:
+    var(--lj-verde-100);
+
+  color:
+    var(--lj-verde-800);
+}
+
+.lj-modulo h3 {
+  margin: 19px 0 8px;
+  font-size: 18px;
+}
+
+.lj-modulo p {
+  margin: 0;
+
+  color:
+    var(--lj-texto-suave);
+
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.lj-modulo-seta {
+  margin-top: 18px;
+
+  color: #117555;
+
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.lj-modulo:not(.disponivel) {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.lj-atalhos {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.lj-atalho {
+  padding: 16px 18px;
+
+  border:
+    1px solid
+    var(--lj-borda);
+
+  border-radius: 13px;
+  background: white;
+  color: var(--lj-texto);
+
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lj-atalho:hover {
+  border-color: #94d3b3;
+  color: var(--lj-verde-800);
+}
+
+.lj-overlay {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .lj-modulos {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .lj-atalhos {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .lj-sidebar {
+    transform: translateX(-105%);
+
+    transition:
+      transform 200ms ease;
+  }
+
+  body.menu-aberto .lj-sidebar {
+    transform: translateX(0);
+  }
+
+  .lj-conteudo {
+    margin-left: 0;
+  }
+
+  .lj-botao-menu {
+    display: grid;
+    place-items: center;
+  }
+
+  .lj-topo {
+    min-height: 64px;
+    padding: 10px 16px;
+  }
+
+  .lj-usuario-texto {
+    display: none;
+  }
+
+  .lj-principal {
+    padding: 18px 14px 28px;
+  }
+
+  .lj-boas-vindas {
+    min-height: 200px;
+    padding: 27px 23px;
+  }
+
+  .lj-boas-vindas h1 {
+    font-size: 32px;
+  }
+
+  .lj-modulos {
+    grid-template-columns: 1fr;
+  }
+
+  .lj-modulo {
+    min-height: auto;
+  }
+
+  .lj-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+
+    background:
+      rgb(5 32 26 / 55%);
+  }
+
+  body.menu-aberto .lj-overlay {
+    display: block;
+  }
+}
+
+@media (max-width: 480px) {
+  .lj-atalhos {
+    grid-template-columns: 1fr;
+  }
+
+  .lj-contexto small {
+    display: none;
+  }
+}
+
+/* Compatibilidade entre as páginas já padronizadas */
+
+/* Siglas: funciona tanto com .lj-menu-sigla quanto com span direto */
+.lj-menu a > span:first-child {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 9px;
+  background: rgb(255 255 255 / 7%);
+  color: #c7f4d8;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.lj-menu a.ativo > span:first-child {
+  border-color: rgb(255 255 255 / 26%);
+  background: rgb(255 255 255 / 15%);
+  color: white;
+}
+
+/* Duas nomenclaturas do botão de menu */
+.lj-menu-mobile {
+  display: none;
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid var(--lj-borda);
+  border-radius: 10px;
+  background: white;
+  color: var(--lj-verde-900);
+
+  cursor: pointer;
+  font-size: 22px;
+}
+
+/* Topo: aceita a estrutura antiga e a nova */
+.lj-topo-legenda {
+  display: block;
+  color: var(--lj-texto-suave);
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lj-topo .lj-contexto,
+.lj-topo > div:not(.lj-usuario) {
+  display: block;
+}
+
+.lj-usuario > div {
+  display: block;
+}
+
+.lj-usuario > div small {
+  display: block;
+  color: var(--lj-texto-suave);
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* No computador, nunca aparece o botão de celular */
+@media (min-width: 761px) {
+  .lj-menu-mobile {
+    display: none !important;
+  }
+}
+
+/* No celular, botão aparece e o menu não empurra o conteúdo */
+@media (max-width: 760px) {
+  .lj-menu-mobile {
+    display: grid !important;
+    place-items: center;
+  }
+
+  .lj-topo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .lj-topo .lj-contexto,
+  .lj-topo > div:not(.lj-usuario) {
+    min-width: 0;
+  }
+
+  .lj-usuario {
+    gap: 6px;
+  }
+
+  .lj-usuario > div small {
+    font-size: 9px;
+  }
+}

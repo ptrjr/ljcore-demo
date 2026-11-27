@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Relatório de faltas</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f6f8;
+      color: #1f2937;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #17324d;
+      color: white;
+      padding: 22px 40px;
+    }
+
+    .cabecalho {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: white;
+    }
+
+    main {
+      display: grid;
+      gap: 22px;
+      max-width: 1400px;
+      margin: 30px auto;
+      padding: 0 20px 40px;
+    }
+
+    .card {
+      padding: 22px;
+      border-radius: 10px;
+      background: white;
+      box-shadow:
+        0 2px 10px
+        rgb(0 0 0 / 8%);
+    }
+
+    h2,
+    h3 {
+      margin-top: 0;
+    }
+
+    .controles {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    select,
+    input {
+      min-width: 150px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 11px;
+    }
+
+    #empresa {
+      min-width: 280px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 6px;
+      padding: 12px 18px;
+      background: #2563eb;
+      color: white;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:disabled {
+      cursor: wait;
+      background: #94a3b8;
+    }
+
+    .botao-copiar {
+      background: #15803d;
+    }
+
+    .botao-copiar:hover {
+      background: #166534;
+    }
+
+    .mensagem {
+      display: none;
+      margin-top: 16px;
+      border-radius: 6px;
+      padding: 12px;
+    }
+
+    .mensagem.sucesso {
+      display: block;
+      color: #166534;
+      background: #dcfce7;
+    }
+
+    .mensagem.erro {
+      display: block;
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .aviso {
+      margin-bottom: 18px;
+      border-left: 4px solid #2563eb;
+      border-radius: 5px;
+      padding: 12px;
+      color: #1e40af;
+      background: #eff6ff;
+    }
+
+    .resumos {
+      display: grid;
+      grid-template-columns:
+        repeat(
+          4,
+          minmax(180px, 1fr)
+        );
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .resumo {
+      min-height: 105px;
+      border: 1px solid #dbe4ee;
+      border-radius: 8px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+
+    .resumo span {
+      display: block;
+      margin-bottom: 8px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .resumo strong {
+      color: #0f172a;
+      font-size: 25px;
+    }
+
+    .filtros {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tabela-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #17324d;
+      color: white;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .etiqueta-integral {
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .etiqueta-matutino {
+      color: #92400e;
+      background: #fef3c7;
+    }
+
+    .etiqueta-vespertino {
+      color: #5b21b6;
+      background: #ede9fe;
+    }
+
+    .etiqueta-conferir {
+      color: #9a3412;
+      background: #ffedd5;
+    }
+
+    .grupos {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grupo {
+      border: 1px solid #dbe4ee;
+      border-radius: 9px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+
+    .grupo-cabecalho {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .grupo-cabecalho h3 {
+      margin-bottom: 5px;
+    }
+
+    .grupo-cabecalho p {
+      margin: 0;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 0;
+      border-radius: 7px;
+      padding: 16px;
+      white-space: pre-wrap;
+      color: #1f2937;
+      background: white;
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    .vazio {
+      padding: 26px;
+      text-align: center;
+      color: #64748b;
+    }
+
+    @media (
+      max-width: 900px
+    ) {
+      header {
+        padding: 18px 20px;
+      }
+
+      .cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .resumos {
+        grid-template-columns:
+          repeat(
+            2,
+            minmax(150px, 1fr)
+          );
+      }
+    }
+
+    @media (
+      max-width: 520px
+    ) {
+      .resumos {
+        grid-template-columns: 1fr;
+      }
+
+      .grupo-cabecalho {
+        flex-direction: column;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/lj-core.css">
+  <link rel="stylesheet" href="/assets/lj-core-rh.css">
+  <link rel="stylesheet" href="/assets/relatorio-faltas-lj-core.css">
+</head>
+
+<body class="lj-pagina-relatorio-faltas">
+  <div class="lj-app">
+    <aside class="lj-sidebar">
+      <div class="lj-marca"><img src="/assets/lj-core-logo.png" alt="LJ Core"></div>
+      <nav class="lj-menu">
+        <a href="/"><span class="lj-menu-sigla">IN</span>Início</a>
+        <a class="ativo" href="/rh.html"><span class="lj-menu-sigla">RH</span>Recursos Humanos</a>
+        <a href="/equipes.html"><span class="lj-menu-sigla">OP</span>Operacional</a>
+
+        <a href="/rastreador.html"><span class="lj-menu-sigla">RT</span>Rastreador</a>
+        <a href="/relatorio-mensal.html"><span class="lj-menu-sigla">RL</span>Relatórios</a>
+        <a href="/configuracoes.html"><span class="lj-menu-sigla">CF</span>Configurações</a>
+      </nav>
+      <div class="lj-sidebar-rodape"><strong>LJ Core</strong><br>LJ Core<br><br>Soluções hoje.<br>Um ambiente melhor amanhã.</div>
+    </aside>
+    <div class="lj-conteudo">
+      <header class="lj-topo">
+        <div class="lj-topo-esquerda"><button class="lj-botao-menu" type="button" data-abrir-menu>☰</button><div class="lj-contexto"><small>ÁREA ATUAL</small></div></div>
+        <div class="lj-usuario"></div>
+      </header>
+      <main>
+        <section class="lj-cabecalho-pagina"><h1>Relatório de faltas</h1><p>Consulte faltas lançadas e prepare comunicações para os responsáveis.</p></section>
+    <section class="card">
+      <h2>Relatório mensal de faltas</h2>
+
+      <p>
+        Exibe somente faltas lançadas
+        explicitamente no Secullum.
+        Dias sem batidas continuam sendo
+        tratados como pendências de ponto.
+      </p>
+
+      <div class="controles">
+        <label>
+          Mês
+
+          <select id="mes">
+            <option value="1">Janeiro</option>
+            <option value="2">Fevereiro</option>
+            <option value="3">Março</option>
+            <option value="4">Abril</option>
+            <option value="5">Maio</option>
+            <option value="6">Junho</option>
+            <option value="7">Julho</option>
+            <option value="8">Agosto</option>
+            <option value="9">Setembro</option>
+            <option value="10">Outubro</option>
+            <option value="11">Novembro</option>
+            <option value="12">Dezembro</option>
+          </select>
+        </label>
+
+        <label>
+          Ano
+
+          <input
+            id="ano"
+            type="number"
+            min="2000"
+            max="2100"
+          >
+        </label>
+
+        <button
+          id="consultar"
+          type="button"
+        >
+          Consultar
+        </button>
+
+        <button
+          id="copiar-completa"
+          class="botao-copiar"
+          type="button"
+          disabled
+        >
+          Copiar mensagem completa
+        </button>
+      </div>
+
+      <div
+        id="mensagem"
+        class="mensagem"
+      ></div>
+    </section>
+
+    <section
+      id="resultado"
+      class="card"
+      hidden
+    >
+      <div
+        id="aviso"
+        class="aviso"
+      ></div>
+
+      <div class="resumos">
+        <div class="resumo">
+          <span>
+            Funcionários analisados
+          </span>
+
+          <strong id="total-analisados">
+            0
+          </strong>
+        </div>
+
+        <div class="resumo">
+          <span>
+            Funcionários com falta
+          </span>
+
+          <strong id="total-funcionarios">
+            0
+          </strong>
+        </div>
+
+        <div class="resumo">
+          <span>
+            Faltas confirmadas
+          </span>
+
+          <strong id="total-faltas">
+            0
+          </strong>
+        </div>
+
+        <div class="resumo">
+          <span>
+            Para conferir
+          </span>
+
+          <strong id="total-conferir">
+            0
+          </strong>
+        </div>
+      </div>
+
+      <div class="filtros">
+        <label>
+          Empresa
+
+          <select id="empresa">
+            <option value="">
+              Todas as empresas
+            </option>
+          </select>
+        </label>
+      </div>
+
+      <div class="tabela-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Funcionário</th>
+              <th>Folha</th>
+              <th>Empresa</th>
+              <th>Período</th>
+              <th>Horas</th>
+              <th>Origem</th>
+            </tr>
+          </thead>
+
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+
+        <div
+          id="tabela-vazia"
+          class="vazio"
+          hidden
+        >
+          Nenhuma falta lançada no período.
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="mensagens-empresas"
+      class="card"
+      hidden
+    >
+      <h2>Mensagens para a contabilidade</h2>
+
+      <div
+        id="grupos"
+        class="grupos"
+      ></div>
+    </section>
+      </main>
+    </div>
+    <div class="lj-overlay" data-fechar-menu></div>
+  </div>
+  <script>
+    const mes =
+      document.getElementById(
+        "mes"
+      );
+
+    const ano =
+      document.getElementById(
+        "ano"
+      );
+
+    const consultar =
+      document.getElementById(
+        "consultar"
+      );
+
+    const copiarCompleta =
+      document.getElementById(
+        "copiar-completa"
+      );
+
+    const mensagem =
+      document.getElementById(
+        "mensagem"
+      );
+
+    const resultado =
+      document.getElementById(
+        "resultado"
+      );
+
+    const aviso =
+      document.getElementById(
+        "aviso"
+      );
+
+    const empresa =
+      document.getElementById(
+        "empresa"
+      );
+
+    const corpoTabela =
+      document.getElementById(
+        "corpo-tabela"
+      );
+
+    const tabelaVazia =
+      document.getElementById(
+        "tabela-vazia"
+      );
+
+    const mensagensEmpresas =
+      document.getElementById(
+        "mensagens-empresas"
+      );
+
+    const grupos =
+      document.getElementById(
+        "grupos"
+      );
+
+    let relatorioAtual = null;
+
+    function escaparHtml(
+      valor
+    ) {
+      return String(
+        valor ?? ""
+      )
+        .replaceAll(
+          "&",
+          "&amp;"
+        )
+        .replaceAll(
+          "<",
+          "&lt;"
+        )
+        .replaceAll(
+          ">",
+          "&gt;"
+        )
+        .replaceAll(
+          '"',
+          "&quot;"
+        )
+        .replaceAll(
+          "'",
+          "&#039;"
+        );
+    }
+
+    function formatarData(
+      dataIso
+    ) {
+      return dataIso
+        .split("-")
+        .reverse()
+        .join("/");
+    }
+
+    function obterDescricaoPeriodo(
+      periodo
+    ) {
+      const descricoes = {
+        INTEGRAL:
+          "Integral",
+
+        MATUTINO:
+          "Matutino",
+
+        VESPERTINO:
+          "Vespertino",
+
+        A_CONFERIR:
+          "A conferir",
+      };
+
+      return (
+        descricoes[periodo] ??
+        periodo
+      );
+    }
+
+    function obterClassePeriodo(
+      periodo
+    ) {
+      const classes = {
+        INTEGRAL:
+          "etiqueta-integral",
+
+        MATUTINO:
+          "etiqueta-matutino",
+
+        VESPERTINO:
+          "etiqueta-vespertino",
+
+        A_CONFERIR:
+          "etiqueta-conferir",
+      };
+
+      return (
+        classes[periodo] ??
+        "etiqueta-conferir"
+      );
+    }
+
+    function exibirMensagem(
+      texto,
+      tipo
+    ) {
+      mensagem.textContent =
+        texto;
+
+      mensagem.className =
+        `mensagem ${tipo}`;
+    }
+
+    function limparMensagem() {
+      mensagem.textContent = "";
+      mensagem.className =
+        "mensagem";
+    }
+
+    async function copiarTexto(
+      texto
+    ) {
+      await navigator.clipboard.writeText(
+        texto
+      );
+
+      exibirMensagem(
+        "Mensagem copiada com sucesso.",
+        "sucesso"
+      );
+    }
+
+    function preencherEmpresas(
+      relatorio
+    ) {
+      const valorAnterior =
+        empresa.value;
+
+      const empresas =
+        relatorio.grupos.map(
+          (grupo) =>
+            grupo.empresa
+        );
+
+      empresa.innerHTML = `
+        <option value="">
+          Todas as empresas
+        </option>
+      `;
+
+      for (
+        const nomeEmpresa of
+        empresas
+      ) {
+        const option =
+          document.createElement(
+            "option"
+          );
+
+        option.value =
+          nomeEmpresa;
+
+        option.textContent =
+          nomeEmpresa;
+
+        empresa.appendChild(
+          option
+        );
+      }
+
+      if (
+        empresas.includes(
+          valorAnterior
+        )
+      ) {
+        empresa.value =
+          valorAnterior;
+      }
+    }
+
+    function obterFaltasFiltradas() {
+      if (!relatorioAtual) {
+        return [];
+      }
+
+      if (!empresa.value) {
+        return (
+          relatorioAtual.faltas
+        );
+      }
+
+      return relatorioAtual
+        .faltas
+        .filter(
+          (falta) =>
+            falta.empresa ===
+            empresa.value
+        );
+    }
+
+    function obterGruposFiltrados() {
+      if (!relatorioAtual) {
+        return [];
+      }
+
+      if (!empresa.value) {
+        return (
+          relatorioAtual.grupos
+        );
+      }
+
+      return relatorioAtual
+        .grupos
+        .filter(
+          (grupo) =>
+            grupo.empresa ===
+            empresa.value
+        );
+    }
+
+    function renderizarTabela() {
+      const faltas =
+        obterFaltasFiltradas();
+
+      corpoTabela.innerHTML = "";
+
+      tabelaVazia.hidden =
+        faltas.length > 0;
+
+      for (
+        const falta of
+        faltas
+      ) {
+        const linha =
+          document.createElement(
+            "tr"
+          );
+
+        linha.innerHTML = `
+          <td>
+            ${escaparHtml(
+              formatarData(
+                falta.data
+              )
+            )}
+          </td>
+
+          <td>
+            <strong>
+              ${escaparHtml(
+                falta.funcionarioNome
+              )}
+            </strong>
+          </td>
+
+          <td>
+            ${escaparHtml(
+              falta.numeroFolha
+            )}
+          </td>
+
+          <td>
+            ${escaparHtml(
+              falta.empresa
+            )}
+          </td>
+
+          <td>
+            <span
+              class="etiqueta ${obterClassePeriodo(
+                falta.periodo
+              )}"
+            >
+              ${escaparHtml(
+                obterDescricaoPeriodo(
+                  falta.periodo
+                )
+              )}
+            </span>
+          </td>
+
+          <td>
+            ${escaparHtml(
+              falta.faltasFormatadas
+            )}
+          </td>
+
+          <td>
+            Lançamento explícito
+            no Secullum
+          </td>
+        `;
+
+        corpoTabela.appendChild(
+          linha
+        );
+      }
+    }
+
+    function renderizarMensagens() {
+      const gruposFiltrados =
+        obterGruposFiltrados();
+
+      grupos.innerHTML = "";
+
+      mensagensEmpresas.hidden =
+        gruposFiltrados.length === 0;
+
+      for (
+        const grupo of
+        gruposFiltrados
+      ) {
+        const card =
+          document.createElement(
+            "article"
+          );
+
+        card.className =
+          "grupo";
+
+        const cabecalho =
+          document.createElement(
+            "div"
+          );
+
+        cabecalho.className =
+          "grupo-cabecalho";
+
+        const informacoes =
+          document.createElement(
+            "div"
+          );
+
+        const titulo =
+          document.createElement(
+            "h3"
+          );
+
+        titulo.textContent =
+          grupo.empresa;
+
+        const resumoGrupo =
+          document.createElement(
+            "p"
+          );
+
+        resumoGrupo.textContent =
+          `${grupo.quantidadeFuncionarios} funcionário(s) — ` +
+          `${grupo.quantidadeFaltas} falta(s) confirmada(s)`;
+
+        informacoes.appendChild(
+          titulo
+        );
+
+        informacoes.appendChild(
+          resumoGrupo
+        );
+
+        const botao =
+          document.createElement(
+            "button"
+          );
+
+        botao.type =
+          "button";
+
+        botao.className =
+          "botao-copiar";
+
+        botao.textContent =
+          "Copiar mensagem da empresa";
+
+        botao.addEventListener(
+          "click",
+          async () => {
+            try {
+              await copiarTexto(
+                grupo.mensagem
+              );
+            } catch {
+              exibirMensagem(
+                "Não foi possível copiar a mensagem.",
+                "erro"
+              );
+            }
+          }
+        );
+
+        cabecalho.appendChild(
+          informacoes
+        );
+
+        cabecalho.appendChild(
+          botao
+        );
+
+        const texto =
+          document.createElement(
+            "pre"
+          );
+
+        texto.textContent =
+          grupo.mensagem;
+
+        card.appendChild(
+          cabecalho
+        );
+
+        card.appendChild(
+          texto
+        );
+
+        grupos.appendChild(
+          card
+        );
+      }
+    }
+
+    function renderizarRelatorio(
+      relatorio
+    ) {
+      relatorioAtual =
+        relatorio;
+
+      resultado.hidden = false;
+
+      document.getElementById(
+        "total-analisados"
+      ).textContent =
+        relatorio
+          .quantidadeFuncionariosAnalisados;
+
+      document.getElementById(
+        "total-funcionarios"
+      ).textContent =
+        relatorio
+          .quantidadeFuncionariosComFalta;
+
+      document.getElementById(
+        "total-faltas"
+      ).textContent =
+        relatorio
+          .quantidadeFaltasConfirmadas;
+
+      document.getElementById(
+        "total-conferir"
+      ).textContent =
+        relatorio
+          .quantidadeParaConferir;
+
+      aviso.textContent =
+        relatorio.competencia.parcial
+          ? (
+              "Relatório parcial: lançamentos " +
+              `considerados até ${formatarData(
+                relatorio
+                  .competencia
+                  .dataLimite
+              )}.`
+            )
+          : (
+              "Relatório fechado: toda a " +
+              "competência foi considerada."
+            );
+
+      copiarCompleta.disabled =
+        !relatorio.mensagemCompleta;
+
+      preencherEmpresas(
+        relatorio
+      );
+
+      renderizarTabela();
+      renderizarMensagens();
+    }
+
+    async function consultarRelatorio() {
+      limparMensagem();
+
+      consultar.disabled = true;
+      consultar.textContent =
+        "Consultando...";
+
+      try {
+        const resposta =
+          await fetch(
+            `/api/relatorios/faltas/${ano.value}/${mes.value}`
+          );
+
+        const dados =
+          await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(
+            dados.erro ??
+            "Não foi possível gerar o relatório."
+          );
+        }
+
+        renderizarRelatorio(
+          dados
+        );
+
+        const parametros =
+          new URLSearchParams();
+
+        parametros.set(
+          "ano",
+          ano.value
+        );
+
+        parametros.set(
+          "mes",
+          mes.value
+        );
+
+        history.replaceState(
+          null,
+          "",
+          `?${parametros.toString()}`
+        );
+      } catch (error) {
+        resultado.hidden = true;
+        mensagensEmpresas.hidden =
+          true;
+
+        copiarCompleta.disabled =
+          true;
+
+        exibirMensagem(
+          error instanceof Error
+            ? error.message
+            : "Não foi possível gerar o relatório.",
+          "erro"
+        );
+      } finally {
+        consultar.disabled = false;
+        consultar.textContent =
+          "Consultar";
+      }
+    }
+
+    consultar.addEventListener(
+      "click",
+      () => {
+        void consultarRelatorio();
+      }
+    );
+
+    empresa.addEventListener(
+      "change",
+      () => {
+        renderizarTabela();
+        renderizarMensagens();
+      }
+    );
+
+    copiarCompleta.addEventListener(
+      "click",
+      async () => {
+        if (!relatorioAtual) {
+          return;
+        }
+
+        try {
+          await copiarTexto(
+            relatorioAtual
+              .mensagemCompleta
+          );
+        } catch {
+          exibirMensagem(
+            "Não foi possível copiar a mensagem.",
+            "erro"
+          );
+        }
+      }
+    );
+
+    const hoje =
+      new Date();
+
+    const parametros =
+      new URLSearchParams(
+        window.location.search
+      );
+
+    ano.value =
+      parametros.get("ano") ??
+      String(
+        hoje.getFullYear()
+      );
+
+    mes.value =
+      parametros.get("mes") ??
+      String(
+        hoje.getMonth() + 1
+      );
+
+    void consultarRelatorio();
+  </script>
+  <script src="/assets/lj-core.js"></script>
+</body>
+
+</html>

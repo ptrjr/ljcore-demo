@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competência mensal</title>
+<link rel="stylesheet" href="/assets/lj-core.css">
+<link rel="stylesheet" href="/assets/lj-core-rh.css">
+<link rel="stylesheet" href="/assets/competencia-lj-core.css">
+</head>
+
+<body class="lj-pagina-competencia">
+  <div class="lj-app">
+    <aside class="lj-sidebar">
+      <div class="lj-marca">
+        <img src="/assets/lj-core-logo.png" alt="LJ Core">
+      </div>
+
+      <nav class="lj-menu">
+        <a href="/">
+          <span class="lj-menu-sigla">IN</span>
+          Início
+        </a>
+
+        <a class="ativo" href="/rh.html">
+          <span class="lj-menu-sigla">RH</span>
+          Recursos Humanos
+        </a>
+
+        <a href="/equipes.html">
+          <span class="lj-menu-sigla">OP</span>
+          Operacional
+        </a>
+
+
+
+        <a href="/rastreador.html">
+          <span class="lj-menu-sigla">RT</span>
+          Rastreador
+        </a>
+
+        <a href="/relatorio-mensal.html">
+          <span class="lj-menu-sigla">RL</span>
+          Relatórios
+        </a>
+
+        <a href="/configuracoes.html">
+          <span class="lj-menu-sigla">CF</span>
+          Configurações
+        </a>
+      </nav>
+
+      <div class="lj-sidebar-rodape">
+        <strong>LJ Core</strong><br>
+        LJ Core<br><br>
+        Soluções hoje.<br>
+        Um ambiente melhor amanhã.
+      </div>
+    </aside>
+
+    <div class="lj-conteudo">
+      <header class="lj-topo">
+        <div class="lj-topo-esquerda">
+          <button class="lj-botao-menu" type="button" data-abrir-menu>☰</button>
+
+          <div class="lj-contexto">
+            <small>ÁREA ATUAL</small>
+          </div>
+        </div>
+
+        <div class="lj-usuario">
+        </div>
+      </header>
+
+      <main>
+        <section class="lj-cabecalho-pagina">
+          <h1>Competência mensal</h1>
+          <p>Consulte a jornada, saldo e pendências de ponto de cada colaborador.</p>
+        </section>
+
+<main>
+  <section class="card">
+    <div class="filtros">
+      <label>
+        Funcionário
+        <select id="funcionario"></select>
+      </label>
+
+      <label>
+        Mês
+        <select id="mes">
+          <option value="1">Janeiro</option>
+          <option value="2">Fevereiro</option>
+          <option value="3">Março</option>
+          <option value="4">Abril</option>
+          <option value="5">Maio</option>
+          <option value="6">Junho</option>
+          <option value="7">Julho</option>
+          <option value="8">Agosto</option>
+          <option value="9">Setembro</option>
+          <option value="10">Outubro</option>
+          <option value="11">Novembro</option>
+          <option value="12">Dezembro</option>
+        </select>
+      </label>
+
+      <label>
+        Ano
+        <input
+          id="ano"
+          type="number"
+          min="2000"
+          max="2100"
+        >
+      </label>
+
+      <button id="consultar">
+  Consultar
+</button>
+
+<button
+  id="sincronizar-secullum"
+  class="botao-sincronizar"
+>
+  Sincronizar Secullum
+</button>
+    </div>
+  </section>
+
+  <section id="conteudo" class="carregando">
+    Carregando competência...
+  </section>
+      </main>
+    </div>
+
+    <div class="lj-overlay" data-fechar-menu></div>
+  </div>
+
+  <script src="/assets/lj-core.js"></script>
+
+<dialog id="conferencia-evidencia" style="width:min(600px,90vw);border:1px solid #cbd5d1;border-radius:12px;padding:24px">
+  <form id="form-decisao-evidencia">
+    <h2>Conferir evidência fora do contrato</h2>
+    <p id="data-evidencia"></p>
+    <p>As batidas permanecerão visíveis e fora dos cálculos. Esta decisão não altera o contrato.</p>
+    <label for="decisao-evidencia">Decisão</label>
+    <select id="decisao-evidencia" required>
+      <option value="MANTER_PENDENTE">Manter pendente para revisão</option>
+      <option value="CONFIRMAR_FORA_CONTRATO">Confirmar como fora do contrato — não contabilizar</option>
+    </select>
+    <p><label for="observacao-evidencia">Observação obrigatória</label><br>
+      <textarea id="observacao-evidencia" required maxlength="2000" rows="4" style="width:100%" placeholder="Rescisão efetiva em 14/10/2026; batida posterior não será contabilizada."></textarea></p>
+    <p><label><input id="confirmar-evidencia" type="checkbox">Confirmo que a evidência continuará fora de horas, faltas, saldo e folha.</label></p>
+    <p id="erro-evidencia" role="alert"></p>
+    <div id="historico-evidencia"></div>
+    <button type="button" id="cancelar-evidencia">Cancelar</button>
+    <button type="submit" id="salvar-evidencia">Registrar decisão</button>
+  </form>
+</dialog>
+<script>
+const seletorFuncionario =
+  document.querySelector("#funcionario");
+
+const seletorMes =
+  document.querySelector("#mes");
+
+const campoAno =
+  document.querySelector("#ano");
+
+const conteudo =
+  document.querySelector("#conteudo");
+
+const botaoConsultar =
+  document.querySelector("#consultar");
+
+const botaoSincronizar =
+  document.querySelector(
+    "#sincronizar-secullum"
+  );
+
+const parametros =
+  new URLSearchParams(location.search);
+
+const funcionarioInicial =
+  parametros.get("funcionario");
+
+const hoje = new Date();
+
+seletorMes.value =
+  String(hoje.getMonth() + 1);
+
+campoAno.value =
+  String(hoje.getFullYear());
+
+function escapar(valor) {
+  return String(valor ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function formatarDataHora(dataHora) {
+  if (!dataHora) {
+    return "-";
+  }
+
+  const dataUtc = new Date(
+    dataHora.replace(" ", "T") + "Z"
+  );
+
+  return dataUtc.toLocaleString(
+    "pt-BR"
+  );
+}
+
+function formatarData(dataIso) {
+  if (!dataIso) {
+    return "-";
+  }
+
+  return dataIso
+    .split("-")
+    .reverse()
+    .join("/");
+}
+
+function classeSaldo(minutos) {
+  if (minutos < 0) {
+    return "negativo";
+  }
+
+  if (minutos > 0) {
+    return "positivo";
+  }
+
+  return "neutro";
+}
+
+function formatarDiferencaBatida(minutos) {
+  if (
+    minutos === null ||
+    minutos === undefined
+  ) {
+    return "";
+  }
+
+  const sinal =
+    minutos > 0
+      ? "+"
+      : minutos < 0
+        ? "-"
+        : "";
+
+  const absoluto = Math.abs(minutos);
+  const horas = Math.floor(absoluto / 60);
+  const minutosRestantes = absoluto % 60;
+
+  return `${sinal}${String(horas).padStart(
+    2,
+    "0"
+  )}:${String(minutosRestantes).padStart(
+    2,
+    "0"
+  )}`;
+}
+
+function classeDiferenca(minutos) {
+  if (minutos > 0) {
+    return "diferenca-positiva";
+  }
+
+  if (minutos < 0) {
+    return "diferenca-negativa";
+  }
+
+  return "diferenca-zero";
+}
+
+function horarioRastreador(
+  horario,
+  diferenca
+) {
+  if (!horario) {
+    return "-";
+  }
+
+  const diferencaFormatada =
+    formatarDiferencaBatida(diferenca);
+
+  return `
+    <span class="horario">
+      ${escapar(horario)}
+    </span>
+
+    ${
+      diferencaFormatada
+        ? `
+          <small
+            class="
+              diferenca-batida
+              ${classeDiferenca(diferenca)}
+            "
+          >
+            ${diferencaFormatada}
+          </small>
+        `
+        : ""
+    }
+  `;
+}
+
+function possuiTrabalhoSecullum(dia) {
+  return (
+    dia.horasRegistradasMinutos > 0 ||
+    Boolean(dia.entrada1) ||
+    Boolean(dia.saida1) ||
+    Boolean(dia.entrada2) ||
+    Boolean(dia.saida2) ||
+    Boolean(dia.entrada3) ||
+    Boolean(dia.saida3)
+  );
+}
+
+function classeLinha(
+  dia,
+  usaRastreador
+) {
+  if (
+    !dia.possuiCartaoImportado &&
+    dia.ativoNaData
+  ) {
+    return "sem-cartao";
+  }
+
+  if (dia.precisaRevisao) {
+    return "revisao";
+  }
+
+  if (
+    usaRastreador &&
+    possuiTrabalhoSecullum(dia) &&
+    !dia.rastreador
+  ) {
+    return "sem-rastreador";
+  }
+
+  if (
+    usaRastreador &&
+    dia.rastreador &&
+    !dia.rastreador.conferido
+  ) {
+    return "rastreador-pendente";
+  }
+
+  if (
+    dia.tipoCalendario === "FERIADO" ||
+    dia.tipoCalendario === "FOLGA_COMPENSADA"
+  ) {
+    return "feriado";
+  }
+
+  if (
+    dia.tipoCalendario === "FIM_DE_SEMANA"
+  ) {
+    return "fim-semana";
+  }
+
+  return "";
+}
+
+function situacaoDia(
+  dia,
+  usaRastreador
+) {
+  if (dia.evidenciaForaContrato) return `<span class="tag ${dia.evidenciaForaContrato.conferida ? "" : "tag-pendente"}">${dia.evidenciaForaContrato.conferida ? "Fora do contrato — conferido" : "Revisar RH: marcações fora do contrato"} · excluídas da folha</span>
+    <button type="button" data-conferir-evidencia="${dia.data}">Conferir evidência fora do contrato</button>`;
+  if (!dia.ativoNaData) {
+    return `
+      <span class="tag">
+        Fora do contrato
+      </span>
+    `;
+  }
+
+  if (!dia.possuiCartaoImportado) {
+    return `
+      <span class="tag tag-ausente">
+        Sem cartão
+      </span>
+    `;
+  }
+
+  if (dia.precisaRevisao) {
+    return `
+      <span class="tag tag-pendente">
+        Revisar Secullum
+      </span>
+    `;
+  }
+
+  if (!usaRastreador) {
+    return `
+      <span class="tag tag-conferido">
+        Secullum
+      </span>
+    `;
+  }
+
+  if (
+    possuiTrabalhoSecullum(dia) &&
+    !dia.rastreador
+  ) {
+    return `
+      <span class="tag tag-ausente">
+        Sem rastreador
+      </span>
+    `;
+  }
+
+  if (
+    dia.rastreador?.possuiAjuste &&
+    dia.rastreador.conferido
+  ) {
+    return `
+      <span class="tag tag-ajuste">
+        Ajuste individual
+      </span>
+    `;
+  }
+
+  if (
+    dia.rastreador &&
+    !dia.rastreador.conferido
+  ) {
+    return `
+      <span class="tag tag-pendente">
+        Confirmar rastreador
+      </span>
+    `;
+  }
+
+  if (
+    dia.rastreador &&
+    dia.rastreador.conferido
+  ) {
+    return `
+      <span class="tag tag-conferido">
+        Comparado
+      </span>
+    `;
+  }
+
+  return `
+    <span class="tag">
+      Importado
+    </span>
+  `;
+}
+
+async function carregarFuncionarios() {
+  const resposta =
+    await fetch("/api/funcionarios");
+
+  const dados =
+    await resposta.json();
+
+  seletorFuncionario.innerHTML =
+    dados.funcionarios
+      .map(
+        (funcionario) => `
+          <option value="${funcionario.id}">
+            ${escapar(funcionario.nome)}
+          </option>
+        `
+      )
+      .join("");
+
+  if (funcionarioInicial) {
+    seletorFuncionario.value =
+      funcionarioInicial;
+  }
+}
+
+async function buscarFechamentos(
+  funcionarioId
+) {
+  const resposta = await fetch(
+    `/api/funcionarios/${funcionarioId}/fechamentos`
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      "Não foi possível consultar os fechamentos."
+    );
+  }
+
+  return resposta.json();
+}
+
+function montarHistoricoFechamentos(
+  fechamentos
+) {
+  if (!fechamentos.length) {
+    return `
+      <tr>
+        <td colspan="7" class="vazio">
+          Nenhuma competência fechada.
+        </td>
+      </tr>
+    `;
+  }
+
+  return fechamentos
+    .map(
+      (fechamento) => `
+        <tr>
+          <td>
+            ${String(fechamento.mes).padStart(
+              2,
+              "0"
+            )}/${fechamento.ano}
+          </td>
+
+          <td>
+            ${
+              fechamento.fonteHorasEfetivas ===
+              "RASTREADOR"
+                ? "Rastreador"
+                : "Secullum"
+            }
+          </td>
+
+          <td>
+            ${fechamento.cargaObrigatoriaFormatada}
+          </td>
+
+          <td>
+            ${fechamento.horasEfetivasFormatadas}
+          </td>
+
+          <td
+            class="${classeSaldo(
+              fechamento.saldoMensalMinutos
+            )}"
+          >
+            ${fechamento.saldoMensalFormatado}
+          </td>
+
+          <td
+            class="${classeSaldo(
+              fechamento.saldoAcumuladoMinutos
+            )}"
+          >
+            ${fechamento.saldoAcumuladoFormatado}
+          </td>
+
+          <td>
+            ${formatarDataHora(fechamento.fechadoEm)}
+          </td>
+        </tr>
+      `
+    )
+    .join("");
+}
+
+async function carregarCompetencia() {
+  const funcionarioId =
+    seletorFuncionario.value;
+
+  const mes = seletorMes.value;
+  const ano = campoAno.value;
+
+  conteudo.className = "carregando";
+  conteudo.textContent =
+    "Calculando competência...";
+
+  try {
+    const [
+      respostaCompetencia,
+      dadosFechamentos,
+    ] = await Promise.all([
+      fetch(
+        `/api/funcionarios/${funcionarioId}/competencias/${ano}/${mes}`
+      ),
+
+      buscarFechamentos(
+        funcionarioId
+      ),
+    ]);
+
+    const dados =
+      await respostaCompetencia.json();
+
+    if (!respostaCompetencia.ok) {
+      throw new Error(dados.erro);
+    }
+
+    const resumo = dados.resumo;
+    const conferencia = dados.conferencia;
+
+    const usaRastreador =
+      Boolean(
+        dados.funcionario.usaRastreador
+      );
+
+    const fechamentos =
+      dadosFechamentos.fechamentos;
+
+    const fechamentoAtual =
+      fechamentos.find(
+        (fechamento) =>
+          fechamento.ano === Number(ano) &&
+          fechamento.mes === Number(mes)
+      );
+
+    const podeFechar =
+      conferencia.completa;
+
+    const fecharComPendencia =
+      podeFechar &&
+      usaRastreador &&
+      !conferencia.rastreadorCompleto;
+
+    const avisoSecullum =
+      conferencia.completa
+        ? `
+          <div class="sucesso">
+            <strong>Secullum completo.</strong>
+            Todos os cartões foram importados e
+            não existem batidas incompletas.
+          </div>
+        `
+        : `
+          <div class="alerta">
+            <strong>
+              Conferência do Secullum pendente.
+            </strong>
+
+            ${conferencia.diasSemCartao.length}
+            dia(s) sem cartão importado e
+
+            ${conferencia.diasParaRevisar.length}
+            dia(s) com batidas para revisar.
+          </div>
+        `;
+
+    const avisoRastreador =
+      !usaRastreador
+        ? `
+          <div class="informacao">
+            Este funcionário não utiliza rastreador.
+            As horas efetivas serão obtidas pelo
+            Secullum.
+          </div>
+        `
+        : conferencia.rastreadorCompleto
+          ? `
+            <div class="sucesso">
+              <strong>
+                Rastreador completo.
+              </strong>
+
+              Todos os dias necessários foram
+              analisados e conferidos.
+            </div>
+          `
+          : `
+            <div
+              class="
+                alerta
+                alerta-rastreador
+              "
+            >
+              <div>
+                <strong>
+                  Conferência do rastreador
+                  pendente.
+                </strong>
+
+                ${
+                  conferencia
+                    .diasSemRastreador.length
+                }
+                dia(s) sem análise e
+
+                ${
+                  conferencia
+                    .diasRastreadorPendente.length
+                }
+                dia(s) aguardando confirmação.
+              </div>
+
+              <a
+                class="botao"
+                href="/rastreador.html"
+              >
+                Conferir rastreador
+              </a>
+            </div>
+          `;
+
+    const linhas = dados.dias
+      .map((dia) => {
+        const rastreador =
+          dia.rastreador;
+
+        const pendenciaPonto =
+          dia.pendenciaPonto;
+
+        const tituloRastreador =
+          rastreador
+            ? escapar(
+                `${rastreador.equipeNome} | ` +
+                `${rastreador.veiculoPlaca} | ` +
+                `${rastreador.observacao ?? ""}`
+              )
+            : "";
+
+        const linhaPendencia =
+          pendenciaPonto
+            ? `
+              <tr class="linha-pendencia-ponto">
+                <td colspan="17">
+                  <div class="detalhe-pendencia-ponto">
+                    <strong>
+                      Pendência de ponto identificada
+                    </strong>
+
+                    ${escapar(
+                      pendenciaPonto.mensagem
+                    )}
+
+                    ${
+                      pendenciaPonto.sugestaoRastreador
+                        ? `
+                          <span class="referencia-rastreador">
+                            Referência do Khronos:
+                            ${escapar(
+                              pendenciaPonto
+                                .sugestaoRastreador
+                                .entrada1 ?? "-"
+                            )}
+                            /
+                            ${escapar(
+                              pendenciaPonto
+                                .sugestaoRastreador
+                                .saida1 ?? "-"
+                            )}
+                            /
+                            ${escapar(
+                              pendenciaPonto
+                                .sugestaoRastreador
+                                .entrada2 ?? "-"
+                            )}
+                            /
+                            ${escapar(
+                              pendenciaPonto
+                                .sugestaoRastreador
+                                .saida2 ?? "-"
+                            )}
+                          </span>
+                        `
+                        : ""
+                    }
+                  </div>
+                </td>
+              </tr>
+            `
+            : "";
+
+        return `
+          <tr
+            class="${classeLinha(
+              dia,
+              usaRastreador
+            )}"
+          >
+            <td>
+              ${formatarData(dia.data)}
+              <br>
+              <small>
+                ${escapar(dia.diaSemana)}
+              </small>
+            </td>
+
+            <td>
+              <span class="tag">
+                ${escapar(
+                  dia.tipoCalendario
+                )}
+              </span>
+            </td>
+
+            <td>
+              ${escapar(dia.entrada1 ?? "-")}
+            </td>
+
+            <td>
+              ${escapar(dia.saida1 ?? "-")}
+            </td>
+
+            <td>
+              ${escapar(dia.entrada2 ?? "-")}
+            </td>
+
+            <td>
+              ${escapar(dia.saida2 ?? "-")}
+            </td>
+
+            <td>
+              ${escapar(dia.entrada3 ?? "-")}
+            </td>
+
+            <td>
+              ${escapar(dia.saida3 ?? "-")}
+            </td>
+
+            <td>
+              ${dia.horasRegistradasFormatadas}
+            </td>
+
+            <td title="${tituloRastreador}">
+              ${horarioRastreador(
+                rastreador?.entrada1,
+                dia.diferencasBatidas
+                  .entrada1Minutos
+              )}
+            </td>
+
+            <td title="${tituloRastreador}">
+              ${horarioRastreador(
+                rastreador?.saida1,
+                dia.diferencasBatidas
+                  .saida1Minutos
+              )}
+            </td>
+
+            <td title="${tituloRastreador}">
+              ${horarioRastreador(
+                rastreador?.entrada2,
+                dia.diferencasBatidas
+                  .entrada2Minutos
+              )}
+            </td>
+
+            <td title="${tituloRastreador}">
+              ${horarioRastreador(
+                rastreador?.saida2,
+                dia.diferencasBatidas
+                  .saida2Minutos
+              )}
+            </td>
+
+            <td>
+              ${
+                rastreador
+                  ?.horasFormatadas ?? "-"
+              }
+            </td>
+
+            <td
+              class="${classeSaldo(
+                dia.diferencaTotalMinutos ?? 0
+              )}"
+            >
+              ${
+                dia.diferencaTotalFormatada ??
+                "-"
+              }
+            </td>
+
+            <td>
+              ${dia.cargaObrigatoriaFormatada}
+            </td>
+
+            <td>
+              ${situacaoDia(
+                dia,
+                usaRastreador
+              )}
+            </td>
+          </tr>
+
+          ${linhaPendencia}
+        `;
+      })
+      .join("");
+
+    const rastreadorParcial =
+      usaRastreador &&
+      !conferencia.rastreadorCompleto;
+
+    const indicadoresRastreador =
+      usaRastreador
+        ? `
+          <div
+            class="
+              indicador
+              indicador-destaque
+            "
+          >
+            <span>Horas do rastreador</span>
+
+            <strong>
+              ${resumo.horasRastreadorFormatadas}
+            </strong>
+
+            <small>
+              ${resumo.quantidadeDiasComRastreador}
+              dia(s) preenchido(s)
+            </small>
+          </div>
+
+          <div
+            class="
+              indicador
+              indicador-destaque
+            "
+          >
+            <span>
+              Diferença rastreador × Secullum
+            </span>
+
+            <strong
+              class="${classeSaldo(
+                resumo
+                  .diferencaRastreadorSecullumMinutos
+              )}"
+            >
+              ${
+                resumo
+                  .diferencaRastreadorSecullumFormatada
+              }
+            </strong>
+
+            <small>
+              Somente dias comparáveis
+            </small>
+          </div>
+
+          <div
+            class="
+              indicador
+              ${
+                rastreadorParcial
+                  ? "indicador-parcial"
+                  : "indicador-destaque"
+              }
+            "
+          >
+            <span>
+              Saldo rastreador × carga
+            </span>
+
+            <strong
+              class="${classeSaldo(
+                resumo
+                  .saldoRastreadorCargaMinutos
+              )}"
+            >
+              ${
+                resumo
+                  .saldoRastreadorCargaFormatado
+              }
+            </strong>
+
+            <small>
+              ${
+                rastreadorParcial
+                  ? "Valor parcial"
+                  : "Conferência completa"
+              }
+            </small>
+          </div>
+        `
+        : "";
+
+    const fechamentoComPendencia =
+      fechamentoAtual?.status ===
+      "FECHADA_COM_PENDENCIA";
+
+    const blocoFechamento =
+      fechamentoAtual
+        ? `
+          <div class="${
+            fechamentoComPendencia
+              ? "alerta"
+              : "sucesso"
+          }">
+            <strong>
+              ${
+                fechamentoComPendencia
+                  ? "Competência fechada com pendência."
+                  : "Competência fechada."
+              }
+            </strong>
+
+            O saldo deste mês já foi salvo no
+            histórico usando
+            ${
+              fechamentoAtual
+                .fonteHorasEfetivas ===
+              "RASTREADOR"
+                ? "o rastreador"
+                : "o Secullum"
+            }.
+
+            ${
+              fechamentoComPendencia &&
+              fechamentoAtual
+                .justificativaPendencia
+                ? `
+                  <br>
+
+                  <strong>Justificativa:</strong>
+                  ${escapar(
+                    fechamentoAtual
+                      .justificativaPendencia
+                  )}
+                `
+                : ""
+            }
+          </div>
+        `
+        : `
+          <section class="card">
+            <div class="cabecalho-fechamento">
+              <div>
+                <h2>Fechamento mensal</h2>
+
+                <small>
+                  ${
+                    !podeFechar
+                      ? "Resolva as pendências do Secullum antes de fechar."
+                      : fecharComPendencia
+                        ? "O rastreador está incompleto. O fechamento usará as horas do Secullum e exigirá uma justificativa."
+                        : "A competência está pronta para ser fechada."
+                  }
+                </small>
+              </div>
+
+              <button
+                id="fechar-competencia"
+                class="botao-fechar"
+                ${podeFechar ? "" : "disabled"}
+              >
+                ${
+                  fecharComPendencia
+                    ? "Fechar com pendência"
+                    : "Fechar competência"
+                }
+              </button>
+            </div>
+          </section>
+        `;
+
+    conteudo.className = "";
+
+    conteudo.innerHTML = `
+      <section class="card">
+        <div class="titulo-resumo">
+          <h2>
+            ${escapar(
+              dados.funcionario.nome
+            )}
+          </h2>
+
+          <small>
+            Competência:
+            ${String(
+              dados.competencia.mes
+            ).padStart(2, "0")}/${
+              dados.competencia.ano
+            }
+          </small>
+        </div>
+
+        <div class="resumo">
+          <div class="indicador">
+            <span>Carga obrigatória</span>
+            <strong>
+              ${resumo.cargaObrigatoriaFormatada}
+            </strong>
+          </div>
+
+          <div class="indicador">
+            <span>Horas do Secullum</span>
+            <strong>
+              ${resumo.horasRegistradasFormatadas}
+            </strong>
+          </div>
+
+          <div class="indicador">
+            <span>Horas extras Secullum</span>
+            <strong>
+              ${resumo.horasExtrasFormatadas}
+            </strong>
+          </div>
+
+          <div class="indicador">
+            <span>Faltas Secullum</span>
+            <strong>
+              ${resumo.faltasFormatadas}
+            </strong>
+          </div>
+
+          ${indicadoresRastreador}
+
+          <div class="indicador">
+            <span>Saldo Secullum × carga</span>
+
+            <strong
+              class="${classeSaldo(
+                resumo.saldoCargaEfetivaMinutos
+              )}"
+            >
+              ${resumo.saldoCargaEfetivaFormatado}
+            </strong>
+          </div>
+
+          <div class="indicador">
+            <span>Projeção contra 220h</span>
+
+            <strong
+              class="${classeSaldo(
+                resumo.saldoProjetado220Minutos
+              )}"
+            >
+              ${resumo.saldoProjetado220Formatado}
+            </strong>
+          </div>
+        </div>
+      </section>
+
+      ${avisoSecullum}
+      ${avisoRastreador}
+      ${blocoFechamento}
+
+      <section class="card">
+        <h2>Histórico de saldos</h2>
+
+        <div class="tabela">
+          <table class="tabela-fechamentos">
+            <thead>
+              <tr>
+                <th>Competência</th>
+                <th>Fonte efetiva</th>
+                <th>Carga</th>
+                <th>Horas efetivas</th>
+                <th>Saldo mensal</th>
+                <th>Saldo acumulado</th>
+                <th>Fechado em</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${montarHistoricoFechamentos(
+                fechamentos
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="legenda-compacta">
+        <span>
+          <i class="legenda-cor cor-normal"></i>
+          Dia útil
+        </span>
+
+        <span>
+          <i class="legenda-cor cor-fim-semana"></i>
+          Fim de semana
+        </span>
+
+        <span>
+          <i class="legenda-cor cor-feriado"></i>
+          Feriado/folga
+        </span>
+
+        <span>
+          <i class="legenda-cor cor-revisao"></i>
+          Revisar Secullum
+        </span>
+
+        <span>
+          <i class="legenda-cor cor-sem-cartao"></i>
+          Sem cartão
+        </span>
+
+        ${
+          usaRastreador
+            ? `
+              <span>
+                <i class="legenda-cor cor-sem-rastreador"></i>
+                Sem rastreador
+              </span>
+            `
+            : ""
+        }
+      </div>
+
+      <section class="card">
+        <h2>Comparação diária</h2>
+
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2">Data</th>
+                <th rowspan="2">Calendário</th>
+
+                <th
+                  colspan="7"
+                  class="grupo-secullum"
+                >
+                  Sistema Secullum
+                </th>
+
+                <th
+                  colspan="5"
+                  class="grupo-rastreador"
+                >
+                  Rastreador Khronos
+                </th>
+
+                <th
+                  colspan="2"
+                  class="grupo-comparacao"
+                >
+                  Comparação
+                </th>
+
+                <th rowspan="2">Situação</th>
+              </tr>
+
+              <tr>
+                <th class="grupo-secullum">Entrada 1</th>
+                <th class="grupo-secullum">Saída 1</th>
+                <th class="grupo-secullum">Entrada 2</th>
+                <th class="grupo-secullum">Saída 2</th>
+                <th class="grupo-secullum">Entrada 3</th>
+                <th class="grupo-secullum">Saída 3</th>
+                <th class="grupo-secullum">Total</th>
+
+                <th class="grupo-rastreador">Entrada</th>
+                <th class="grupo-rastreador">Almoço</th>
+                <th class="grupo-rastreador">Retorno</th>
+                <th class="grupo-rastreador">Saída</th>
+                <th class="grupo-rastreador">Total</th>
+
+                <th class="grupo-comparacao">Diferença</th>
+                <th class="grupo-comparacao">Obrigatórias</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${linhas}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+
+    const botaoFechar =
+      document.querySelector(
+        "#fechar-competencia"
+      );
+
+    if (botaoFechar) {
+      botaoFechar.addEventListener(
+        "click",
+        async () => {
+          let justificativaPendencia;
+
+          if (fecharComPendencia) {
+            const justificativa =
+              window.prompt(
+                "O rastreador está incompleto. Informe a justificativa para fechar usando as horas do Secullum:"
+              );
+
+            if (justificativa === null) {
+              return;
+            }
+
+            justificativaPendencia =
+              justificativa.trim();
+
+            if (
+              justificativaPendencia.length < 5
+            ) {
+              window.alert(
+                "Informe uma justificativa com pelo menos 5 caracteres."
+              );
+
+              return;
+            }
+          }
+
+          const confirmou =
+            window.confirm(
+              `Fechar a competência ${String(
+                mes
+              ).padStart(2, "0")}/${ano}? ` +
+              (
+                fecharComPendencia
+                  ? "O rastreador está incompleto e as horas do Secullum serão usadas."
+                  : "Os valores atuais serão preservados no histórico."
+              )
+            );
+
+          if (!confirmou) {
+            return;
+          }
+
+          const textoOriginal =
+            botaoFechar.textContent;
+
+          botaoFechar.disabled = true;
+          botaoFechar.textContent =
+            "Fechando...";
+
+          try {
+            const respostaFechamento =
+              await fetch(
+                `/api/funcionarios/${funcionarioId}/fechamentos/${ano}/${mes}`,
+                {
+                  method: "POST",
+
+                  headers: {
+                    "Content-Type":
+                      "application/json",
+                  },
+
+                  body: JSON.stringify({
+                    justificativaPendencia,
+                  }),
+                }
+              );
+
+            const resultado =
+              await respostaFechamento.json();
+
+            if (!respostaFechamento.ok) {
+              throw new Error(
+                resultado.erro ||
+                "Não foi possível fechar a competência."
+              );
+            }
+
+            window.alert(
+              resultado.mensagem
+            );
+
+            await carregarCompetencia();
+          } catch (erro) {
+            window.alert(
+              erro.message ||
+              "Não foi possível fechar a competência."
+            );
+
+            botaoFechar.disabled = false;
+            botaoFechar.textContent =
+              textoOriginal;
+          }
+        }
+      );
+    }
+  } catch (erro) {
+    conteudo.className = "alerta";
+
+    conteudo.textContent =
+      erro.message ||
+      "Não foi possível carregar a competência.";
+  }
+}
+
+async function sincronizarSecullum() {
+  const funcionarioId =
+    seletorFuncionario.value;
+
+  const mes =
+    seletorMes.value;
+
+  const ano =
+    campoAno.value;
+
+  if (
+    !funcionarioId ||
+    !mes ||
+    !ano
+  ) {
+    window.alert(
+      "Selecione funcionário, mês e ano."
+    );
+
+    return;
+  }
+
+  const competenciaFormatada =
+    `${String(mes).padStart(
+      2,
+      "0"
+    )}/${ano}`;
+
+  const confirmou =
+    window.confirm(
+      `Sincronizar a competência ${competenciaFormatada} diretamente com o Secullum?`
+    );
+
+  if (!confirmou) {
+    return;
+  }
+
+  const textoOriginal =
+    botaoSincronizar.textContent;
+
+  botaoSincronizar.disabled = true;
+  botaoConsultar.disabled = true;
+
+  botaoSincronizar.textContent =
+    "Sincronizando...";
+
+  try {
+    const resposta = await fetch(
+      `/api/integracoes/secullum/sincronizar/${funcionarioId}/${ano}/${mes}`,
+      {
+        method: "POST",
+      }
+    );
+
+    const resultado =
+      await resposta.json();
+
+    if (!resposta.ok) {
+      throw new Error(
+        resultado.erro ||
+        "Não foi possível sincronizar a competência."
+      );
+    }
+
+    const quantidade =
+      resultado.sincronizacao
+        ?.marcacoesSincronizadas ?? 0;
+
+    window.alert(
+      `${resultado.mensagem}\n\n` +
+      (resultado.sincronizacao?.ignoradoPorDesligamento ? 'Nenhum cartão externo consultado.' : `${quantidade} dia(s) recebido(s).`)
+    );
+
+    await carregarCompetencia();
+  } catch (erro) {
+    window.alert(
+      erro.message ||
+      "Não foi possível sincronizar a competência."
+    );
+  } finally {
+    botaoSincronizar.disabled = false;
+    botaoConsultar.disabled = false;
+
+    botaoSincronizar.textContent =
+      textoOriginal;
+  }
+}
+
+botaoConsultar.addEventListener(
+  "click",
+  carregarCompetencia
+);
+
+botaoSincronizar.addEventListener(
+  "click",
+  sincronizarSecullum
+);
+
+let evidenciaSelecionada = null;
+const dialogEvidencia = document.getElementById("conferencia-evidencia");
+document.getElementById("cancelar-evidencia").addEventListener("click", () => dialogEvidencia.close());
+conteudo.addEventListener("click", async evento => {
+  const botao = evento.target.closest("[data-conferir-evidencia]");
+  if (!botao) return;
+  const funcionarioId = seletorFuncionario.value, data = botao.dataset.conferirEvidencia;
+  try {
+    const resposta = await fetch(`/api/funcionarios/${funcionarioId}/evidencias-fora-contrato/${data}`);
+    const estado = await resposta.json();
+    if (!resposta.ok) throw new Error(estado.erro);
+    evidenciaSelecionada = { funcionarioId, data, revisao: estado.revisao };
+    document.getElementById("form-decisao-evidencia").reset();
+    document.getElementById("erro-evidencia").textContent = "";
+    document.getElementById("data-evidencia").textContent = `Evidência de ${data.split("-").reverse().join("/")}`;
+    document.getElementById("historico-evidencia").innerHTML = estado.historico.map(h => `<p><strong>${h.decisao === "CONFIRMAR_FORA_CONTRATO" ? "Fora do contrato — conferido" : "Mantida pendente"}</strong> · ${escapar(h.criadoEm)} · ${escapar(h.responsavel)}<br>${escapar(h.observacao)}</p>`).join("");
+    dialogEvidencia.showModal();
+  } catch (erro) { window.alert(erro.message); }
+});
+document.getElementById("form-decisao-evidencia").addEventListener("submit", async evento => {
+  evento.preventDefault();
+  if (!evidenciaSelecionada) return;
+  const dados = { decisao: document.getElementById("decisao-evidencia").value,
+    observacao: document.getElementById("observacao-evidencia").value.trim(),
+    confirmar: document.getElementById("confirmar-evidencia").checked, revisao: evidenciaSelecionada.revisao };
+  const erroElemento = document.getElementById("erro-evidencia");
+  if (dados.decisao === "CONFIRMAR_FORA_CONTRATO" && !dados.confirmar) {
+    erroElemento.textContent = "Confirme explicitamente que a evidência continuará fora dos cálculos.";
+    return;
+  }
+  const botao = document.getElementById("salvar-evidencia");
+  botao.disabled = true;
+  try {
+    const { funcionarioId, data } = evidenciaSelecionada;
+    const resposta = await fetch(`/api/funcionarios/${funcionarioId}/evidencias-fora-contrato/${data}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) });
+    const resultado = await resposta.json();
+    if (!resposta.ok) throw new Error(resultado.erro);
+    dialogEvidencia.close();
+    await carregarCompetencia();
+  } catch (erro) { erroElemento.textContent = erro.message; }
+  finally { botao.disabled = false; }
+});
+
+async function iniciar() {
+  await carregarFuncionarios();
+  await carregarCompetencia();
+}
+
+iniciar();
+</script>
+</body>
+</html>

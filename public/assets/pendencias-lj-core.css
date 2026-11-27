@@ -1,0 +1,122 @@
+/* Visual da página Pendências de ponto. Depende de lj-core.css. */
+body.lj-pagina-pendencias main {
+  display: grid;
+  width: min(1260px, 100%);
+  gap: 20px;
+  margin: 0 auto;
+  padding: 30px;
+}
+
+body.lj-pagina-pendencias .lj-cabecalho-pagina {
+  padding: 28px 30px;
+  border: 1px solid #d9e9e1;
+  border-radius: 18px;
+  background: radial-gradient(circle at 88% 12%, rgb(55 181 103 / 20%), transparent 27%), linear-gradient(120deg, #fff 0%, #f4faf7 58%, #e6f4eb 100%);
+  box-shadow: var(--lj-sombra);
+}
+body.lj-pagina-pendencias .lj-cabecalho-pagina h1 { margin: 0; font-size: 28px; }
+body.lj-pagina-pendencias .lj-cabecalho-pagina p { margin: 7px 0 0; color: var(--lj-texto-suave); }
+
+body.lj-pagina-pendencias .card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--lj-borda);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgb(21 61 48 / 5%);
+}
+body.lj-pagina-pendencias h2 { margin-top: 0; }
+body.lj-pagina-pendencias .controles { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+body.lj-pagina-pendencias label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+body.lj-pagina-pendencias input,
+body.lj-pagina-pendencias select {
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid #c9d9d1;
+  border-radius: 9px;
+  background: #fff;
+}
+body.lj-pagina-pendencias #pesquisa { min-width: 280px; }
+body.lj-pagina-pendencias input:focus,
+body.lj-pagina-pendencias select:focus { outline: 3px solid rgb(41 165 104 / 17%); border-color: var(--lj-verde-500); }
+
+body.lj-pagina-pendencias button:not(.lj-botao-menu) {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--lj-verde-800);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+body.lj-pagina-pendencias button:not(.lj-botao-menu):hover { background: var(--lj-verde-900); }
+body.lj-pagina-pendencias button:not(.lj-botao-menu):disabled { cursor: wait; background: #cbd5d1; color: #677670; }
+body.lj-pagina-pendencias .botao-secundario { background: #e8efeb !important; color: var(--lj-verde-900) !important; }
+body.lj-pagina-pendencias .botao-secundario:hover { background: #d8e5de !important; }
+
+body.lj-pagina-pendencias .mensagem { display: none; margin-top: 14px; padding: 12px; border-radius: 9px; }
+body.lj-pagina-pendencias .mensagem.erro { display: block; background: #fdebea; color: #9a3d35; }
+body.lj-pagina-pendencias .mensagem.sucesso { display: block; background: var(--lj-verde-50); color: var(--lj-verde-900); }
+
+body.lj-pagina-pendencias .resumos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+body.lj-pagina-pendencias .resumo { padding: 16px; border: 1px solid #d4e4dc; border-radius: 11px; background: #f8fbf9; }
+body.lj-pagina-pendencias .resumo small { display: block; margin-bottom: 8px; color: var(--lj-texto-suave); }
+body.lj-pagina-pendencias .resumo strong { font-size: 25px; color: var(--lj-verde-900); }
+body.lj-pagina-pendencias .filtros { margin-bottom: 18px; }
+
+body.lj-pagina-pendencias .tabela { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+body.lj-pagina-pendencias table { width: 100%; min-width: 1100px; border-collapse: collapse; }
+body.lj-pagina-pendencias th,
+body.lj-pagina-pendencias td { padding: 10px 8px; border-bottom: 1px solid #e0e9e4; text-align: left; vertical-align: top; font-size: 13px; }
+body.lj-pagina-pendencias th { background: #eaf2ee; color: #27473a; white-space: nowrap; }
+body.lj-pagina-pendencias tr:hover td { background: #f7faf8; }
+
+body.lj-pagina-pendencias .tag { display: inline-block; padding: 4px 8px; border-radius: 20px; background: #fff1c8; color: #90631c; font-size: 10px; font-weight: 700; white-space: nowrap; }
+body.lj-pagina-pendencias .tag-sem-cartao { background: #fdebea; color: #9a3d35; }
+body.lj-pagina-pendencias .tag-status { background: #e4f2ea; color: #136447; }
+body.lj-pagina-pendencias .tag-status-enviado { background: #dff4e9; color: #0d6e4d; }
+body.lj-pagina-pendencias .tag-status-erro { background: #fdebea; color: #9a3d35; }
+body.lj-pagina-pendencias .referencia { display: block; margin-top: 5px; color: var(--lj-texto-suave); font-size: 11px; }
+body.lj-pagina-pendencias .mensagem-pendencia { min-width: 360px; white-space: normal; line-height: 1.4; }
+body.lj-pagina-pendencias .acoes-pendencia,
+body.lj-pagina-pendencias .acoes-remessa { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; white-space: nowrap; }
+body.lj-pagina-pendencias .botao-copiar,
+body.lj-pagina-pendencias .botao-whatsapp,
+body.lj-pagina-pendencias .botao-confirmar-envio,
+body.lj-pagina-pendencias .botao-simular,
+body.lj-pagina-pendencias .botao-ignorar,
+body.lj-pagina-pendencias .botao-reabrir { padding: 8px 11px !important; font-size: 11px !important; }
+body.lj-pagina-pendencias .botao-whatsapp,
+body.lj-pagina-pendencias .botao-copiar { background: var(--lj-verde-800) !important; }
+body.lj-pagina-pendencias .botao-confirmar-envio,
+body.lj-pagina-pendencias .botao-reabrir { background: #317b60 !important; }
+body.lj-pagina-pendencias .botao-ignorar { background: #b47a25 !important; }
+body.lj-pagina-pendencias .botao-simular { background: #4f8672 !important; }
+body.lj-pagina-pendencias .sem-resultados { padding: 30px; color: var(--lj-texto-suave); text-align: center; }
+
+body.lj-pagina-pendencias .aviso-remessas { margin: 0 0 16px; padding: 12px; border: 1px solid #c9e3d5; border-radius: 9px; background: #eff8f3; color: #215f48; line-height: 1.4; }
+body.lj-pagina-pendencias .cabecalho-remessas,
+body.lj-pagina-pendencias .remessa-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+body.lj-pagina-pendencias .cabecalho-remessas h2 { margin-bottom: 0; }
+body.lj-pagina-pendencias .lista-remessas { display: grid; gap: 14px; }
+body.lj-pagina-pendencias .remessa { padding: 16px; border: 1px solid #d4e4dc; border-radius: 11px; background: #f8fbf9; }
+body.lj-pagina-pendencias .remessa-topo { align-items: flex-start; gap: 16px; }
+body.lj-pagina-pendencias .remessa-topo h3 { margin: 0 0 7px; font-size: 17px; }
+body.lj-pagina-pendencias .remessa-meta,
+body.lj-pagina-pendencias .remessa-destino { color: var(--lj-texto-suave); font-size: 13px; }
+body.lj-pagina-pendencias .remessa-meta { display: flex; gap: 8px 18px; flex-wrap: wrap; }
+body.lj-pagina-pendencias .remessa-destino { margin: 12px 0 0; }
+body.lj-pagina-pendencias details { margin-top: 12px; }
+body.lj-pagina-pendencias summary { cursor: pointer; color: var(--lj-verde-900); font-weight: 700; }
+body.lj-pagina-pendencias .mensagens-remessa { display: grid; gap: 8px; margin-top: 10px; }
+body.lj-pagina-pendencias .mensagem-remessa { padding: 10px; border-left: 3px solid #a6d7bb; background: #fff; font-size: 13px; line-height: 1.4; }
+
+@media (min-width: 761px) { body.lj-pagina-pendencias .lj-botao-menu { display: none !important; } }
+@media (max-width: 760px) {
+  body.lj-pagina-pendencias main { padding: 18px 14px 28px; }
+  body.lj-pagina-pendencias .lj-cabecalho-pagina,
+  body.lj-pagina-pendencias .card { padding: 22px 18px; }
+  body.lj-pagina-pendencias .lj-cabecalho-pagina h1 { font-size: 24px; }
+  body.lj-pagina-pendencias #pesquisa { min-width: min(280px, 100%); }
+}

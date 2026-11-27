@@ -1,0 +1,298 @@
+/* Tela de aprovações: chefe revisa; João comunica as equipes. */
+
+body.lj-pagina-aprovacoes > .lj-app {
+  min-height: 100vh;
+}
+
+body.lj-pagina-aprovacoes main {
+  width: min(1160px, 100%);
+  margin: 0 auto;
+  padding: 28px 30px 38px;
+}
+
+/* Cabeçalho da semana, seguindo o degradê do planejamento operacional */
+body.lj-pagina-aprovacoes .periodo-card {
+  border: 1px solid #d9e9e1;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      circle at 88% 12%,
+      rgb(55 181 103 / 20%),
+      transparent 28%
+    ),
+    linear-gradient(
+      120deg,
+      #ffffff 0%,
+      #f4faf7 58%,
+      #e6f4eb 100%
+    );
+  box-shadow: var(--lj-sombra);
+}
+
+body.lj-pagina-aprovacoes .card {
+  border-color: var(--lj-borda);
+  box-shadow: 0 5px 18px rgb(21 61 48 / 5%);
+}
+
+body.lj-pagina-aprovacoes .card h2,
+body.lj-pagina-aprovacoes .topo h3 {
+  color: var(--lj-texto);
+}
+
+body.lj-pagina-aprovacoes .apoio,
+body.lj-pagina-aprovacoes .topo p {
+  color: var(--lj-texto-suave);
+}
+
+/* Indicadores da semana */
+body.lj-pagina-aprovacoes .resumo {
+  border-color: rgb(7 83 67 / 13%);
+  background:
+    linear-gradient(
+      135deg,
+      rgb(255 255 255 / 85%),
+      rgb(223 244 233 / 75%)
+    );
+}
+
+body.lj-pagina-aprovacoes .resumo:nth-child(2) {
+  background:
+    linear-gradient(
+      135deg,
+      #f8fbfa,
+      #e9f5ee
+    );
+}
+
+body.lj-pagina-aprovacoes .resumo:nth-child(3) {
+  background:
+    linear-gradient(
+      135deg,
+      #f0faf4,
+      #d8f0e1
+    );
+}
+
+body.lj-pagina-aprovacoes .resumo:nth-child(4) {
+  background:
+    linear-gradient(
+      135deg,
+      #edf7f1,
+      #c9e8d5
+    );
+}
+
+body.lj-pagina-aprovacoes .resumo span {
+  color: var(--lj-texto-suave);
+}
+
+body.lj-pagina-aprovacoes .resumo strong {
+  color: var(--lj-verde-900);
+}
+
+/* Campos */
+body.lj-pagina-aprovacoes input {
+  border-color: #c9d9d1;
+  border-radius: 9px;
+}
+
+body.lj-pagina-aprovacoes input:focus {
+  border-color: var(--lj-verde-500);
+  box-shadow: 0 0 0 3px rgb(41 165 104 / 17%);
+}
+
+/* Abas */
+body.lj-pagina-aprovacoes .aba {
+  border-color: #d5e3dc;
+  color: #31443c;
+}
+
+body.lj-pagina-aprovacoes .aba.ativa {
+  border-color: var(--lj-verde-800);
+  background: var(--lj-verde-800);
+  color: #fff;
+}
+
+body.lj-pagina-aprovacoes .aba.ativa:hover {
+  background: var(--lj-verde-900);
+}
+
+/* Ações */
+body.lj-pagina-aprovacoes .primario {
+  background: var(--lj-verde-800);
+  color: #fff;
+}
+
+body.lj-pagina-aprovacoes .primario:hover {
+  background: var(--lj-verde-900);
+}
+
+body.lj-pagina-aprovacoes .sucesso {
+  background: var(--lj-verde-600);
+  color: #fff;
+}
+
+body.lj-pagina-aprovacoes .sucesso:hover {
+  background: var(--lj-verde-800);
+}
+
+body.lj-pagina-aprovacoes .secundario {
+  background: #e8efeb;
+  color: var(--lj-verde-900);
+}
+
+body.lj-pagina-aprovacoes .secundario:hover {
+  background: #d8e5de;
+}
+
+/* Imprimir é auxiliar: não compete com aprovar ou comunicar */
+body.lj-pagina-aprovacoes #imprimir {
+  background: #e8efeb;
+  color: var(--lj-verde-900);
+}
+
+body.lj-pagina-aprovacoes #imprimir:hover {
+  background: #d8e5de;
+}
+
+/* Cards de cada escalação */
+body.lj-pagina-aprovacoes .escala {
+  border-color: #dce8e2;
+}
+
+body.lj-pagina-aprovacoes .detalhe,
+body.lj-pagina-aprovacoes .resumo-texto {
+  border-color: #dce8e2;
+  background: #f7fbf8;
+}
+
+body.lj-pagina-aprovacoes .mapa {
+  color: var(--lj-verde-800);
+}
+
+body.lj-pagina-aprovacoes .vazio {
+  border-color: #cddfd5;
+  background: #fbfefc;
+}
+
+body.lj-pagina-aprovacoes,
+body.lj-pagina-aprovacoes .lj-app,
+body.lj-pagina-aprovacoes .lj-conteudo {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body.lj-pagina-aprovacoes main > *,
+body.lj-pagina-aprovacoes .card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  body.lj-pagina-aprovacoes main {
+    width: 100%;
+    padding: 18px 14px 28px;
+  }
+
+  body.lj-pagina-aprovacoes .card {
+    padding: 18px 15px;
+    border-radius: 13px;
+  }
+
+  body.lj-pagina-aprovacoes .periodo {
+    grid-template-columns: 1fr;
+  }
+
+  body.lj-pagina-aprovacoes .periodo button {
+    width: 100%;
+  }
+
+  body.lj-pagina-aprovacoes .resumos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.lj-pagina-aprovacoes .cabecalho-painel,
+  body.lj-pagina-aprovacoes .topo {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  body.lj-pagina-aprovacoes .acoes button {
+    width: 100%;
+  }
+}
+
+@media print {
+  body.lj-pagina-aprovacoes .lj-sidebar,
+  body.lj-pagina-aprovacoes .lj-topo {
+    display: none !important;
+  }
+
+  body.lj-pagina-aprovacoes .lj-conteudo {
+    margin-left: 0;
+  }
+
+  body.lj-pagina-aprovacoes main {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* Correção final: o CSS legado do HTML não pode voltar ao azul */
+body.lj-pagina-operacional .hero {
+  color: var(--lj-texto) !important;
+  background:
+    radial-gradient(circle at 88% 12%, rgb(55 181 103 / 20%), transparent 27%),
+    linear-gradient(120deg, #fff 0%, #f4faf7 58%, #e6f4eb 100%) !important;
+}
+
+body.lj-pagina-operacional .hero h2 {
+  color: var(--lj-texto) !important;
+}
+
+body.lj-pagina-operacional .hero p {
+  color: var(--lj-texto-suave) !important;
+}
+
+body.lj-pagina-operacional .resumo {
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 85%),
+    rgb(223 244 233 / 75%)
+  ) !important;
+  border-color: rgb(7 83 67 / 13%) !important;
+}
+
+body.lj-pagina-operacional .resumo:nth-child(2) {
+  background: linear-gradient(135deg, #f8fbfa, #e9f5ee) !important;
+}
+
+body.lj-pagina-operacional .resumo:nth-child(3) {
+  background: linear-gradient(135deg, #f0faf4, #d8f0e1) !important;
+}
+
+body.lj-pagina-operacional .resumo:nth-child(4) {
+  background: linear-gradient(135deg, #edf7f1, #c9e8d5) !important;
+}
+
+body.lj-pagina-operacional .resumo span {
+  color: var(--lj-texto-suave) !important;
+}
+
+body.lj-pagina-operacional .resumo strong {
+  color: var(--lj-verde-900) !important;
+}
+
+body.lj-pagina-operacional .aba.ativa,
+body.lj-pagina-operacional .passo,
+body.lj-pagina-operacional .primario {
+  background: var(--lj-verde-800) !important;
+  border-color: var(--lj-verde-800) !important;
+  color: #fff !important;
+}
+
+body.lj-pagina-operacional .aba.ativa:hover,
+body.lj-pagina-operacional .primario:hover {
+  background: var(--lj-verde-900) !important;
+}

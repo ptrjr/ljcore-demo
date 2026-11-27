@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Controle de Ponto</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f8;
+            color: #1f2937;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #17324d;
+            color: white;
+            padding: 22px 40px;
+        }
+
+        .cabecalho {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        header nav {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        header a {
+            color: white;
+        }
+
+        main {
+            display: grid;
+            gap: 24px;
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+            padding: 24px;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        form {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        input[type="file"] {
+            flex: 1;
+            min-width: 280px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        input[type="date"],
+        input[type="text"] {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 11px;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            width: 100%;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        button {
+            cursor: pointer;
+            border: 0;
+            border-radius: 6px;
+            background: #d9a514;
+            color: #17202a;
+            font-weight: bold;
+            padding: 12px 20px;
+        }
+
+        button:hover {
+            background: #c8940d;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            background: #cbd5e1;
+            color: #64748b;
+        }
+
+        .botao-pequeno {
+            padding: 7px 10px;
+            font-size: 12px;
+        }
+
+        .botao-secundario {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .botao-secundario:hover {
+            background: #cbd5e1;
+        }
+
+        .botao-perigo {
+            background: #dc2626;
+            color: white;
+        }
+
+        .botao-perigo:hover {
+            background: #b91c1c;
+        }
+
+        .botao-reativar {
+            background: #16a34a;
+            color: white;
+        }
+
+        .botao-reativar:hover {
+            background: #15803d;
+        }
+
+        .botao-rastreador-ativo {
+            background: #0f766e;
+            color: white;
+        }
+
+        .botao-rastreador-ativo:hover {
+            background: #115e59;
+        }
+
+        .botao-rastreador-inativo {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .botao-rastreador-inativo:hover {
+            background: #cbd5e1;
+        }
+
+        .botao-sincronizar {
+            background: #2563eb;
+            color: white;
+        }
+
+        .botao-sincronizar:hover {
+            background: #1d4ed8;
+        }
+
+        .formulario-sincronizacao {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .formulario-sincronizacao label {
+            width: auto;
+        }
+
+        .formulario-sincronizacao select,
+        .formulario-sincronizacao input {
+            min-width: 140px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 11px;
+        }
+
+        .tabela {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #eef2f6;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .acoes {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+            min-width: 280px;
+        }
+
+        .acoes a {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .acoes a:hover {
+            background: #bfdbfe;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .tag-ativo,
+        .tag-sucesso {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .tag-inativo {
+            color: #475569;
+            background: #e2e8f0;
+        }
+
+        .tag-parcial {
+            color: #92400e;
+            background: #fef3c7;
+        }
+
+        .tag-erro {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+
+        .tag-iniciada {
+            color: #1d4ed8;
+            background: #dbeafe;
+        }
+
+        .funcionario-inativo {
+            color: #64748b;
+            background: #f8fafc;
+        }
+
+        .mensagem {
+            display: none;
+            margin-top: 16px;
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .sucesso {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .erro {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .vazio {
+            color: #6b7280;
+            padding: 15px 0;
+        }
+
+        #mensagem-sincronizacao {
+            white-space: pre-line;
+        }
+
+        .detalhes-sincronizacao {
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            border: 1px solid #dbeafe;
+            border-radius: 8px;
+            background: #eff6ff;
+        }
+
+        .detalhes-sincronizacao h3 {
+            margin-top: 0;
+        }
+
+        dialog {
+            width: min(460px, calc(100% - 30px));
+            border: 0;
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 20px 50px rgb(15 23 42 / 25%);
+        }
+
+        dialog::backdrop {
+            background: rgb(15 23 42 / 55%);
+        }
+
+        .dialog-conteudo {
+            padding: 24px;
+        }
+
+        .dialog-conteudo h2 {
+            margin-bottom: 8px;
+        }
+
+        .dialog-conteudo p {
+            margin-top: 0;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .dialog-formulario {
+            display: grid;
+            gap: 14px;
+        }
+
+        .dialog-acoes {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .aviso-perigo {
+            padding: 12px;
+            border-left: 4px solid #dc2626;
+            border-radius: 5px;
+            background: #fef2f2;
+            color: #991b1b;
+            font-size: 13px;
+        }
+
+        .configuracao-automatica {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .configuracao-automatica label {
+            width: auto;
+        }
+
+        .opcao-automatica {
+            display: flex;
+            align-items: center;
+            grid-template-columns: none;
+            gap: 8px;
+            min-height: 40px;
+        }
+
+        .opcao-automatica input {
+            width: auto;
+            min-width: 0;
+        }
+
+        .configuracao-automatica input[type="time"] {
+            min-width: 130px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .descricao-automatica {
+            margin: 12px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .painel-inicial {
+            padding: 30px;
+        }
+
+        .painel-inicial h2 {
+            margin-bottom: 8px;
+            font-size: 25px;
+        }
+
+        .painel-inicial p {
+            margin: 0;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .modulos {
+            display: grid;
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .modulo {
+            display: grid;
+            gap: 8px;
+            min-height: 155px;
+            padding: 22px;
+            border: 1px solid #dbe3ec;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #17202a;
+            text-decoration: none;
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease,
+                border-color 0.15s ease;
+        }
+
+        .modulo:hover {
+            transform: translateY(-3px);
+            border-color: #7ea2c6;
+            box-shadow:
+                0 10px 20px rgb(15 23 42 / 10%);
+        }
+
+        .modulo-destaque {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .modulo-titulo {
+            color: #17324d;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .modulo-descricao {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .secao-operacional {
+            scroll-margin-top: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .modulos {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 800px) {
+            header {
+                padding: 20px;
+            }
+
+            .cabecalho {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .modulos {
+                grid-template-columns: 1fr;
+            }
+
+            .painel-inicial {
+                padding: 22px;
+            }
+        }
+    </style>
+          <link
+    rel="stylesheet"
+    href="/assets/lj-core.css"
+  >
+
+  <link
+    rel="stylesheet"
+    href="/assets/lj-core-rh.css"
+  >
+
+  <link rel="stylesheet" href="/assets/rh-lj-core.css" >
+</head>
+
+<body class="lj-pagina-rh">
+  <div class="lj-app">
+    <aside class="lj-sidebar" aria-label="Menu principal">
+      <div class="lj-marca"><img src="/assets/lj-core-logo.png" alt="LJ CORE — Gestão Integrada" /></div>
+      <nav class="lj-menu">
+        <a href="/"><span class="lj-menu-sigla">IN</span>Início</a>
+        <a class="ativo" href="/rh.html"><span class="lj-menu-sigla">RH</span>Recursos Humanos</a>
+        <a href="/equipes.html"><span class="lj-menu-sigla">OP</span>Operacional</a>
+        <a href="/rastreador.html"><span class="lj-menu-sigla">RT</span>Rastreador</a>
+        <a href="/relatorio-mensal.html"><span class="lj-menu-sigla">RL</span>Relatórios</a>
+        <a href="/configuracoes.html"><span class="lj-menu-sigla">CF</span>Configurações</a>
+      </nav>
+      <div class="lj-sidebar-rodape"><strong>LJ Core</strong><br />LJ Core<br /><br />Soluções hoje.<br />Um ambiente melhor amanhã.</div>
+    </aside>
+
+    <div class="lj-overlay" data-fechar-menu></div>
+
+    <div class="lj-conteudo">
+      <header class="lj-topo">
+        <div class="lj-topo-esquerda">
+          <button class="lj-botao-menu" type="button" data-abrir-menu>☰</button>
+          <div class="lj-contexto"><small>ÁREA ATUAL</small></div>
+        </div>
+        <div class="lj-usuario"></div>
+      </header>
+
+    <header class="rh-cabecalho-modulo">
+        <div class="cabecalho">
+          <h1>Controle de Ponto</h1>
+          <p>Centralize as rotinas de ponto, consultas, pendências e relatórios da equipe.</p>
+        </div>
+      </header>
+
+    <main>
+
+                <section class="card painel-inicial">
+            <h2>Bem-vindo</h2>
+
+            <p>
+                Escolha a área que deseja trabalhar.
+            </p>
+        </section>
+
+        <section class="modulos">
+            <a
+                class="modulo modulo-destaque"
+                href="#operacoes-ponto"
+            >
+                <span class="modulo-titulo">
+                    Ponto e importações
+                </span>
+
+                <span class="modulo-descricao">
+                    Sincronize os dados do Secullum,
+                    importe cartões e gerencie os
+                    colaboradores.
+                </span>
+            </a>
+
+            <a
+                class="modulo"
+                href="/competencia.html"
+            >
+                <span class="modulo-titulo">
+                    Competência e fechamento
+                </span>
+
+                <span class="modulo-descricao">
+                    Consulte horas, compare dados,
+                    corrija pendências e feche a
+                    competência mensal.
+                </span>
+            </a>
+
+            <a
+                class="modulo"
+                href="/pendencias.html"
+            >
+                <span class="modulo-titulo">
+                    Pendências de ponto
+                </span>
+
+                <span class="modulo-descricao">
+                    Revise batidas incompletas e
+                    prepare as mensagens para os
+                    colaboradores.
+                </span>
+            </a>
+
+            <a
+                class="modulo"
+                href="/rastreador.html"
+            >
+                <span class="modulo-titulo">
+                    Rastreador Khronos
+                </span>
+
+                <span class="modulo-descricao">
+                    Importe o histórico dos veículos
+                    e confira os horários das equipes.
+                </span>
+            </a>
+
+            <a
+                class="modulo"
+                href="/equipes.html"
+            >
+                <span class="modulo-titulo">
+                    Escalações e veículos
+                </span>
+
+                <span class="modulo-descricao">
+                    Cadastre veículos, monte equipes
+                    e organize as formações de trabalho.
+                </span>
+            </a>
+
+            <a
+                class="modulo"
+                href="/relatorio-mensal.html"
+            >
+                <span class="modulo-titulo">
+                    Relatórios
+                </span>
+
+                <span class="modulo-descricao">
+                    Consulte o relatório mensal,
+                    faltas confirmadas e exportações.
+                </span>
+            </a>
+
+            <a
+                class="modulo"
+                href="/configuracoes.html"
+            >
+                <span class="modulo-titulo">
+                    Configurações
+                </span>
+
+                <span class="modulo-descricao">
+                    Ajuste jornada padrão, calendário
+                    e automações de notificações.
+                </span>
+            </a>
+        
+            <a class="modulo" href="/banco-horas.html">
+                <span class="modulo-titulo">Banco de horas</span>
+                <span class="modulo-descricao">Acompanhe créditos, débitos e o saldo acumulado de cada colaborador.</span>
+            </a>
+
+            <a class="modulo" href="/relatorio-faltas.html">
+                <span class="modulo-titulo">Relatório de faltas</span>
+                <span class="modulo-descricao">Consulte faltas do período e mantenha os registros organizados.</span>
+            </a>
+        </section>
+
+        <section
+            id="operacoes-ponto"
+            class="card secao-operacional"
+        >
+            <h2>Operações de ponto</h2>
+
+            <form
+                id="formulario-sincronizacao"
+                class="formulario-sincronizacao"
+            >
+                <label>
+                    Mês
+
+                    <select id="mes-sincronizacao">
+                        <option value="1">Janeiro</option>
+                        <option value="2">Fevereiro</option>
+                        <option value="3">Março</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Maio</option>
+                        <option value="6">Junho</option>
+                        <option value="7">Julho</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Setembro</option>
+                        <option value="10">Outubro</option>
+                        <option value="11">Novembro</option>
+                        <option value="12">Dezembro</option>
+                    </select>
+                </label>
+
+                <label>
+                    Ano
+
+                    <input
+                        id="ano-sincronizacao"
+                        type="number"
+                        min="2000"
+                        max="2100"
+                        required
+                    >
+                </label>
+
+                <button
+                    id="sincronizar-ativos"
+                    class="botao-sincronizar"
+                    type="submit"
+                >
+                    Sincronizar competência
+                </button>
+            </form>
+
+                        <form
+                id="formulario-sincronizacao-automatica"
+                class="configuracao-automatica"
+            >
+                <label class="opcao-automatica">
+                    <input
+                        id="sincronizacao-automatica-ativa"
+                        type="checkbox"
+                    >
+
+                    Sincronização automática
+                </label>
+
+                <label>
+                    Horário
+
+                    <input
+                        id="horario-sincronizacao-automatica"
+                        type="time"
+                        required
+                    >
+                </label>
+
+                <button
+                    id="salvar-sincronizacao-automatica"
+                    class="botao-secundario"
+                    type="submit"
+                >
+                    Salvar automação
+                </button>
+            </form>
+
+            <p class="descricao-automatica">
+                A sincronização será executada uma vez por dia,
+                desde que o computador e o servidor estejam ligados.
+                Se o servidor iniciar depois do horário configurado,
+                a sincronização será executada após a inicialização.
+            </p>
+
+            <div
+                id="mensagem-sincronizacao"
+                class="mensagem"
+            ></div>
+        </section>
+
+        <section class="card">
+            <h2>Histórico de sincronizações</h2>
+
+            <div
+                id="historico-sincronizacoes"
+                class="tabela"
+            >
+                Carregando histórico...
+            </div>
+
+            <div
+                id="detalhes-sincronizacao"
+                class="detalhes-sincronizacao"
+            ></div>
+        </section>
+
+        <section class="card">
+            <h2>Importar cartão do Secullum</h2>
+
+            <form id="formulario-importacao">
+                <input
+                    id="arquivo"
+                    name="arquivo"
+                    type="file"
+                    accept=".xlsx"
+                    required
+                >
+
+                <button type="submit">
+                    Importar cartão
+                </button>
+            </form>
+
+            <div
+                id="mensagem"
+                class="mensagem"
+            ></div>
+        </section>
+
+        <section class="card">
+            <h2>Funcionários importados</h2>
+
+            <div
+                id="lista-funcionarios"
+                class="tabela"
+            >
+                Carregando funcionários...
+            </div>
+        </section>
+    </main>
+
+    </div>
+      </div>
+
+    <dialog id="dialog-desligamento">
+        <div class="dialog-conteudo">
+            <h2>Registrar desligamento</h2>
+
+            <p id="nome-desligamento"></p>
+
+            <form
+                id="formulario-desligamento"
+                class="dialog-formulario"
+            >
+                <label>
+                    Último dia do contrato
+
+                    <input
+                        id="data-desligamento"
+                        type="date"
+                        required
+                    >
+                </label>
+
+                <div class="dialog-acoes">
+                    <button
+                        id="cancelar-desligamento"
+                        class="botao-secundario"
+                        type="button"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button type="submit">
+                        Confirmar desligamento
+                    </button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog id="dialog-exclusao">
+        <div class="dialog-conteudo">
+            <h2>Excluir funcionário</h2>
+
+            <p id="nome-exclusao"></p>
+
+            <div class="aviso-perigo">
+                Esta opção é somente para cadastros importados
+                por engano. Os cartões e marcações importadas
+                desse funcionário serão apagados.
+            </div>
+
+            <form
+                id="formulario-exclusao"
+                class="dialog-formulario"
+            >
+                <label>
+                    Digite EXCLUIR para confirmar
+
+                    <input
+                        id="confirmacao-exclusao"
+                        type="text"
+                        autocomplete="off"
+                        required
+                    >
+                </label>
+
+                <div class="dialog-acoes">
+                    <button
+                        id="cancelar-exclusao"
+                        class="botao-secundario"
+                        type="button"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        class="botao-perigo"
+                        type="submit"
+                    >
+                        Excluir permanentemente
+                    </button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <script>
+
+        const formularioSincronizacaoAutomatica =
+            document.querySelector(
+                "#formulario-sincronizacao-automatica"
+            );
+
+        const campoSincronizacaoAutomaticaAtiva =
+            document.querySelector(
+                "#sincronizacao-automatica-ativa"
+            );
+
+        const campoHorarioSincronizacaoAutomatica =
+            document.querySelector(
+                "#horario-sincronizacao-automatica"
+            );
+
+        const botaoSalvarSincronizacaoAutomatica =
+            document.querySelector(
+                "#salvar-sincronizacao-automatica"
+            );
+
+        const historicoSincronizacoes =
+            document.querySelector(
+                "#historico-sincronizacoes"
+            );
+
+        const detalhesSincronizacao =
+            document.querySelector(
+                "#detalhes-sincronizacao"
+            );
+
+        const formularioSincronizacao =
+            document.querySelector(
+                "#formulario-sincronizacao"
+            );
+
+        const seletorMesSincronizacao =
+            document.querySelector(
+                "#mes-sincronizacao"
+            );
+
+        const campoAnoSincronizacao =
+            document.querySelector(
+                "#ano-sincronizacao"
+            );
+
+        const botaoSincronizarAtivos =
+            document.querySelector(
+                "#sincronizar-ativos"
+            );
+
+        const mensagemSincronizacao =
+            document.querySelector(
+                "#mensagem-sincronizacao"
+            );
+
+        const formulario =
+            document.querySelector(
+                "#formulario-importacao"
+            );
+
+        const mensagem =
+            document.querySelector(
+                "#mensagem"
+            );
+
+        const lista =
+            document.querySelector(
+                "#lista-funcionarios"
+            );
+
+        const dialogDesligamento =
+            document.querySelector(
+                "#dialog-desligamento"
+            );
+
+        const formularioDesligamento =
+            document.querySelector(
+                "#formulario-desligamento"
+            );
+
+        const campoDataDesligamento =
+            document.querySelector(
+                "#data-desligamento"
+            );
+
+        const dialogExclusao =
+            document.querySelector(
+                "#dialog-exclusao"
+            );
+
+        const formularioExclusao =
+            document.querySelector(
+                "#formulario-exclusao"
+            );
+
+        const campoConfirmacaoExclusao =
+            document.querySelector(
+                "#confirmacao-exclusao"
+            );
+
+        let funcionarioSelecionado = null;
+
+        const hojeSincronizacao =
+            new Date();
+
+        seletorMesSincronizacao.value =
+            String(
+                hojeSincronizacao.getMonth() + 1
+            );
+
+        campoAnoSincronizacao.value =
+            String(
+                hojeSincronizacao.getFullYear()
+            );
+
+        function escapar(valor) {
+            return String(valor ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function dataAtualIso() {
+            const hoje =
+                new Date();
+
+            const ano =
+                hoje.getFullYear();
+
+            const mes =
+                String(
+                    hoje.getMonth() + 1
+                ).padStart(2, "0");
+
+            const dia =
+                String(
+                    hoje.getDate()
+                ).padStart(2, "0");
+
+            return `${ano}-${mes}-${dia}`;
+        }
+
+        function formatarData(dataIso) {
+            if (!dataIso) {
+                return "-";
+            }
+
+            return dataIso
+                .split("-")
+                .reverse()
+                .join("/");
+        }
+
+        function formatarDataHora(
+            dataHora
+        ) {
+            if (!dataHora) {
+                return "-";
+            }
+
+            const data =
+                new Date(
+                    dataHora.replace(
+                        " ",
+                        "T"
+                    ) + "Z"
+                );
+
+            return data.toLocaleString(
+                "pt-BR"
+            );
+        }
+
+        function calcularDuracao(
+            inicio,
+            fim
+        ) {
+            if (!inicio || !fim) {
+                return "-";
+            }
+
+            const dataInicio =
+                new Date(
+                    inicio.replace(
+                        " ",
+                        "T"
+                    ) + "Z"
+                );
+
+            const dataFim =
+                new Date(
+                    fim.replace(
+                        " ",
+                        "T"
+                    ) + "Z"
+                );
+
+            const segundos =
+                Math.max(
+                    0,
+                    Math.round(
+                        (
+                            dataFim -
+                            dataInicio
+                        ) / 1000
+                    )
+                );
+
+            return `${segundos}s`;
+        }
+
+                function classeStatusSincronizacao(
+            status
+        ) {
+            if (status === "SUCESSO") {
+                return "tag-sucesso";
+            }
+
+            if (status === "PARCIAL") {
+                return "tag-parcial";
+            }
+
+            if (status === "ERRO") {
+                return "tag-erro";
+            }
+
+            return "tag-iniciada";
+        }
+
+        function mostrarMensagem(
+            texto,
+            tipo
+        ) {
+            mensagem.className =
+                `mensagem ${tipo}`;
+
+            mensagem.textContent =
+                texto;
+
+            mensagem.style.display =
+                "block";
+
+            window.setTimeout(() => {
+                mensagem.className =
+                    "mensagem";
+
+                mensagem.style.display =
+                    "none";
+            }, 5000);
+        }
+
+                async function carregarConfiguracaoAutomatica() {
+            try {
+                const resposta =
+                    await fetch(
+                        "/api/integracoes/secullum/sincronizacao-automatica"
+                    );
+
+                const dados =
+                    await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        dados.erro ||
+                        "Não foi possível consultar a automação."
+                    );
+                }
+
+                campoSincronizacaoAutomaticaAtiva.checked =
+                    Boolean(
+                        dados.configuracao.ativa
+                    );
+
+                campoHorarioSincronizacaoAutomatica.value =
+                    dados.configuracao.horario ||
+                    "06:00";
+            } catch (erro) {
+                mostrarMensagem(
+                    erro.message ||
+                    "Não foi possível carregar a automação.",
+                    "erro"
+                );
+            }
+        }
+
+        async function carregarHistoricoSincronizacoes() {
+            try {
+                const resposta =
+                    await fetch(
+                        "/api/integracoes/secullum/sincronizacoes?limite=20"
+                    );
+
+                const dados =
+                    await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        dados.erro ||
+                        "Não foi possível consultar o histórico."
+                    );
+                }
+
+                if (
+                    dados.sincronizacoes.length ===
+                    0
+                ) {
+                    historicoSincronizacoes.innerHTML = `
+                        <div class="vazio">
+                            Nenhuma sincronização registrada.
+                        </div>
+                    `;
+
+                    return;
+                }
+
+                const linhas =
+                    dados.sincronizacoes
+                        .map(
+                            (sincronizacao) => `
+                                <tr>
+                                    <td>
+                                        ${String(
+                                            sincronizacao.mes
+                                        ).padStart(
+                                            2,
+                                            "0"
+                                        )}/${sincronizacao.ano}
+                                    </td>
+
+                                    <td>
+                                        ${escapar(
+                                            sincronizacao.tipo
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            class="
+                                                tag
+                                                ${classeStatusSincronizacao(
+                                                    sincronizacao.status
+                                                )}
+                                            "
+                                        >
+                                            ${escapar(
+                                                sincronizacao.status
+                                            )}
+                                        </span>
+                                        ${sincronizacao.quantidadePendencias ? `<small>Revisões do RH: ${sincronizacao.quantidadePendencias}</small>` : ""}
+                                        ${sincronizacao.quantidadeIgnoradosDesligamento ? `<small>Ignorados por desligamento anterior à competência: ${sincronizacao.quantidadeIgnoradosDesligamento}</small>` : ""}
+                                    </td>
+
+                                    <td>
+                                        ${sincronizacao
+                                            .quantidadeSincronizados}
+                                    </td>
+
+                                    <td>
+                                        ${sincronizacao
+                                            .quantidadeIgnorados}
+                                    </td>
+
+                                    <td>
+                                        ${sincronizacao
+                                            .quantidadeErros}
+                                    </td>
+
+                                    <td>
+                                        ${calcularDuracao(
+                                            sincronizacao.iniciadoEm,
+                                            sincronizacao.finalizadoEm
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        ${formatarDataHora(
+                                            sincronizacao.iniciadoEm
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        <button
+                                            class="
+                                                botao-pequeno
+                                                botao-secundario
+                                                ver-detalhes-sincronizacao
+                                            "
+                                            type="button"
+                                            data-id="${sincronizacao.id}"
+                                        >
+                                            Ver detalhes
+                                        </button>
+                                    </td>
+                                </tr>
+                            `
+                        )
+                        .join("");
+
+                historicoSincronizacoes.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Competência</th>
+                                <th>Tipo</th>
+                                <th>Status</th>
+                                <th>Sincronizados</th>
+                                <th>Ignorados</th>
+                                <th>Erros</th>
+                                <th>Duração</th>
+                                <th>Iniciado em</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${linhas}
+                        </tbody>
+                    </table>
+                `;
+            } catch (erro) {
+                historicoSincronizacoes.innerHTML = `
+                    <div class="mensagem erro">
+                        ${escapar(
+                            erro.message ||
+                            "Não foi possível carregar o histórico."
+                        )}
+                    </div>
+                `;
+            }
+        }
+
+        async function carregarFuncionarios() {
+            try {
+                const resposta =
+                    await fetch(
+                        "/api/funcionarios"
+                    );
+
+                const dados =
+                    await resposta.json();
+
+                if (
+                    dados.funcionarios.length ===
+                    0
+                ) {
+                    lista.innerHTML = `
+                        <div class="vazio">
+                            Nenhum funcionário importado.
+                        </div>
+                    `;
+
+                    return;
+                }
+
+                const linhas =
+                    dados.funcionarios
+                        .map((funcionario) => {
+                            const ativo =
+                                Boolean(
+                                    funcionario.ativo
+                                );
+
+                            return `
+                                <tr
+                                    class="${
+                                        ativo
+                                            ? ""
+                                            : "funcionario-inativo"
+                                    }"
+                                >
+                                    <td>
+                                        ${escapar(
+                                            funcionario.numeroFolha
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        ${escapar(
+                                            funcionario.nome
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        ${escapar(
+                                            funcionario.funcao
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        ${escapar(
+                                            funcionario.departamento
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        ${funcionario
+                                            .quantidadeCartoes}
+                                    </td>
+
+                                    <td>
+                                        <button
+                                            class="
+                                                botao-pequeno
+                                                alternar-rastreador
+                                                ${
+                                                    funcionario
+                                                        .usaRastreador
+                                                        ? "botao-rastreador-ativo"
+                                                        : "botao-rastreador-inativo"
+                                                }
+                                            "
+                                            type="button"
+                                            data-id="${funcionario.id}"
+                                                                                        data-usa-rastreador="${
+                                                funcionario
+                                                    .usaRastreador
+                                                    ? "true"
+                                                    : "false"
+                                            }"
+                                        >
+                                            ${
+                                                funcionario
+                                                    .usaRastreador
+                                                    ? "Utiliza"
+                                                    : "Não utiliza"
+                                            }
+                                        </button>
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            class="
+                                                tag
+                                                ${
+                                                    ativo
+                                                        ? "tag-ativo"
+                                                        : "tag-inativo"
+                                                }
+                                            "
+                                        >
+                                            ${
+                                                ativo
+                                                    ? "Ativo"
+                                                    : `Desligado em ${formatarData(
+                                                        funcionario
+                                                            .desligamento
+                                                    )}`
+                                            }
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="acoes">
+<button type="button" class="botao-pequeno" data-contratos="${funcionario.id}">Histórico dos vínculos</button>
+${!funcionario.ativo ? `<button type="button" class="botao-pequeno" data-recontratar="${funcionario.id}">Recontratar na mesma folha</button>` : ""}
+                                            <a
+                                                href="/competencia.html?funcionario=${funcionario.id}"
+                                            >
+                                                Ver competência
+                                            </a>
+
+                                            ${
+                                                ativo
+                                                    ? `
+                                                        <button
+                                                            class="
+                                                                botao-pequeno
+                                                                desligar-funcionario
+                                                            "
+                                                            type="button"
+                                                            data-id="${funcionario.id}"
+                                                            data-nome="${escapar(
+                                                                funcionario.nome
+                                                            )}"
+                                                            data-admissao="${
+                                                                funcionario
+                                                                    .admissao ??
+                                                                ""
+                                                            }"
+                                                        >
+                                                            Desligar
+                                                        </button>
+                                                    `
+                                                    : `
+                                                        <button
+                                                            class="
+                                                                botao-pequeno
+                                                                botao-reativar
+                                                                reativar-funcionario
+                                                            "
+                                                            type="button"
+                                                            data-id="${funcionario.id}"
+                                                            data-nome="${escapar(
+                                                                funcionario.nome
+                                                            )}"
+                                                        >
+                                                            Desfazer desligamento
+                                                        </button>
+                                                    `
+                                            }
+
+                                            <button
+                                                class="
+                                                    botao-pequeno
+                                                    botao-perigo
+                                                    excluir-funcionario
+                                                "
+                                                type="button"
+                                                data-id="${funcionario.id}"
+                                                data-nome="${escapar(
+                                                    funcionario.nome
+                                                )}"
+                                            >
+                                                Excluir
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        })
+                        .join("");
+
+                lista.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Folha</th>
+                                <th>Funcionário</th>
+                                <th>Função</th>
+                                <th>Departamento</th>
+                                <th>Cartões</th>
+                                <th>Rastreador</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${linhas}
+                        </tbody>
+                    </table>
+                `;
+            } catch {
+                lista.innerHTML = `
+                    <div class="mensagem erro">
+                        Não foi possível consultar os funcionários.
+                    </div>
+                `;
+            }
+        }
+
+        historicoSincronizacoes.addEventListener(
+            "click",
+            async (evento) => {
+                const botao =
+                    evento.target.closest(
+                        ".ver-detalhes-sincronizacao"
+                    );
+
+                if (!botao) {
+                    return;
+                }
+
+                detalhesSincronizacao.style.display =
+                    "block";
+
+                detalhesSincronizacao.textContent =
+                    "Carregando detalhes...";
+
+                try {
+                    const resposta =
+                        await fetch(
+                            `/api/integracoes/secullum/sincronizacoes/${botao.dataset.id}/itens`
+                        );
+
+                    const dados =
+                        await resposta.json();
+
+                    if (!resposta.ok) {
+                        throw new Error(
+                            dados.erro ||
+                            "Não foi possível carregar os detalhes."
+                        );
+                    }
+
+                    const linhas =
+                        dados.itens
+                            .map(
+                                (item) => `
+                                    <tr>
+                                        <td>
+                                            ${escapar(
+                                                item.funcionarioNome
+                                            )}
+                                        </td>
+
+                                        <td>
+                                            ${escapar(
+                                                item.numeroFolha ??
+                                                "-"
+                                            )}
+                                        </td>
+
+                                        <td>
+                                            ${escapar(
+                                                item.motivo?.startsWith("REVISAR:") ? "REVISÃO NECESSÁRIA" : item.motivo?.startsWith("Funcionário desligado em ") ? "IGNORADO — DESLIGAMENTO ANTERIOR À COMPETÊNCIA" : item.status === "ERRO" ? "ERRO TÉCNICO" : item.status
+                                            )}
+                                        </td>
+
+                                        <td>
+                                            ${item
+                                                .marcacoesSincronizadas}
+                                        </td>
+
+                                        <td>
+                                            ${escapar(
+                                                item.motivo ??
+                                                "-"
+                                            )}
+                                        </td>
+                                    </tr>
+                                `
+                            )
+                            .join("");
+
+                    detalhesSincronizacao.innerHTML = `
+                        <h3>
+                            Detalhes da sincronização
+                            #${dados.sincronizacaoId}
+                        </h3>
+
+                        <div class="tabela">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Funcionário</th>
+                                        <th>Folha</th>
+                                        <th>Status</th>
+                                        <th>Marcações</th>
+                                        <th>Motivo</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    ${linhas}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } catch (erro) {
+                    detalhesSincronizacao.innerHTML = `
+                        <div class="mensagem erro">
+                            ${escapar(
+                                erro.message ||
+                                "Não foi possível carregar os detalhes."
+                            )}
+                        </div>
+                    `;
+                }
+            }
+        );
+
+                formularioSincronizacaoAutomatica.addEventListener(
+            "submit",
+            async (evento) => {
+                evento.preventDefault();
+
+                const ativa =
+                    campoSincronizacaoAutomaticaAtiva
+                        .checked;
+
+                const horario =
+                    campoHorarioSincronizacaoAutomatica
+                        .value;
+
+                const textoOriginal =
+                    botaoSalvarSincronizacaoAutomatica
+                        .textContent;
+
+                botaoSalvarSincronizacaoAutomatica.disabled =
+                    true;
+
+                botaoSalvarSincronizacaoAutomatica.textContent =
+                    "Salvando...";
+
+                try {
+                    const resposta =
+                        await fetch(
+                            "/api/integracoes/secullum/sincronizacao-automatica",
+                            {
+                                method: "PUT",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json",
+                                },
+
+                                body:
+                                    JSON.stringify({
+                                        ativa,
+                                        horario,
+                                    }),
+                            }
+                        );
+
+                    const dados =
+                        await resposta.json();
+
+                    if (!resposta.ok) {
+                        throw new Error(
+                            dados.erro ||
+                            "Não foi possível salvar a automação."
+                        );
+                    }
+                                        mostrarMensagem(
+                        ativa
+                            ? `Sincronização automática ativada para ${horario}.`
+                            : "Sincronização automática desativada.",
+                        "sucesso"
+                    );
+
+                    await carregarConfiguracaoAutomatica();
+                } catch (erro) {
+                    mostrarMensagem(
+                        erro.message ||
+                        "Não foi possível salvar a automação.",
+                        "erro"
+                    );
+                } finally {
+                    botaoSalvarSincronizacaoAutomatica.disabled =
+                        false;
+
+                    botaoSalvarSincronizacaoAutomatica.textContent =
+                        textoOriginal;
+                }
+            }
+        );
+
+        function resumoSincronizacaoSecullum(resultado, competencia) {
+            const revisoes = resultado.pendencias || [];
+            const erros = resultado.erros || [];
+            const indisponiveis = (resultado.ignorados || []).filter(i => i.motivo?.startsWith("Cartão externo indisponível após desligamento"));
+            const desligados = (resultado.ignorados || []).filter(i => i.motivo?.startsWith("Funcionário desligado em "));
+            const titulo = indisponiveis.length && !erros.length && !revisoes.length ? "Cartão externo indisponível — registros locais preservados"
+                : resultado.status === "SUCESSO" ? "Sincronização concluída"
+                : resultado.quantidadeSincronizados > 0 ? "Sincronização parcial"
+                : revisoes.length ? "Pendência de conferência manual" : "Erro técnico na sincronização";
+            return { classe: resultado.status === "SUCESSO" ? "mensagem sucesso" : "mensagem erro",
+                texto: `${titulo} — ${competencia}.\nVínculos na competência: ${resultado.quantidadeElegiveis ?? resultado.quantidadeAtivos}\n`
+                    + `Sincronizados: ${resultado.quantidadeSincronizados}\nIgnorados: ${resultado.quantidadeIgnorados}\nIgnorados por desligamento anterior à competência: ${desligados.length}\nErros técnicos: ${erros.length}\nRevisões do RH: ${revisoes.length}`
+                    + [...erros.map(item=>`\n• Erro técnico — ${item.funcionarioNome}: ${item.erro}`),
+                       ...revisoes.map(item=>`\n• Revisar — ${item.funcionarioNome}: ${item.motivo}`),
+                       ...indisponiveis.map(item=>`\n• ${item.funcionarioNome}: ${item.motivo}`),
+                       ...desligados.map(item=>`\n• Ignorado — ${item.funcionarioNome}: ${item.motivo}`)].join("") };
+        }
+
+        formularioSincronizacao.addEventListener(
+            "submit",
+            async (evento) => {
+                evento.preventDefault();
+
+                const mes =
+                    seletorMesSincronizacao.value;
+
+                const ano =
+                    campoAnoSincronizacao.value;
+
+                const competencia =
+                    `${String(mes).padStart(
+                        2,
+                        "0"
+                    )}/${ano}`;
+
+                const confirmou =
+                    window.confirm(
+                        `Atualizar os cadastros e sincronizar os vínculos de ${competencia}, incluindo desligados no período?`
+                    );
+
+                if (!confirmou) {
+                    return;
+                }
+
+                const textoOriginal =
+                    botaoSincronizarAtivos
+                        .textContent;
+
+                botaoSincronizarAtivos.disabled =
+                    true;
+
+                botaoSincronizarAtivos.textContent =
+                    "Sincronizando...";
+
+                mensagemSincronizacao.className =
+                    "mensagem";
+
+                mensagemSincronizacao.textContent =
+                    "Atualizando cadastros e consultando cartões dentro do contrato. Aguarde...";
+
+                mensagemSincronizacao.style.display =
+                    "block";
+
+                try {
+                    const resposta =
+                        await fetch(
+                            `/api/integracoes/secullum/sincronizar-ativos/${ano}/${mes}`,
+                            {
+                                method: "POST",
+                            }
+                        );
+
+                    const dados =
+                        await resposta.json();
+
+                    if (!resposta.ok) {
+                        throw new Error(
+                            dados.erro ||
+                            "Não foi possível sincronizar os funcionários."
+                        );
+                    }
+
+                    const resultado =
+                        dados.resultado;
+
+                    const resumo = resumoSincronizacaoSecullum(resultado, competencia);
+                    mensagemSincronizacao.className = resumo.classe;
+                    mensagemSincronizacao.textContent = resumo.texto;
+
+                    await carregarFuncionarios();
+                    await carregarHistoricoSincronizacoes();
+                } catch (erro) {
+                    mensagemSincronizacao.className =
+                        "mensagem erro";
+
+                    mensagemSincronizacao.textContent =
+                        erro.message ||
+                        "Não foi possível realizar a sincronização.";
+                } finally {
+                    botaoSincronizarAtivos.disabled =
+                        false;
+
+                    botaoSincronizarAtivos.textContent =
+                        textoOriginal;
+                }
+            }
+        );
+
+        formulario.addEventListener(
+            "submit",
+            async (evento) => {
+                evento.preventDefault();
+
+                const arquivo =
+                    document.querySelector(
+                        "#arquivo"
+                    ).files[0];
+
+                if (!arquivo) {
+                    return;
+                }
+
+                mensagem.className =
+                    "mensagem";
+
+                mensagem.textContent =
+                    "Importando arquivo...";
+
+                mensagem.style.display =
+                    "block";
+
+                const formularioDados =
+                    new FormData();
+
+                formularioDados.append(
+                    "arquivo",
+                    arquivo
+                );
+
+                try {
+                    const resposta =
+                        await fetch(
+                            "/api/importacoes/secullum",
+                            {
+                                method: "POST",
+                                body: formularioDados,
+                            }
+                        );
+
+                    const dados =
+                        await resposta.json();
+
+                    if (!resposta.ok) {
+                        throw new Error(
+                            dados.erro
+                        );
+                    }
+
+                    mostrarMensagem(
+                        `${dados.funcionario.nome} importado com sucesso. ` +
+                        `${dados.bancoDeDados.marcacoesSalvas} dias processados.`,
+                        "sucesso"
+                    );
+
+                    formulario.reset();
+
+                    await carregarFuncionarios();
+                } catch (erro) {
+                    mostrarMensagem(
+                        erro.message ||
+                        "Não foi possível importar o arquivo.",
+                        "erro"
+                    );
+                }
+            }
+        );
+
+        lista.addEventListener(
+            "click",
+            async (evento) => {
+                const botaoRastreador =
+                    evento.target.closest(
+                        ".alternar-rastreador"
+                    );
+
+                const botaoDesligar =
+                    evento.target.closest(
+                        ".desligar-funcionario"
+                    );
+
+                const botaoReativar =
+                    evento.target.closest(
+                        ".reativar-funcionario"
+                    );
+
+                const botaoExcluir =
+                    evento.target.closest(
+                        ".excluir-funcionario"
+                    );
+
+                if (botaoRastreador) {
+                    const usaAtualmente =
+                        botaoRastreador.dataset
+                            .usaRastreador ===
+                        "true";
+
+                    const resposta =
+                        await fetch(
+                            `/api/funcionarios/${botaoRastreador.dataset.id}/configuracoes/rastreador`,
+                            {
+                                method: "PATCH",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json",
+                                },
+
+                                body:
+                                    JSON.stringify({
+                                        usaRastreador:
+                                            !usaAtualmente,
+                                    }),
+                            }
+                        );
+
+                    const resultado =
+                        await resposta.json();
+
+                    if (!resposta.ok) {
+                        mostrarMensagem(
+                            resultado.erro,
+                            "erro"
+                        );
+
+                        return;
+                    }
+
+                    mostrarMensagem(
+                        resultado.mensagem,
+                        "sucesso"
+                    );
+
+                    await carregarFuncionarios();
+                    return;
+                }
+
+                if (botaoDesligar) {
+                    funcionarioSelecionado = {
+                        id:
+                            Number(
+                                botaoDesligar.dataset.id
+                            ),
+
+                        nome:
+                            botaoDesligar.dataset.nome,
+                    };
+
+                    document.querySelector(
+                        "#nome-desligamento"
+                    ).textContent =
+                        `Funcionário: ${funcionarioSelecionado.nome}`;
+
+                    campoDataDesligamento.min =
+                        botaoDesligar.dataset
+                            .admissao;
+
+                    campoDataDesligamento.value =
+                        dataAtualIso();
+
+                    dialogDesligamento.showModal();
+                    return;
+                }
+
+                if (botaoReativar) {
+                                        const nome =
+                        botaoReativar.dataset.nome;
+
+                    const confirmou =
+                        window.confirm(
+                            `Desfazer o desligamento de ${nome}? Use somente para corrigir um registro feito por engano. O vínculo voltará a ser contínuo, inclusive no período após o desligamento removido. Para uma contratação real, use Recontratar.`
+                        );
+
+                    if (!confirmou) {
+                        return;
+                    }
+
+                    const resposta =
+                        await fetch(
+                            `/api/funcionarios/${botaoReativar.dataset.id}/reativacao`,
+                            {
+                                method: "PATCH",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json",
+                                },
+
+                                body: "{}",
+                            }
+                        );
+
+                    const resultado =
+                        await resposta.json();
+
+                    if (!resposta.ok) {
+                        mostrarMensagem(
+                            resultado.erro,
+                            "erro"
+                        );
+
+                        return;
+                    }
+
+                    mostrarMensagem(
+                        resultado.mensagem,
+                        "sucesso"
+                    );
+
+                    await carregarFuncionarios();
+                    return;
+                }
+
+                if (botaoExcluir) {
+                    funcionarioSelecionado = {
+                        id:
+                            Number(
+                                botaoExcluir.dataset.id
+                            ),
+
+                        nome:
+                            botaoExcluir.dataset.nome,
+                    };
+
+                    document.querySelector(
+                        "#nome-exclusao"
+                    ).textContent =
+                        `Funcionário: ${funcionarioSelecionado.nome}`;
+
+                    campoConfirmacaoExclusao.value =
+                        "";
+
+                    dialogExclusao.showModal();
+                }
+            }
+        );
+
+        formularioDesligamento.addEventListener(
+            "submit",
+            async (evento) => {
+                evento.preventDefault();
+
+                if (!funcionarioSelecionado) {
+                    return;
+                }
+
+                const resposta =
+                    await fetch(
+                        `/api/funcionarios/${funcionarioSelecionado.id}/desligamento`,
+                        {
+                            method: "PATCH",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+                            },
+
+                            body:
+                                JSON.stringify({
+                                    dataDesligamento:
+                                        campoDataDesligamento
+                                            .value,
+                                }),
+                        }
+                    );
+
+                const resultado =
+                    await resposta.json();
+
+                if (!resposta.ok) {
+                    mostrarMensagem(
+                        resultado.erro,
+                        "erro"
+                    );
+
+                    return;
+                }
+
+                dialogDesligamento.close();
+                funcionarioSelecionado = null;
+
+                mostrarMensagem(
+                    resultado.mensagem,
+                    "sucesso"
+                );
+
+                await carregarFuncionarios();
+            }
+        );
+
+        formularioExclusao.addEventListener(
+            "submit",
+            async (evento) => {
+                evento.preventDefault();
+
+                if (!funcionarioSelecionado) {
+                    return;
+                }
+
+                const confirmacao =
+                    campoConfirmacaoExclusao.value
+                        .trim()
+                        .toUpperCase();
+
+                if (
+                    confirmacao !== "EXCLUIR"
+                ) {
+                    mostrarMensagem(
+                        'Digite a palavra "EXCLUIR" para confirmar.',
+                        "erro"
+                    );
+
+                    return;
+                }
+
+                const resposta =
+                    await fetch(
+                        `/api/funcionarios/${funcionarioSelecionado.id}`,
+                        {
+                            method: "DELETE",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+                            },
+
+                            body:
+                                JSON.stringify({
+                                    confirmacao,
+                                }),
+                        }
+                    );
+
+                const resultado =
+                    await resposta.json();
+
+                if (!resposta.ok) {
+                    mostrarMensagem(
+                        resultado.erro,
+                        "erro"
+                    );
+
+                    return;
+                }
+
+                dialogExclusao.close();
+                funcionarioSelecionado = null;
+
+                mostrarMensagem(
+                    resultado.mensagem,
+                    "sucesso"
+                );
+
+                await carregarFuncionarios();
+            }
+        );
+
+        document
+            .querySelector(
+                "#cancelar-desligamento"
+            )
+            .addEventListener(
+                "click",
+                () => {
+                    dialogDesligamento.close();
+                    funcionarioSelecionado = null;
+                }
+            );
+
+        document
+            .querySelector(
+                "#cancelar-exclusao"
+            )
+            .addEventListener(
+                "click",
+                () => {
+                    dialogExclusao.close();
+                    funcionarioSelecionado = null;
+                }
+            );
+
+        async function iniciar() {
+            await Promise.all([
+                carregarFuncionarios(),
+                carregarHistoricoSincronizacoes(),
+                carregarConfiguracaoAutomatica(),
+            ]);
+        }
+
+        iniciar();
+    </script>
+
+    <script src="/assets/lj-core.js"></script>
+<script>
+document.addEventListener('click',async evento=>{
+ const botao=evento.target.closest('[data-recontratar],[data-contratos]');if(!botao)return;
+ try{
+ if(botao.dataset.contratos){const r=await fetch('/api/funcionarios/'+botao.dataset.contratos+'/contratos');const d=await r.json();window.alert(d.contratos.map(c=>formatarData(c.admissao)+' a '+(c.desligamento?formatarData(c.desligamento):'em aberto')+(c.revisaoNecessaria?' — datas antigas exigem conferência':'' )).join('\n'));return;}
+ const admissao=window.prompt('Nova admissão (AAAA-MM-DD). O vínculo anterior e a lacuna serão preservados. Para uma nova folha, cadastre o vínculo separadamente; não associe pessoas apenas pelo nome.');if(!admissao)return;
+ const r=await fetch('/api/funcionarios/'+botao.dataset.recontratar+'/recontratacao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({admissao})});const d=await r.json();if(!r.ok)throw Error(d.erro);await carregarFuncionarios();mostrarMensagem('Recontratação registrada; vínculo anterior preservado.','sucesso');
+ }catch(e){mostrarMensagem(e.message,'erro');}
+});
+</script>
+</body>
+
+</html>
+

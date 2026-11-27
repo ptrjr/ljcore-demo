@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios | LJ Core</title>
+  <link rel="stylesheet" href="/assets/lj-core.css">
+  <link rel="stylesheet" href="/assets/lj-core-rh.css">
+
+  <style>
+    .relatorios-conteudo {
+      display: grid;
+      gap: 22px;
+      width: min(1150px, calc(100% - 48px));
+      margin: 28px auto 48px;
+    }
+
+    .relatorios-cabecalho {
+      padding: 30px 38px;
+      border: 1px solid #d5e4dd;
+      border-radius: 20px;
+      background: linear-gradient(110deg, #fff 0%, #f3faf6 56%, #ccebd9 100%);
+      box-shadow: 0 14px 34px rgb(13 77 63 / 8%);
+    }
+
+    .relatorios-cabecalho small {
+      display: block;
+      margin-bottom: 10px;
+      color: #00745d;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .relatorios-cabecalho h1 {
+      margin: 0 0 8px;
+      color: #10212b;
+      font-size: clamp(28px, 4vw, 38px);
+    }
+
+    .relatorios-cabecalho p {
+      max-width: 760px;
+      margin: 0;
+      color: #557087;
+      line-height: 1.6;
+    }
+
+    .relatorios-grade {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.8fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .relatorio-card {
+      padding: 30px;
+      border: 1px solid #d8e5df;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 10px 28px rgb(13 77 63 / 7%);
+    }
+
+    .relatorio-card h2 {
+      margin: 0 0 8px;
+      color: #10212b;
+      font-size: 24px;
+    }
+
+    .relatorio-card > p {
+      margin: 0 0 24px;
+      color: #5f7485;
+      line-height: 1.55;
+    }
+
+    .relatorio-controles {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(130px, 0.55fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .relatorio-campo {
+      display: grid;
+      gap: 7px;
+      color: #10212b;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .relatorio-campo select,
+    .relatorio-campo input {
+      width: 100%;
+      min-height: 47px;
+      padding: 0 14px;
+      border: 1px solid #c7d8d1;
+      border-radius: 11px;
+      color: #10212b;
+      background: #fff;
+      font: inherit;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .relatorio-campo select:focus,
+    .relatorio-campo input:focus {
+      border-color: #00a77f;
+      box-shadow: 0 0 0 3px rgb(0 167 127 / 13%);
+    }
+
+    .relatorio-botao {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 11px;
+      color: #fff;
+      background: #00745d;
+      box-shadow: 0 8px 18px rgb(0 116 93 / 18%);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .relatorio-botao:hover {
+      transform: translateY(-1px);
+      background: #005f4d;
+    }
+
+    .relatorio-botao:disabled {
+      transform: none;
+      background: #8ba59b;
+      cursor: wait;
+    }
+
+    .relatorio-botao-secundario {
+      width: 100%;
+      color: #006a55;
+      border: 1px solid #b9d7cb;
+      background: #edf7f2;
+      box-shadow: none;
+    }
+
+    .relatorio-botao-secundario:hover {
+      color: #fff;
+      background: #00745d;
+    }
+
+    .relatorio-observacoes {
+      display: grid;
+      gap: 10px;
+      margin: 20px 0 0;
+      padding: 18px;
+      border-radius: 12px;
+      color: #496659;
+      background: #f2f8f5;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .relatorio-observacoes span::before {
+      content: "✓";
+      margin-right: 8px;
+      color: #00896c;
+      font-weight: 900;
+    }
+
+    .relatorio-mensagem {
+      display: none;
+      margin-top: 15px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .relatorio-mensagem.ativa { display: block; }
+    .relatorio-mensagem.erro { color: #9f2525; background: #fdeaea; }
+    .relatorio-mensagem.sucesso { color: #00644f; background: #e5f6ef; }
+    .relatorio-card-menor { border-top: 5px solid #00896c; }
+    .relatorio-card-menor h2 { font-size: 21px; }
+
+    @media (max-width: 900px) {
+      .relatorios-grade { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .relatorios-conteudo {
+        width: min(100% - 24px, 1150px);
+        margin-top: 16px;
+      }
+
+      .relatorios-cabecalho,
+      .relatorio-card {
+        padding: 23px 20px;
+        border-radius: 15px;
+      }
+
+      .relatorio-controles { grid-template-columns: 1fr; }
+      .relatorio-botao { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="lj-app">
+    <aside class="lj-sidebar">
+      <div class="lj-marca">
+        <img src="/assets/lj-core-logo.png" alt="LJ Core">
+      </div>
+
+      <nav class="lj-menu">
+        <a href="/"><span class="lj-menu-sigla">IN</span>Início</a>
+        <a href="/rh.html"><span class="lj-menu-sigla">RH</span>Recursos Humanos</a>
+        <a href="/equipes.html"><span class="lj-menu-sigla">OP</span>Operacional</a>
+        <a href="/rastreador.html"><span class="lj-menu-sigla">RT</span>Rastreador</a>
+        <a class="ativo" href="/relatorio-mensal.html"><span class="lj-menu-sigla">RL</span>Relatórios</a>
+        <a href="/configuracoes.html"><span class="lj-menu-sigla">CF</span>Configurações</a>
+      </nav>
+
+      <div class="lj-sidebar-rodape">
+        <strong>LJ Core</strong><br>
+        LJ Core<br><br>
+        Soluções hoje.<br>
+        Um ambiente melhor amanhã.
+      </div>
+    </aside>
+
+    <div class="lj-conteudo">
+      <header class="lj-topo">
+        <div class="lj-topo-esquerda">
+          <button class="lj-botao-menu" type="button" data-abrir-menu aria-label="Abrir menu">☰</button>
+          <div class="lj-contexto">
+            <small>ÁREA ATUAL</small>
+          </div>
+        </div>
+        <div class="lj-usuario"></div>
+      </header>
+
+      <main class="relatorios-conteudo">
+        <section class="relatorios-cabecalho">
+          <small>CONFERÊNCIA MENSAL</small>
+          <h1>Relatórios</h1>
+          <p>
+            Gere a comparação completa entre as batidas do Secullum e as
+            jornadas do Khronos em um arquivo Excel pronto para conferência.
+          </p>
+        </section>
+
+        <div class="relatorios-grade">
+          <section class="relatorio-card">
+            <h2>Comparativo Secullum × Khronos</h2>
+            <p>
+              O arquivo terá um resumo geral e uma aba por funcionário,
+              seguindo o modelo do Diário de Rastreamento.
+            </p>
+
+            <div class="relatorio-controles">
+              <label class="relatorio-campo" for="mes">
+                Mês
+                <select id="mes">
+                  <option value="1">Janeiro</option>
+                  <option value="2">Fevereiro</option>
+                  <option value="3">Março</option>
+                  <option value="4">Abril</option>
+                  <option value="5">Maio</option>
+                  <option value="6">Junho</option>
+                  <option value="7">Julho</option>
+                  <option value="8">Agosto</option>
+                  <option value="9">Setembro</option>
+                  <option value="10">Outubro</option>
+                  <option value="11">Novembro</option>
+                  <option value="12">Dezembro</option>
+                </select>
+              </label>
+
+              <label class="relatorio-campo" for="ano">
+                Ano
+                <input id="ano" type="number" min="2000" max="2100" inputmode="numeric">
+              </label>
+            </div>
+
+            <button id="gerar-excel" class="relatorio-botao" type="button">
+              Gerar relatório em Excel
+            </button>
+
+            <div class="relatorio-observacoes">
+              <span>Inclui somente funcionários ativos que usam Secullum e rastreador.</span>
+              <span>Mostra as quatro batidas, os totais e as diferenças de cada dia.</span>
+              <span>Jornadas ainda não conferidas aparecem destacadas no arquivo.</span>
+            </div>
+
+            <div id="mensagem" class="relatorio-mensagem" role="status" aria-live="polite"></div>
+          </section>
+
+          <section class="relatorio-card relatorio-card-menor">
+            <h2>Relatório mensal de faltas</h2>
+            <p>
+              Consulte todos os funcionários ativos e prepare a mensagem
+              mensal que será enviada à contabilidade.
+            </p>
+            <a class="relatorio-botao relatorio-botao-secundario" href="/relatorio-faltas.html">
+              Abrir relatório de faltas
+            </a>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const campoMes = document.getElementById("mes");
+    const campoAno = document.getElementById("ano");
+    const botaoGerar = document.getElementById("gerar-excel");
+    const mensagem = document.getElementById("mensagem");
+    const hoje = new Date();
+
+    campoMes.value = String(hoje.getMonth() + 1);
+    campoAno.value = String(hoje.getFullYear());
+
+    function mostrarMensagem(texto, tipo) {
+      mensagem.textContent = texto;
+      mensagem.className = `relatorio-mensagem ativa ${tipo}`;
+    }
+
+    function limparMensagem() {
+      mensagem.textContent = "";
+      mensagem.className = "relatorio-mensagem";
+    }
+
+    botaoGerar.addEventListener("click", () => {
+      limparMensagem();
+
+      const mes = Number(campoMes.value);
+      const ano = Number(campoAno.value);
+
+      if (
+        !Number.isInteger(mes) || mes < 1 || mes > 12 ||
+        !Number.isInteger(ano) || ano < 2000 || ano > 2100
+      ) {
+        mostrarMensagem("Informe um mês e um ano válidos.", "erro");
+        return;
+      }
+
+      botaoGerar.disabled = true;
+      botaoGerar.textContent = "Preparando Excel...";
+      window.location.href = `/api/relatorios/mensal/${ano}/${mes}/excel`;
+
+      window.setTimeout(() => {
+        botaoGerar.disabled = false;
+        botaoGerar.textContent = "Gerar relatório em Excel";
+        mostrarMensagem(
+          "O download foi solicitado. Se ele não iniciar, tente novamente.",
+          "sucesso"
+        );
+      }, 1200);
+    });
+  </script>
+  <script src="/assets/lj-core.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <title>Conferência do rastreador</title>
+
+  <link rel="stylesheet" href="/assets/lj-core.css">
+  <link rel="stylesheet" href="/assets/lj-core-rastreador.css">
+</head>
+
+<body class="lj-pagina-rastreador">
+  <div class="lj-app">
+    <aside class="lj-sidebar">
+      <div class="lj-marca">
+        <img
+          src="/assets/lj-core-logo.png"
+          alt="LJ Core"
+        >
+      </div>
+
+      <nav class="lj-menu">
+        <a href="/">
+          <span class="lj-menu-sigla">IN</span>
+          Início
+        </a>
+
+        <a href="/rh.html">
+          <span class="lj-menu-sigla">RH</span>
+          Recursos Humanos
+        </a>
+
+        <a href="/equipes.html">
+          <span class="lj-menu-sigla">OP</span>
+          Operacional
+        </a>
+
+        <a class="ativo" href="/rastreador.html">
+          <span class="lj-menu-sigla">RT</span>
+          Rastreador
+        </a>
+
+        <a href="/relatorio-mensal.html">
+          <span class="lj-menu-sigla">RL</span>
+          Relatórios
+        </a>
+
+        <a href="/configuracoes.html">
+          <span class="lj-menu-sigla">CF</span>
+          Configurações
+        </a>
+      </nav>
+
+      <div class="lj-sidebar-rodape">
+        <strong>LJ Core</strong><br>
+        LJ Core
+        <br><br>
+        Soluções hoje.<br>
+        Um ambiente melhor amanhã.
+      </div>
+    </aside>
+
+    <div class="lj-overlay" data-fechar-menu></div>
+
+    <div class="lj-conteudo">
+      <header class="lj-topo">
+        <div class="lj-topo-esquerda">
+          <button
+            class="lj-botao-menu"
+            type="button"
+            aria-label="Abrir menu"
+            data-abrir-menu
+            aria-expanded="false"
+          >
+            ☰
+          </button>
+
+          <div class="lj-contexto">
+            <small>ÁREA ATUAL</small>
+          </div>
+        </div>
+
+        <div class="lj-usuario"></div>
+      </header>
+
+      <main>
+        <section class="rastreador-hero">
+          <span>OPERAÇÃO E CONFERÊNCIA</span>
+
+          <h1>Conferência do rastreador</h1>
+
+          <p>
+            Importe eventos do Khronos, analise as jornadas das
+            equipes e aplique ajustes individuais quando necessário.
+          </p>
+        </section>
+
+        <div id="mensagem" class="mensagem"></div>
+
+    <section class="card">
+  <h2>Importar histórico do Khronos</h2>
+
+  <p>
+    Selecione os arquivos JSON ou TXT copiados
+    da resposta ExportacaoHistoricoPosicao.
+    É possível importar várias páginas de uma vez.
+  </p>
+
+  <form
+    id="formulario-importacao-khronos"
+    class="formulario"
+  >
+    <div class="campo-completo">
+      <label for="arquivos-khronos">
+        Arquivos do histórico
+      </label>
+
+      <input
+        id="arquivos-khronos"
+        type="file"
+        accept=".json,.txt,application/json,text/plain"
+        multiple
+        required
+      >
+    </div>
+
+    <div class="campo-completo">
+      <button
+        id="botao-importar-khronos"
+        type="submit"
+      >
+        Importar eventos
+      </button>
+    </div>
+  </form>
+
+  <div
+    id="resultado-importacao-khronos"
+    class="aviso"
+    style="display: none; margin-top: 18px;"
+  ></div>
+</section>
+
+    <section class="card">
+      <h2>Selecionar escalação para o fechamento</h2>
+      <p>Consulte o mês ou informe um período. Escalações de meses anteriores e concluídas continuam disponíveis.</p>
+      <form id="filtro-escalacoes" class="formulario">
+        <div class="campo-completo">
+          <label for="mes-escalacoes">Mês das escalações</label>
+          <input id="mes-escalacoes" type="month">
+        </div>
+        <div class="campo-duplo">
+          <label for="escalacoes-inicio">De</label>
+          <input id="escalacoes-inicio" type="date" required>
+        </div>
+        <div class="campo-duplo">
+          <label for="escalacoes-fim">Até</label>
+          <input id="escalacoes-fim" type="date" required>
+        </div>
+        <div class="campo-completo acoes">
+          <button type="submit">Buscar escalações</button>
+          <button id="mes-anterior" type="button" class="botao-secundario">Mês anterior</button>
+          <button id="mes-atual" type="button" class="botao-secundario">Mês atual</button>
+          <button id="todas-escalacoes" type="button" class="botao-secundario">Todas as salvas</button>
+        </div>
+      </form>
+      <div class="formulario" style="margin-top: 18px;">
+        <div class="campo-completo">
+          <label for="pesquisa-escalacao">Pesquisar nas escalações encontradas</label>
+          <input id="pesquisa-escalacao" type="search" placeholder="Número, placa, cliente, serviço ou integrante">
+          <p id="resumo-escalacoes" aria-live="polite"></p>
+        </div>
+        <div class="campo-duplo">
+          <label for="formacao">
+            Escalação / obra
+          </label>
+
+          <select id="formacao" required>
+            <option value="">
+              Carregando formações...
+            </option>
+          </select>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Análise do fechamento por período</h2>
+
+      <p>
+        No fechamento, analise cada escalação selecionada. O intervalo é limitado
+        às datas das obras e ao encerramento real. Fins de semana, dias sem obra,
+        o dia atual e datas futuras não geram jornadas nesta análise.
+        A coleta automática de eventos, quando habilitada, não gera jornadas.
+      </p>
+
+      <form
+        id="formulario-periodo"
+        class="formulario"
+      >
+        <div class="campo-duplo">
+          <label for="periodo-inicio">
+            Data inicial
+          </label>
+
+          <input
+            id="periodo-inicio"
+            type="date"
+            required
+          >
+        </div>
+
+        <div class="campo-duplo">
+          <label for="periodo-fim">
+            Data final
+          </label>
+
+          <input
+            id="periodo-fim"
+            type="date"
+            required
+          >
+        </div>
+
+        <div class="campo-completo acoes">
+          <button
+            id="botao-analisar-periodo"
+            type="submit"
+          >
+            Sincronizar e analisar período
+          </button>
+        </div>
+      </form>
+
+      <div
+        id="resultado-periodo"
+        class="resultado-analise"
+      ></div>
+    </section>
+
+    <section class="card">
+      <h2>Conferência e ajustes de um dia</h2>
+      <p>Use após analisar o período, ou para registrar um dia de trabalho excepcional, inclusive no fim de semana.</p>
+
+      <form id="formulario" class="formulario">
+        <div class="campo-duplo">
+          <label for="data">
+            Data analisada
+          </label>
+
+          <input
+            id="data"
+            type="date"
+            required
+          >
+        </div>
+
+        <div>
+          <label for="entrada1">
+            Entrada
+          </label>
+
+          <input id="entrada1" type="time">
+        </div>
+
+        <div>
+          <label for="saida1">
+            Saída para almoço
+          </label>
+
+          <input id="saida1" type="time">
+        </div>
+
+        <div>
+          <label for="entrada2">
+            Retorno do almoço
+          </label>
+
+          <input id="entrada2" type="time">
+        </div>
+
+        <div>
+          <label for="saida2">
+            Saída final
+          </label>
+
+          <input id="saida2" type="time">
+        </div>
+
+        <div class="campo-completo">
+          <label for="observacao">
+            Observação da equipe
+          </label>
+
+          <textarea
+            id="observacao"
+            placeholder="Ex.: A equipe chegou à empresa e continuou trabalhando."
+          ></textarea>
+        </div>
+
+        <div class="campo-completo confirmacao">
+          <input
+            id="conferido"
+            type="checkbox"
+          >
+
+          <label for="conferido">
+            Marcar esta análise como conferida
+          </label>
+<label><input type="checkbox" id="excecao-periodo"> Confirmar trabalho excepcional fora da previsão ou em fim de semana</label>
+<label>Motivo do trabalho excepcional<input id="motivo-excecao" maxlength="2000" placeholder="Explique o serviço efetivamente realizado"></label>
+        </div>
+
+        <div class="campo-completo acoes">
+          <button
+            id="botao-analisar-khronos"
+            class="botao-secundario"
+            type="button"
+          >
+            Analisar pelo Khronos
+          </button>
+
+          <button type="submit">
+            Salvar análise da equipe
+          </button>
+
+          <button
+            id="botao-confirmar-jornada"
+            class="botao-confirmar"
+            type="button"
+          >
+            Confirmar jornada selecionada
+          </button>
+        </div>
+
+        <div
+          id="resultado-analise"
+          class="resultado-analise"
+        >
+          <div class="resultado-analise-cabecalho">
+            <strong id="titulo-analise">
+              Resultado da análise
+            </strong>
+
+            <span id="selo-analise" class="selo"></span>
+          </div>
+
+          <p id="resumo-analise"></p>
+          <p id="motivo-analise"></p>
+
+          <p
+            id="origens-analise"
+            class="origens-analise"
+          ></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Histórico da formação</h2>
+
+      <form
+        id="formulario-filtro-historico"
+        class="formulario"
+      >
+        <div class="campo-duplo">
+          <label for="filtro-data-inicio">
+            Exibir desde
+          </label>
+
+          <input
+            id="filtro-data-inicio"
+            type="date"
+          >
+        </div>
+
+        <div class="campo-duplo">
+          <label for="filtro-data-fim">
+            Exibir até
+          </label>
+
+          <input
+            id="filtro-data-fim"
+            type="date"
+          >
+        </div>
+
+        <div class="campo-completo acoes">
+          <button type="submit">
+            Filtrar histórico
+          </button>
+
+          <button
+            id="limpar-filtro-historico"
+            type="button"
+          >
+            Limpar filtro
+          </button>
+        </div>
+      </form>
+
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Entrada</th>
+              <th>Almoço</th>
+              <th>Retorno</th>
+              <th>Saída</th>
+              <th>Status</th>
+              <th>Observação</th>
+            </tr>
+          </thead>
+
+          <tbody id="lista-jornadas">
+            <tr>
+              <td colspan="7" class="vazio">
+                Selecione uma formação.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section
+      id="card-ajuste"
+      class="card ajuste-card"
+    >
+      <div class="ajuste-cabecalho">
+        <div>
+          <h2>Ajuste individual</h2>
+
+          <p id="descricao-jornada"></p>
+        </div>
+      </div>
+
+      <div class="aviso">
+        Os horários da equipe são carregados
+        automaticamente. Altere apenas o que for
+        diferente para este funcionário.
+      </div>
+
+      <form
+        id="formulario-ajuste"
+        class="formulario"
+      >
+        <div class="campo-completo">
+          <label for="funcionario-ajuste">
+            Funcionário
+          </label>
+
+          <select
+            id="funcionario-ajuste"
+            required
+          ></select>
+        </div>
+
+        <div>
+          <label for="ajuste-entrada1">
+            Entrada
+          </label>
+
+          <input
+            id="ajuste-entrada1"
+            type="time"
+          >
+        </div>
+
+        <div>
+          <label for="ajuste-saida1">
+            Saída para almoço
+          </label>
+
+          <input
+            id="ajuste-saida1"
+            type="time"
+          >
+        </div>
+
+        <div>
+          <label for="ajuste-entrada2">
+            Retorno do almoço
+          </label>
+
+          <input
+            id="ajuste-entrada2"
+            type="time"
+          >
+        </div>
+
+        <div>
+          <label for="ajuste-saida2">
+            Saída final
+          </label>
+
+          <input
+            id="ajuste-saida2"
+            type="time"
+          >
+        </div>
+
+        <div class="campo-completo">
+          <label for="ajuste-observacao">
+            Motivo do ajuste
+          </label>
+
+          <textarea
+            id="ajuste-observacao"
+            placeholder="Ex.: Permaneceu trabalhando depois que a equipe chegou."
+          ></textarea>
+        </div>
+
+        <div class="campo-completo confirmacao">
+          <input
+            id="ajuste-conferido"
+            type="checkbox"
+            checked
+          >
+
+          <label for="ajuste-conferido">
+            Marcar ajuste como conferido
+          </label>
+        </div>
+
+        <div class="campo-completo acoes">
+          <button type="submit">
+            Salvar ajuste individual
+          </button>
+
+          <button
+            id="remover-ajuste"
+            class="botao-perigo"
+            type="button"
+          >
+            Remover ajuste
+          </button>
+        </div>
+      </form>
+
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Funcionário ajustado</th>
+              <th>Entrada</th>
+              <th>Almoço</th>
+              <th>Retorno</th>
+              <th>Saída</th>
+              <th>Observação</th>
+            </tr>
+          </thead>
+
+          <tbody id="lista-ajustes">
+            <tr>
+              <td colspan="6" class="vazio">
+                Nenhum ajuste individual.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Veículos cadastrados</h2>
+
+      <p>
+        Cadastre os veículos que poderão ser usados
+        nas escalações e no rastreador.
+      </p>
+
+      <form
+        id="formulario-veiculo"
+        class="formulario"
+      >
+        <div class="campo-duplo">
+          <label for="veiculo-placa">
+            Placa
+          </label>
+
+          <input
+            id="veiculo-placa"
+            name="placa"
+            maxlength="8"
+            placeholder="DEM0A01"
+            required
+          >
+        </div>
+
+        <div class="campo-duplo">
+          <label for="veiculo-descricao">
+            Descrição
+          </label>
+
+          <input
+            id="veiculo-descricao"
+            name="descricao"
+            placeholder="Ex.: Fiat Strada branca"
+          >
+        </div>
+
+        <div class="campo-completo acoes">
+          <button type="submit">
+            Cadastrar veículo
+          </button>
+        </div>
+      </form>
+
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Placa</th>
+              <th>Descrição</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="lista-veiculos">
+            <tr>
+              <td colspan="3" class="vazio">
+                Carregando veículos...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <section class="cartao"><h2>Cobertura da coleta Khronos</h2><p id="cobertura-khronos" role="status">Consultando cobertura...</p><ul id="falhas-cobertura"></ul><p>A coleta mantém eventos disponíveis. A análise de ponto continua sendo solicitada separadamente.</p></section></main>
+  </div>
+  </div>
+
+  <script>
+    const formulario =
+      document.querySelector("#formulario");
+
+    const formularioImportacaoKhronos =
+  document.querySelector(
+    "#formulario-importacao-khronos"
+  );
+
+const campoArquivosKhronos =
+  document.querySelector(
+    "#arquivos-khronos"
+  );
+
+const botaoImportarKhronos =
+  document.querySelector(
+    "#botao-importar-khronos"
+  );
+
+const resultadoImportacaoKhronos =
+  document.querySelector(
+    "#resultado-importacao-khronos"
+  );
+
+    const formularioAjuste =
+      document.querySelector(
+        "#formulario-ajuste"
+      );
+
+    const formularioPeriodo =
+      document.querySelector(
+        "#formulario-periodo"
+      );
+
+    const periodoInicio =
+      document.querySelector(
+        "#periodo-inicio"
+      );
+
+    const periodoFim =
+      document.querySelector(
+        "#periodo-fim"
+      );
+
+    const botaoAnalisarPeriodo =
+      document.querySelector(
+        "#botao-analisar-periodo"
+      );
+
+    const resultadoPeriodo =
+      document.querySelector(
+        "#resultado-periodo"
+      );
+
+    const formularioFiltroHistorico =
+      document.querySelector(
+        "#formulario-filtro-historico"
+      );
+
+    const filtroDataInicio =
+      document.querySelector(
+        "#filtro-data-inicio"
+      );
+
+    const filtroDataFim =
+      document.querySelector(
+        "#filtro-data-fim"
+      );
+
+    const botaoLimparFiltroHistorico =
+      document.querySelector(
+        "#limpar-filtro-historico"
+      );
+
+    const formularioVeiculo =
+      document.querySelector(
+        "#formulario-veiculo"
+      );
+
+    const listaVeiculos =
+      document.querySelector(
+        "#lista-veiculos"
+      );
+
+    const campoFormacao =
+      document.querySelector("#formacao");
+
+    const campoData =
+      document.querySelector("#data");
+
+    const campoEntrada1 =
+      document.querySelector("#entrada1");
+
+    const campoSaida1 =
+      document.querySelector("#saida1");
+
+    const campoEntrada2 =
+      document.querySelector("#entrada2");
+
+    const campoSaida2 =
+      document.querySelector("#saida2");
+
+    const campoObservacao =
+      document.querySelector("#observacao");
+
+    function eventualPrefixoJornada(evento){return evento?.target===formularioAjuste?'ajuste-':'';}
+    function exibirErrosJornada(campos,prefixo=''){
+      for(const [nome,mensagem] of Object.entries(campos||{})){const campo=document.getElementById(prefixo+nome);if(campo){campo.setCustomValidity(mensagem);campo.reportValidity();campo.addEventListener('input',()=>campo.setCustomValidity(''),{once:true});}}
+    }
+    const campoConferido =
+      document.querySelector("#conferido");
+
+    const botaoAnalisarKhronos =
+      document.querySelector(
+        "#botao-analisar-khronos"
+      );
+
+    const botaoConfirmarJornada =
+      document.querySelector(
+        "#botao-confirmar-jornada"
+      );
+
+    const resultadoAnalise =
+      document.querySelector(
+        "#resultado-analise"
+      );
+
+    const tituloAnalise =
+      document.querySelector(
+        "#titulo-analise"
+      );
+
+    const seloAnalise =
+      document.querySelector(
+        "#selo-analise"
+      );
+
+    const resumoAnalise =
+      document.querySelector(
+        "#resumo-analise"
+      );
+
+    const motivoAnalise =
+      document.querySelector(
+        "#motivo-analise"
+      );
+
+    const origensAnalise =
+      document.querySelector(
+        "#origens-analise"
+      );
+
+    const elementoMensagem =
+      document.querySelector("#mensagem");
+
+    const cardAjuste =
+      document.querySelector("#card-ajuste");
+
+    const descricaoJornada =
+      document.querySelector(
+        "#descricao-jornada"
+      );
+
+    const campoFuncionarioAjuste =
+      document.querySelector(
+        "#funcionario-ajuste"
+      );
+
+    const ajusteEntrada1 =
+      document.querySelector(
+        "#ajuste-entrada1"
+      );
+
+    const ajusteSaida1 =
+      document.querySelector(
+        "#ajuste-saida1"
+      );
+
+    const ajusteEntrada2 =
+      document.querySelector(
+        "#ajuste-entrada2"
+      );
+
+    const ajusteSaida2 =
+      document.querySelector(
+        "#ajuste-saida2"
+      );
+
+    const ajusteObservacao =
+      document.querySelector(
+        "#ajuste-observacao"
+      );
+
+    const ajusteConferido =
+      document.querySelector(
+        "#ajuste-conferido"
+      );
+
+    const botaoRemoverAjuste =
+      document.querySelector(
+        "#remover-ajuste"
+      );
+
+    const filtroEscalacoes = document.querySelector("#filtro-escalacoes");
+    const mesEscalacoes = document.querySelector("#mes-escalacoes");
+    const escalacoesInicio = document.querySelector("#escalacoes-inicio");
+    const escalacoesFim = document.querySelector("#escalacoes-fim");
+    const pesquisaEscalacao = document.querySelector("#pesquisa-escalacao");
+    const resumoEscalacoes = document.querySelector("#resumo-escalacoes");
+    let todasEscalacoes = false;
+    let cargaEscalacoes = 0;
+    let cargaJornadas = 0;
+    let formacoesCarregadas = [];
+    let jornadasCarregadas = [];
+    let ajustesCarregados = [];
+    let jornadaSelecionada = null;
+
+    function escapar(valor) {
+      return String(valor ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function mostrarMensagem(texto, tipo) {
+      elementoMensagem.textContent = texto;
+      elementoMensagem.className =
+        `mensagem ${tipo}`;
+
+      window.setTimeout(() => {
+        elementoMensagem.className =
+          "mensagem";
+      }, 4000);
+    }
+
+    async function carregarVeiculos() {
+      const resposta = await fetch(
+        "/api/veiculos"
+      );
+
+      const resultado = await resposta.json();
+
+      if (!resposta.ok) {
+        throw new Error(
+          resultado.erro ||
+          "Não foi possível carregar os veículos."
+        );
+      }
+
+      const veiculos = resultado.veiculos || [];
+
+      if (!veiculos.length) {
+        listaVeiculos.innerHTML = `
+          <tr>
+            <td colspan="3" class="vazio">
+              Nenhum veículo cadastrado.
+            </td>
+          </tr>
+        `;
+
+        return;
+      }
+
+      listaVeiculos.innerHTML = veiculos
+        .map(
+          (veiculo) => `
+            <tr>
+              <td>${escapar(veiculo.placa)}</td>
+              <td>
+                ${escapar(veiculo.descricao || "-")}
+              </td>
+              <td>
+                ${veiculo.ativo ? "Ativo" : "Inativo"}
+              </td>
+            </tr>
+          `
+        )
+        .join("");
+    }
+
+    function formatarData(dataIso) {
+      if (!dataIso) {
+        return "Não informado";
+      }
+
+      return dataIso
+        .split("-")
+        .reverse()
+        .join("/");
+    }
+
+    function descreverFormacaoNoSeletor(formacao) {
+      const cliente =
+        formacao.obras?.length > 1
+          ? `${formacao.obras.length} obras · ${formacao.equipeNome}`
+          : formacao.contratante ||
+            formacao.equipeNome ||
+            "Cliente não informado";
+
+      const inicio = formatarData(
+        formacao.dataInicio
+      );
+
+      const fim = formatarData(
+        formacao.dataFim ||
+        formacao.dataFimPrevista
+      );
+
+      return [
+        `#${formacao.id}`,
+        ...(formacao.obras?.some(obra => obra.equipeExtra) ? ['EQUIPE EXTRA'] : []),
+        formacao.veiculoPlaca || "Sem placa",
+        cliente,
+        `${inicio} a ${fim}`,
+        `Líder: ${formacao.liderNome || "Não informado"}`,
+      ].join(" — ");
+    }
+
+    function limparFormularioEquipe() {
+      campoData.value = "";
+      campoEntrada1.value = "";
+      campoSaida1.value = "";
+      campoEntrada2.value = "";
+      campoSaida2.value = "";
+      campoObservacao.value = "";
+      campoConferido.checked = false;
+      document.querySelector("#excecao-periodo").checked=false;document.querySelector("#motivo-excecao").value="";
+
+      resultadoAnalise.className =
+        "resultado-analise";
+
+      botaoConfirmarJornada.style.display =
+        "none";
+    }
+
+    function textoOrigem(origem) {
+      const nomes = {
+        PRIMEIRO_MOVIMENTO_GPS:
+          "primeiro movimento do veículo",
+
+        HORARIO_FIXO_EMPRESA:
+          "horário fixo da empresa",
+
+        PARADA_PROVAVEL_INTERVALO:
+          "parada provável para intervalo",
+
+        RETOMADA_MOVIMENTO_GPS:
+          "retomada do movimento",
+
+        PRIMEIRA_CHEGADA_PERNOITE_MAIS_MARGEM:
+          "chegada ao provável pernoite + margem",
+
+        CHEGADA_EMPRESA_MAIS_MARGEM:
+          "chegada à empresa + margem",
+      };
+
+      return nomes[origem] ?? origem ?? "não identificada";
+    }
+
+    function exibirResultadoAnalise(analise) {
+      resultadoAnalise.className =
+        "resultado-analise visivel";
+
+      tituloAnalise.textContent =
+        `${analise.tipoJornada} — confiança ${analise.confianca}%`;
+
+      seloAnalise.textContent =
+        analise.status === "CONFIAVEL"
+          ? "Confiável"
+          : "Revisar";
+
+      seloAnalise.className =
+        analise.status === "CONFIAVEL"
+          ? "selo selo-confiavel"
+          : "selo selo-revisar";
+
+      resumoAnalise.textContent =
+        `Horários sugeridos: ${analise.entrada1 ?? "-"} / ` +
+        `${analise.saida1 ?? "-"} / ` +
+        `${analise.entrada2 ?? "-"} / ` +
+        `${analise.saida2 ?? "-"}.`;
+
+      motivoAnalise.textContent =
+        analise.motivo;
+
+      origensAnalise.textContent =
+        `Origens: entrada — ${textoOrigem(analise.origemEntrada1)}; ` +
+        `intervalo — ${textoOrigem(analise.origemSaida1)}; ` +
+        `retorno — ${textoOrigem(analise.origemEntrada2)}; ` +
+        `encerramento — ${textoOrigem(analise.origemSaida2)}.`;
+    }
+
+    function formacaoSelecionada() {
+      return formacoesCarregadas.find(
+        (formacao) =>
+          formacao.id ===
+          Number(campoFormacao.value)
+      );
+    }
+
+    function preencherPeriodoDaFormacao() {
+      const formacao =
+        formacaoSelecionada();
+
+      if (!formacao) {
+        periodoInicio.value = "";
+        periodoFim.value = "";
+        return;
+      }
+
+      const inicio = todasEscalacoes ? formacao.dataInicio :
+        [formacao.dataInicio, escalacoesInicio.value].sort().at(-1);
+      const fim = todasEscalacoes ? (formacao.dataFim || formacao.dataFimPrevista) :
+        [formacao.dataFim || formacao.dataFimPrevista || escalacoesFim.value, escalacoesFim.value].sort()[0];
+      const ontem = new Date(`${dataBrasil()}T12:00:00Z`);
+      ontem.setUTCDate(ontem.getUTCDate() - 1);
+      periodoInicio.value = inicio || "";
+      periodoFim.value = [fim || "", ontem.toISOString().slice(0, 10)].sort()[0];
+      resultadoPeriodo.className = "resultado-analise";
+      resultadoPeriodo.innerHTML = "";
+    }
+
+    function ajusteDoFuncionario() {
+      return ajustesCarregados.find(
+        (ajuste) =>
+          ajuste.funcionarioId ===
+          Number(
+            campoFuncionarioAjuste.value
+          )
+      );
+    }
+
+    function preencherFormularioAjuste() {
+      if (!jornadaSelecionada) {
+        return;
+      }
+
+      const ajuste =
+        ajusteDoFuncionario();
+
+      ajusteEntrada1.value =
+        ajuste?.entrada1 ??
+        jornadaSelecionada.entrada1 ??
+        "";
+
+      ajusteSaida1.value =
+        ajuste?.saida1 ??
+        jornadaSelecionada.saida1 ??
+        "";
+
+      ajusteEntrada2.value =
+        ajuste?.entrada2 ??
+        jornadaSelecionada.entrada2 ??
+        "";
+
+      ajusteSaida2.value =
+        ajuste?.saida2 ??
+        jornadaSelecionada.saida2 ??
+        "";
+
+      ajusteObservacao.value =
+        ajuste?.observacao ?? "";
+
+      ajusteConferido.checked =
+        ajuste
+          ? Boolean(ajuste.conferido)
+          : true;
+
+      botaoRemoverAjuste.style.display =
+        ajuste ? "inline-block" : "none";
+    }
+
+    function preencherIntegrantes() {
+      const formacao =
+        formacaoSelecionada();
+
+      if (!formacao) {
+        campoFuncionarioAjuste.innerHTML =
+          "";
+        return;
+      }
+
+      campoFuncionarioAjuste.innerHTML =
+        formacao.integrantes
+          .map(
+            (integrante) => `
+              <option value="${integrante.id}">
+                ${escapar(integrante.nome)}
+              </option>
+            `
+          )
+          .join("");
+
+      preencherFormularioAjuste();
+    }
+
+    function dataBrasil() {
+      const partes = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit",
+      }).formatToParts(new Date());
+      const parte = (tipo) => partes.find((item) => item.type === tipo).value;
+      return `${parte("year")}-${parte("month")}-${parte("day")}`;
+    }
+
+    function definirMesEscalacoes(mes) {
+      const [ano, numero] = mes.split("-").map(Number);
+      mesEscalacoes.value = mes;
+      escalacoesInicio.value = `${mes}-01`;
+      escalacoesFim.value = new Date(Date.UTC(ano, numero, 0, 12)).toISOString().slice(0, 10);
+      todasEscalacoes = false;
+    }
+
+    function normalizarPesquisa(valor) {
+      return String(valor ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function correspondePesquisa(formacao, termo) {
+      if (/^#?\d+$/.test(termo)) return String(formacao.id) === termo.replace(/^#/, "");
+      const conteudo = [formacao.id, formacao.equipeNome, formacao.liderNome,
+        formacao.veiculoPlaca, formacao.servico, formacao.contratante,
+        ...(formacao.integrantes || []).map((item) => item.nome),
+        ...(formacao.veiculos || []).map((item) => item.placa),
+        ...(formacao.obras || []).flatMap((obra) => [obra.servico, obra.contratante, obra.localizacaoNome, obra.observacoes]),
+      ].join(" ");
+      return normalizarPesquisa(conteudo).includes(normalizarPesquisa(termo).replace(/^#/, ""));
+    }
+
+    async function renderizarSeletorFormacoes(recarregar = true) {
+      const anterior = campoFormacao.value;
+      const lista = formacoesCarregadas.filter((item) => correspondePesquisa(item, pesquisaEscalacao.value.trim()));
+      resumoEscalacoes.textContent = `${lista.length} escalação(ões) ${todasEscalacoes ? "em todo o histórico" : "no período selecionado"}.`;
+      campoFormacao.innerHTML = lista.length ? lista.map((formacao) => `
+        <option value="${formacao.id}">${escapar(descreverFormacaoNoSeletor(formacao))}</option>
+      `).join("") : '<option value="">Nenhuma escalação encontrada</option>';
+      if (lista.some((item) => String(item.id) === anterior)) campoFormacao.value = anterior;
+      if (!recarregar && campoFormacao.value === anterior) return;
+      limparFormularioEquipe();
+      filtroDataInicio.value = "";
+      filtroDataFim.value = "";
+      preencherPeriodoDaFormacao();
+      await carregarJornadas();
+    }
+
+    async function carregarFormacoes() {
+      const carga = ++cargaEscalacoes;
+      const inicio = escalacoesInicio.value;
+      const fim = escalacoesFim.value;
+      if (!todasEscalacoes && (!inicio || !fim || inicio > fim)) {
+        throw new Error("Informe um período válido para buscar as escalações.");
+      }
+      const url = todasEscalacoes ? "/api/formacoes" : `/api/formacoes/periodo/${inicio}/${fim}`;
+      const resposta = await fetch(url);
+      const dados = await resposta.json();
+      if (carga !== cargaEscalacoes) return;
+      if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar as escalações.");
+      formacoesCarregadas = (dados.formacoes || []).filter((formacao) =>
+        formacao.situacaoExecucao !== "CANCELADA" &&
+        ["LIBERADA", "APROVADA"].includes(formacao.statusAprovacao)
+      );
+      await renderizarSeletorFormacoes();
+    }
+
+    function buscarEscalacoes() {
+      return carregarFormacoes().catch((erro) => mostrarMensagem(erro.message, "erro"));
+    }
+
+    filtroEscalacoes.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      todasEscalacoes = false;
+      buscarEscalacoes();
+    });
+    mesEscalacoes.addEventListener("change", () => {
+      if (!mesEscalacoes.value) return;
+      definirMesEscalacoes(mesEscalacoes.value);
+      buscarEscalacoes();
+    });
+    for (const campo of [escalacoesInicio, escalacoesFim]) {
+      campo.addEventListener("input", () => { mesEscalacoes.value = ""; });
+    }
+    document.querySelector("#mes-anterior").addEventListener("click", () => {
+      const mes = mesEscalacoes.value || escalacoesInicio.value.slice(0, 7) || dataBrasil().slice(0, 7);
+      const data = new Date(`${mes}-01T12:00:00Z`);
+      data.setUTCMonth(data.getUTCMonth() - 1);
+      definirMesEscalacoes(data.toISOString().slice(0, 7));
+      buscarEscalacoes();
+    });
+    document.querySelector("#mes-atual").addEventListener("click", () => {
+      definirMesEscalacoes(dataBrasil().slice(0, 7));
+      buscarEscalacoes();
+    });
+    document.querySelector("#todas-escalacoes").addEventListener("click", () => {
+      todasEscalacoes = true;
+      buscarEscalacoes();
+    });
+    pesquisaEscalacao.addEventListener("input", () => {
+      renderizarSeletorFormacoes(false).catch((erro) => mostrarMensagem(erro.message, "erro"));
+    });
+
+    async function carregarJornadas() {
+      const carga = ++cargaJornadas;
+      const formacaoId =
+        campoFormacao.value;
+
+      jornadaSelecionada = null;
+      ajustesCarregados = [];
+      cardAjuste.style.display = "none";
+
+      if (!formacaoId) {
+        jornadasCarregadas = [];
+        renderizarJornadas([]);
+        return;
+      }
+
+      const resposta = await fetch(
+        `/api/formacoes/${formacaoId}/rastreador`
+      );
+
+      const dados =
+        await resposta.json();
+
+      if (carga !== cargaJornadas || campoFormacao.value !== formacaoId) return;
+      if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar as jornadas.");
+      jornadasCarregadas = dados.jornadas || [];
+
+      const lista =
+        document.querySelector(
+          "#lista-jornadas"
+        );
+
+      renderizarJornadas(
+        jornadasCarregadas
+      );
+    }
+
+    function renderizarJornadas(jornadas) {
+      const lista =
+        document.querySelector(
+          "#lista-jornadas"
+        );
+
+      if (!jornadas.length) {
+        lista.innerHTML = `
+          <tr>
+            <td colspan="7" class="vazio">
+              Nenhuma análise encontrada.
+            </td>
+          </tr>
+        `;
+
+        return;
+      }
+
+      lista.innerHTML =
+        jornadas
+          .map(
+            (jornada) => `
+              <tr data-id="${jornada.id}">
+                <td>
+                  ${formatarData(jornada.data)}
+                </td>
+
+                <td>
+                  ${jornada.entrada1 ?? "-"}
+                </td>
+
+                <td>
+                  ${jornada.saida1 ?? "-"}
+                </td>
+
+                <td>
+                  ${jornada.entrada2 ?? "-"}
+                </td>
+
+                <td>
+                  ${jornada.saida2 ?? "-"}
+                </td>
+
+                <td
+                  class="${
+                    jornada.conferido
+                      ? "status-conferido"
+                      : "status-pendente"
+                  }"
+                >
+                  ${
+                    jornada.conferido
+                      ? "Conferido"
+                      : "Pendente"
+                  }
+                </td>
+
+                <td>
+                  ${escapar(
+                    jornada.observacao ?? "-"
+                  )}
+                </td>
+              </tr>
+            `
+          )
+          .join("");
+    }
+
+    async function carregarAjustes() {
+      if (!jornadaSelecionada) {
+        return;
+      }
+
+      const resposta = await fetch(
+        `/api/rastreador/${jornadaSelecionada.id}/ajustes`
+      );
+
+      const dados =
+        await resposta.json();
+
+      ajustesCarregados =
+        dados.ajustes;
+
+      const lista =
+        document.querySelector(
+          "#lista-ajustes"
+        );
+
+      if (!ajustesCarregados.length) {
+        lista.innerHTML = `
+          <tr>
+            <td colspan="6" class="vazio">
+              Nenhum ajuste individual.
+            </td>
+          </tr>
+        `;
+      } else {
+        lista.innerHTML =
+          ajustesCarregados
+            .map(
+              (ajuste) => `
+                <tr>
+                  <td class="status-ajuste">
+                    ${escapar(
+                      ajuste.funcionarioNome
+                    )}
+                  </td>
+
+                  <td>
+                    ${ajuste.entrada1 ?? "-"}
+                  </td>
+
+                  <td>
+                    ${ajuste.saida1 ?? "-"}
+                  </td>
+
+                  <td>
+                    ${ajuste.entrada2 ?? "-"}
+                  </td>
+
+                  <td>
+                    ${ajuste.saida2 ?? "-"}
+                  </td>
+
+                  <td>
+                    ${escapar(
+                      ajuste.observacao ?? "-"
+                    )}
+                  </td>
+                </tr>
+              `
+            )
+            .join("");
+      }
+
+      preencherFormularioAjuste();
+    }
+
+    async function selecionarJornada(
+      jornada
+    ) {
+      jornadaSelecionada = jornada;
+
+      campoData.value =
+        jornada.data;
+
+      campoEntrada1.value =
+        jornada.entrada1 ?? "";
+
+      campoSaida1.value =
+        jornada.saida1 ?? "";
+
+      campoEntrada2.value =
+        jornada.entrada2 ?? "";
+
+      campoSaida2.value =
+        jornada.saida2 ?? "";
+
+      campoObservacao.value =
+        jornada.observacao ?? "";
+
+      campoConferido.checked =
+        Boolean(jornada.conferido);
+      document.querySelector("#excecao-periodo").checked=Boolean(jornada.excecaoPeriodo);document.querySelector("#motivo-excecao").value=jornada.motivoExcecao||"";
+
+      botaoConfirmarJornada.style.display =
+        jornada.conferido
+          ? "none"
+          : "inline-block";
+
+      resultadoAnalise.className =
+        "resultado-analise";
+
+      document
+        .querySelectorAll(
+          "#lista-jornadas tr"
+        )
+        .forEach((linha) => {
+          linha.classList.toggle(
+            "selecionada",
+            Number(linha.dataset.id) ===
+              jornada.id
+          );
+        });
+
+      const formacao =
+        formacaoSelecionada();
+
+      descricaoJornada.textContent =
+        `${formatarData(jornada.data)} — ` +
+        `${formacao?.equipeNome ?? ""} — ` +
+        `${formacao?.veiculoPlaca ?? ""}`;
+
+      preencherIntegrantes();
+
+      cardAjuste.style.display =
+        "block";
+
+      await carregarAjustes();
+
+      cardAjuste.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+          });
+    }
+
+    function filtrarHistorico() {
+      const inicio = filtroDataInicio.value;
+      const fim = filtroDataFim.value;
+
+      if (inicio && fim && inicio > fim) {
+        mostrarMensagem(
+          "A data inicial do filtro não pode ser posterior à data final.",
+          "erro"
+        );
+
+        return;
+      }
+
+      const jornadasFiltradas =
+        jornadasCarregadas.filter(
+          (jornada) =>
+            (!inicio || jornada.data >= inicio) &&
+            (!fim || jornada.data <= fim)
+        );
+
+      renderizarJornadas(
+        jornadasFiltradas
+      );
+    }
+
+    campoFormacao.addEventListener(
+      "change",
+      async () => {
+        limparFormularioEquipe();
+        preencherPeriodoDaFormacao();
+        await carregarJornadas();
+      }
+    );
+
+    formularioFiltroHistorico.addEventListener(
+      "submit",
+      (evento) => {
+        evento.preventDefault();
+        filtrarHistorico();
+      }
+    );
+
+    botaoLimparFiltroHistorico.addEventListener(
+      "click",
+      () => {
+        filtroDataInicio.value = "";
+        filtroDataFim.value = "";
+
+        renderizarJornadas(
+          jornadasCarregadas
+        );
+      }
+    );
+
+    campoFuncionarioAjuste.addEventListener(
+      "change",
+      preencherFormularioAjuste
+    );
+
+    document
+      .querySelector("#lista-jornadas")
+      .addEventListener(
+        "click",
+        async (evento) => {
+          const linha =
+            evento.target.closest("tr");
+
+          if (!linha?.dataset.id) {
+            return;
+          }
+
+          const jornada =
+            jornadasCarregadas.find(
+              (item) =>
+                item.id ===
+                Number(linha.dataset.id)
+            );
+
+          if (!jornada) {
+            return;
+          }
+
+          await selecionarJornada(jornada);
+        }
+      );
+
+    formularioImportacaoKhronos.addEventListener(
+  "submit",
+  async (evento) => {
+    evento.preventDefault();
+
+    const arquivos =
+      Array.from(
+        campoArquivosKhronos.files
+      );
+
+    if (!arquivos.length) {
+      mostrarMensagem(
+        "Selecione pelo menos um arquivo.",
+        "erro"
+      );
+
+      return;
+    }
+
+    const textoOriginal =
+      botaoImportarKhronos.textContent;
+
+    botaoImportarKhronos.disabled =
+      true;
+
+    botaoImportarKhronos.textContent =
+      "Importando...";
+
+    resultadoImportacaoKhronos.style.display =
+      "block";
+
+    resultadoImportacaoKhronos.textContent =
+      "Lendo os arquivos do Khronos...";
+
+    let quantidadeRecebida = 0;
+    let quantidadeInserida = 0;
+    let quantidadeAtualizada = 0;
+    let quantidadeIgnorada = 0;
+
+    const placas =
+      new Set();
+
+    const erros = [];
+
+    try {
+      for (const arquivo of arquivos) {
+        try {
+          const texto =
+            await arquivo.text();
+
+          const conteudo =
+            JSON.parse(texto);
+
+          const resposta =
+            await fetch(
+              "/api/integracoes/khronos/eventos/importar",
+              {
+                method: "POST",
+
+                headers: {
+                  "Content-Type":
+                    "application/json",
+                },
+
+                body:
+                  JSON.stringify(
+                    conteudo
+                  ),
+              }
+            );
+
+          const dados =
+            await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(
+              dados.erro ||
+              "Não foi possível importar o arquivo."
+            );
+          }
+
+          quantidadeRecebida +=
+            dados.resultado
+              .quantidadeRecebida;
+
+          quantidadeInserida +=
+            dados.resultado
+              .quantidadeInserida;
+
+          quantidadeAtualizada +=
+            dados.resultado
+              .quantidadeAtualizada;
+
+          quantidadeIgnorada +=
+            dados.resultado
+              .quantidadeIgnorada;
+
+          for (
+            const placa of
+            dados.resultado.placas
+          ) {
+            placas.add(placa);
+          }
+        } catch (error) {
+          erros.push(
+            `${arquivo.name}: ${
+              error.message ||
+              "arquivo inválido"
+            }`
+          );
+        }
+      }
+
+      resultadoImportacaoKhronos.textContent =
+        `Importação concluída.\n` +
+        `Arquivos: ${arquivos.length}\n` +
+        `Eventos recebidos: ${quantidadeRecebida}\n` +
+        `Inseridos: ${quantidadeInserida}\n` +
+        `Atualizados: ${quantidadeAtualizada}\n` +
+        `Ignorados: ${quantidadeIgnorada}\n` +
+        `Placas: ${
+          Array.from(placas).join(", ") ||
+          "-"
+        }` +
+        (
+          erros.length
+            ? `\n\nErros:\n${erros.join("\n")}`
+            : ""
+        );
+
+      resultadoImportacaoKhronos.style.whiteSpace =
+        "pre-line";
+
+      if (erros.length) {
+        resultadoImportacaoKhronos.style.borderLeftColor =
+          "#dc2626";
+
+        resultadoImportacaoKhronos.style.background =
+          "#fef2f2";
+
+        resultadoImportacaoKhronos.style.color =
+          "#991b1b";
+      } else {
+        resultadoImportacaoKhronos.style.borderLeftColor =
+          "#16a34a";
+
+        resultadoImportacaoKhronos.style.background =
+          "#f0fdf4";
+
+        resultadoImportacaoKhronos.style.color =
+          "#166534";
+
+        campoArquivosKhronos.value =
+          "";
+      }
+    } finally {
+      botaoImportarKhronos.disabled =
+        false;
+
+      botaoImportarKhronos.textContent =
+        textoOriginal;
+    }
+  }
+);
+
+    botaoAnalisarKhronos.addEventListener(
+      "click",
+      async () => {
+        const formacaoId =
+          campoFormacao.value;
+
+        const data =
+          campoData.value;
+
+        if (!formacaoId) {
+          mostrarMensagem(
+            "Selecione uma formação.",
+            "erro"
+          );
+
+          return;
+        }
+
+        if (!data) {
+          mostrarMensagem(
+            "Informe a data da análise.",
+            "erro"
+          );
+
+          return;
+        }
+
+        const textoOriginal =
+          botaoAnalisarKhronos.textContent;
+
+        botaoAnalisarKhronos.disabled =
+          true;
+
+        botaoAnalisarKhronos.textContent =
+          "Analisando...";
+
+        try {
+          const resposta = await fetch(
+            `/api/rastreador/analise/${formacaoId}/${data}`
+          );
+
+          const dados =
+            await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(
+              dados.erro ||
+              "Não foi possível analisar a jornada."
+            );
+          }
+
+          const analise =
+            dados.resultado;
+
+          campoEntrada1.value =
+            analise.entrada1 ?? "";
+
+          campoSaida1.value =
+            analise.saida1 ?? "";
+
+          campoEntrada2.value =
+            analise.entrada2 ?? "";
+
+          campoSaida2.value =
+            analise.saida2 ?? "";
+
+          campoObservacao.value = [
+            "Sugestão automática gerada pelo Khronos.",
+            `Tipo de jornada: ${analise.tipoJornada}.`,
+            `Status da análise: ${analise.status}.`,
+            `Confiança: ${analise.confianca}%.`,
+            analise.motivo,
+          ].join(" ");
+
+          campoConferido.checked =
+            false;
+
+          exibirResultadoAnalise(
+            analise
+          );
+
+          mostrarMensagem(
+            "Análise concluída. Confira os horários antes de salvar.",
+            "sucesso"
+          );
+        } catch (error) {
+          mostrarMensagem(
+            error.message ||
+            "Não foi possível analisar a jornada.",
+            "erro"
+          );
+        } finally {
+          botaoAnalisarKhronos.disabled =
+            false;
+
+          botaoAnalisarKhronos.textContent =
+            textoOriginal;
+        }
+      }
+    );
+
+    botaoConfirmarJornada.addEventListener(
+      "click",
+      async () => {
+        if (!jornadaSelecionada) {
+          mostrarMensagem(
+            "Selecione uma jornada pendente.",
+            "erro"
+          );
+
+          return;
+        }
+
+        const confirmou = window.confirm(
+          "Confirmar os horários desta jornada? Depois disso, a automação não poderá sobrescrevê-los."
+        );
+
+        if (!confirmou) {
+          return;
+        }
+
+        botaoConfirmarJornada.disabled =
+          true;
+
+        try {
+          const resposta = await fetch(
+            `/api/rastreador/jornadas/${jornadaSelecionada.id}/confirmar`,
+            {
+              method: "PUT",
+            }
+          );
+
+          const dados =
+            await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(
+              dados.erro ||
+              "Não foi possível confirmar a jornada."
+            );
+          }
+
+          mostrarMensagem(
+            dados.mensagem,
+            "sucesso"
+          );
+
+          campoConferido.checked =
+            true;
+
+          botaoConfirmarJornada.style.display =
+            "none";
+
+          await carregarJornadas();
+        } catch (error) {
+          mostrarMensagem(
+            error.message ||
+            "Não foi possível confirmar a jornada.",
+            "erro"
+          );
+        } finally {
+          botaoConfirmarJornada.disabled =
+            false;
+        }
+      }
+    );
+
+    formulario.addEventListener(
+      "submit",
+      async (evento) => {
+        evento.preventDefault();
+
+        const formacaoId =
+          campoFormacao.value;
+
+        if (!formacaoId) {
+          mostrarMensagem(
+            "Selecione uma formação.",
+            "erro"
+          );
+
+          return;
+        }
+
+        const resposta = await fetch(
+          `/api/formacoes/${formacaoId}/rastreador`,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+
+            body: JSON.stringify({
+              data: campoData.value,
+              entrada1:
+                campoEntrada1.value,
+              saida1:
+                campoSaida1.value,
+              entrada2:
+                campoEntrada2.value,
+              saida2:
+                campoSaida2.value,
+              observacao:
+                campoObservacao.value,
+              conferido:
+                campoConferido.checked,
+              excecaoPeriodo:document.querySelector("#excecao-periodo").checked,
+              motivoExcecao:document.querySelector("#motivo-excecao").value,
+            }),
+          }
+        );
+
+        const resultado =
+          await resposta.json();
+
+        if (!resposta.ok) {
+          if(resultado.campos)exibirErrosJornada(resultado.campos,typeof evento!=="undefined"?eventualPrefixoJornada(evento):"");
+          mostrarMensagem(
+            resultado.erro,
+            "erro"
+          );
+
+          return;
+        }
+
+        mostrarMensagem(
+          resultado.mensagem,
+          "sucesso"
+        );
+
+        limparFormularioEquipe();
+        await carregarJornadas();
+      }
+    );
+
+    formularioAjuste.addEventListener(
+      "submit",
+      async (evento) => {
+        evento.preventDefault();
+
+        if (!jornadaSelecionada) {
+          mostrarMensagem(
+            "Selecione uma jornada.",
+            "erro"
+          );
+
+          return;
+        }
+
+        const funcionarioId = Number(
+          campoFuncionarioAjuste.value
+        );
+
+        if (!funcionarioId) {
+          mostrarMensagem(
+            "Selecione um funcionário.",
+            "erro"
+          );
+
+          return;
+        }
+
+        const resposta = await fetch(
+          `/api/rastreador/${jornadaSelecionada.id}/ajustes`,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+
+            body: JSON.stringify({
+              funcionarioId,
+              entrada1:
+                ajusteEntrada1.value,
+              saida1:
+                ajusteSaida1.value,
+              entrada2:
+                ajusteEntrada2.value,
+              saida2:
+                ajusteSaida2.value,
+              observacao:
+                ajusteObservacao.value,
+              conferido:
+                ajusteConferido.checked,
+            }),
+          }
+        );
+
+        const resultado =
+          await resposta.json();
+
+        if (!resposta.ok) {
+          if(resultado.campos)exibirErrosJornada(resultado.campos,typeof evento!=="undefined"?eventualPrefixoJornada(evento):"");
+          mostrarMensagem(
+            resultado.erro,
+            "erro"
+          );
+
+          return;
+        }
+
+        mostrarMensagem(
+          resultado.mensagem,
+          "sucesso"
+        );
+
+        await carregarAjustes();
+      }
+    );
+
+    botaoRemoverAjuste.addEventListener(
+      "click",
+      async () => {
+        if (!jornadaSelecionada) {
+          return;
+        }
+
+        const funcionarioId = Number(
+          campoFuncionarioAjuste.value
+        );
+
+        const ajuste =
+          ajusteDoFuncionario();
+
+        if (!ajuste) {
+          return;
+        }
+
+        const confirmou = window.confirm(
+          "Remover este ajuste e voltar aos horários padrão da equipe?"
+        );
+
+        if (!confirmou) {
+          return;
+        }
+
+        const resposta = await fetch(
+          `/api/rastreador/${jornadaSelecionada.id}/ajustes/${funcionarioId}`,
+          {
+            method: "DELETE",
+          }
+        );
+
+        const resultado =
+          await resposta.json();
+
+        if (!resposta.ok) {
+          if(resultado.campos)exibirErrosJornada(resultado.campos,typeof evento!=="undefined"?eventualPrefixoJornada(evento):"");
+          mostrarMensagem(
+            resultado.erro,
+            "erro"
+          );
+
+          return;
+        }
+
+        mostrarMensagem(
+          resultado.mensagem,
+          "sucesso"
+        );
+
+        await carregarAjustes();
+      }
+    );
+
+    formularioPeriodo.addEventListener(
+      "submit",
+      async (evento) => {
+        evento.preventDefault();
+
+        const formacaoId =
+          campoFormacao.value;
+
+        const inicio =
+          periodoInicio.value;
+
+        const fim =
+          periodoFim.value;
+
+        if (!formacaoId) {
+          mostrarMensagem(
+            "Selecione uma escalação.",
+            "erro"
+          );
+          return;
+        }
+
+        if (!inicio || !fim) {
+          mostrarMensagem(
+            "Informe as datas inicial e final.",
+            "erro"
+          );
+          return;
+        }
+
+        if (inicio > fim) {
+          mostrarMensagem(
+            "A data inicial não pode ser posterior à data final.",
+            "erro"
+          );
+          return;
+        }
+
+        const textoOriginal =
+          botaoAnalisarPeriodo.textContent;
+
+        botaoAnalisarPeriodo.disabled = true;
+        botaoAnalisarPeriodo.textContent =
+          "Sincronizando com o Khronos...";
+        resultadoPeriodo.className =
+          "resultado-analise visivel";
+
+        try {
+          const resposta = await fetch(
+            `/api/rastreador/periodo/${formacaoId}/${inicio}/${fim}/sincronizar-analisar`,
+            { method: "POST" }
+          );
+
+          const dados = await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(
+              dados.erro ||
+              "Não foi possível sincronizar e analisar o período."
+            );
+          }
+
+          const resumo = dados.resultado;
+
+          const diasComErro =
+            resumo.resultados.filter(
+              (item) => item.status === "ERRO"
+            );
+
+          resultadoPeriodo.innerHTML = `
+            <strong>Sincronização e análise concluídas</strong>
+            <p>
+              ${resumo.quantidadeEventos} evento(s) importado(s) do Khronos,
+              ${resumo.quantidadeSalvas} jornada(s) salva(s),
+              ${resumo.quantidadePreservadas} conferida(s) preservada(s) e
+              ${resumo.quantidadeErros} dia(s) com erro e
+              ${resumo.quantidadeIgnoradas} dia(s) ignorado(s) pelas regras do período.
+            </p>
+            ${
+              diasComErro.length
+                ? `<p>Dias não processados: ${diasComErro
+                    .map((item) => formatarData(item.data))
+                    .map((item) => escapar(item))
+                    .join(", ")}.</p>`
+                : ""
+            }
+          `;
+
+          const ignorados = resumo.resultados.filter((item) => item.status === "IGNORADA");
+          if (ignorados.length) {
+            resultadoPeriodo.innerHTML += `<details><summary>Ver dias ignorados</summary><ul>${ignorados.map((item) =>
+              `<li>${formatarData(item.data)}: ${escapar(item.motivo)}</li>`).join("")}</ul></details>`;
+          }
+
+          filtroDataInicio.value = inicio;
+          filtroDataFim.value = fim;
+
+          await carregarJornadas();
+          filtrarHistorico();
+
+          mostrarMensagem(
+            "Sincronização e análise do período concluídas.",
+            "sucesso"
+          );
+        } catch (erro) {
+          resultadoPeriodo.innerHTML = `
+            <strong>Não foi possível concluir o período</strong>
+            <p>${escapar(erro.message)}</p>
+          `;
+
+          mostrarMensagem(
+            erro.message ||
+            "Não foi possível sincronizar o período.",
+            "erro"
+          );
+        } finally {
+          botaoAnalisarPeriodo.disabled = false;
+          botaoAnalisarPeriodo.textContent =
+            textoOriginal;
+        }
+      }
+    );
+
+    formularioVeiculo.addEventListener(
+      "submit",
+      async (evento) => {
+        evento.preventDefault();
+
+        const formularioAtual =
+          evento.currentTarget;
+
+        const dados = new FormData(
+          formularioAtual
+        );
+
+        const resposta = await fetch(
+          "/api/veiculos",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+            body: JSON.stringify({
+              placa: dados.get("placa"),
+              descricao:
+                dados.get("descricao"),
+            }),
+          }
+        );
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+          mostrarMensagem(
+            resultado.erro ||
+            "Não foi possível cadastrar o veículo.",
+            "erro"
+          );
+
+          return;
+        }
+
+        formularioAtual.reset();
+
+        mostrarMensagem(
+          resultado.mensagem ||
+          "Veículo cadastrado com sucesso.",
+          "sucesso"
+        );
+
+        await carregarVeiculos();
+      }
+    );
+
+    definirMesEscalacoes(dataBrasil().slice(0, 7));
+    buscarEscalacoes();
+
+    carregarVeiculos().catch((erro) => {
+      mostrarMensagem(
+        erro.message,
+        "erro"
+      );
+    });
+  </script>
+
+  <script src="/assets/lj-core.js"></script>
+<script>
+fetch('/api/integracoes/khronos/cobertura').then(r=>r.json()).then(d=>{document.getElementById('cobertura-khronos').textContent=(d.erroColeta||'')+' Cobertura conhecida desde '+(d.inicio||'a primeira coleta')+': '+(d.completas||0)+' de '+(d.esperadas||0)+' unidades/datas coletadas; '+(d.diasARecuperar||0)+' dia(s) ainda a enfileirar. Último sucesso: '+(d.ultimoSucesso||'ainda não registrado')+'.';const lista=document.getElementById('falhas-cobertura');for(const f of d.faltantes||[]){const li=document.createElement('li');li.textContent=f.data.split('-').reverse().join('/')+' — unidade '+f.unidadeId+': '+f.status+' ('+f.tentativas+' tentativa(s))';lista.append(li);}}).catch(()=>document.getElementById('cobertura-khronos').textContent='Não foi possível consultar a cobertura; não presuma coleta completa.');
+</script></body>
+</html>

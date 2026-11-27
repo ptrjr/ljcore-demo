@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <title>Aprovações | LJ Core</title>
+
+  <style>
+    :root {
+      --azul: #173957;
+      --azul-2: #24567e;
+      --amarelo: #e7a900;
+      --verde: #16834a;
+      --vermelho: #c62828;
+      --fundo: #f3f6f9;
+      --texto: #172033;
+      --muted: #64748b;
+      --borda: #d7e0e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: Arial, sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--azul);
+      color: white;
+      box-shadow:
+        0 3px 12px rgb(15 23 42 / 18%);
+    }
+
+    .barra {
+      width: min(1160px, 100%);
+      margin: auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .marca h1 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .marca small {
+      color: #d2dfeb;
+    }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      white-space: nowrap;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+    }
+
+    main {
+      width: min(1160px, 100%);
+      margin: 22px auto 60px;
+      padding: 0 16px;
+    }
+
+    .card {
+      margin-bottom: 16px;
+      padding: 21px;
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+      background: white;
+      box-shadow:
+        0 4px 14px rgb(15 23 42 / 6%);
+    }
+
+    .card h2 {
+      margin: 0 0 7px;
+    }
+
+    .apoio {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .periodo {
+      display: grid;
+      grid-template-columns:
+        auto 1fr 1fr auto;
+      align-items: end;
+      gap: 11px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px #dbeafe;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--amarelo);
+      color: #172033;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(.95);
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .primario {
+      background: var(--azul);
+      color: white;
+    }
+
+    .sucesso {
+      background: var(--verde);
+      color: white;
+    }
+
+    .perigo {
+      background: var(--vermelho);
+      color: white;
+    }
+
+    .secundario {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .pequeno {
+      min-height: 36px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+
+    .resumos {
+      display: grid;
+      grid-template-columns:
+        repeat(4, 1fr);
+      gap: 11px;
+      margin-top: 17px;
+    }
+
+    .resumo {
+      padding: 14px;
+      border: 1px solid var(--borda);
+      border-radius: 11px;
+      background: #f8fafc;
+    }
+
+    .resumo span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .resumo strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 23px;
+    }
+
+    .abas {
+      display: flex;
+      gap: 8px;
+      margin: 18px 0;
+      overflow-x: auto;
+    }
+
+    .aba {
+      flex: 0 0 auto;
+      border: 1px solid var(--borda);
+      border-radius: 999px;
+      background: white;
+      color: #334155;
+    }
+
+    .aba.ativa {
+      background: var(--azul);
+      color: white;
+      border-color: var(--azul);
+    }
+
+    .painel[hidden] {
+      display: none;
+    }
+
+    .cabecalho-painel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .cabecalho-painel h2 {
+      margin-bottom: 4px;
+    }
+
+    .lista {
+      display: grid;
+      gap: 13px;
+    }
+
+    .vazio {
+      padding: 34px 18px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .escala {
+      padding: 18px;
+      border: 1px solid var(--borda);
+      border-left:
+        5px solid var(--amarelo);
+      border-radius: 12px;
+      background: white;
+    }
+
+    .escala.aprovada {
+      border-left-color: var(--verde);
+    }
+
+    .escala.rejeitada {
+      border-left-color: var(--vermelho);
+    }
+
+    .topo {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topo h3 {
+      margin: 0 0 5px;
+      font-size: 19px;
+    }
+
+    .topo p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tag {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tag-amarela {
+      color: #92400e;
+      background: #fef3c7;
+    }
+
+    .tag-verde {
+      color: #166534;
+      background: #dcfce7;
+    }
+
+    .tag-vermelha {
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .detalhes {
+      display: grid;
+      grid-template-columns:
+        repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .detalhe {
+      padding: 10px;
+      border-radius: 9px;
+      background: #f8fafc;
+    }
+
+    .detalhe.largo {
+      grid-column: 1 / -1;
+    }
+
+    .detalhe span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .detalhe strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .mapa {
+      color: #1d4ed8;
+      text-decoration: none;
+    }
+
+    .acoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .mensagem {
+      display: none;
+      position: sticky;
+      top: 76px;
+      z-index: 15;
+      margin: 12px 0;
+      padding: 13px 15px;
+      border-radius: 9px;
+      box-shadow:
+        0 4px 15px rgb(15 23 42 / 12%);
+    }
+
+    .mensagem.sucesso-msg {
+      display: block;
+      color: #166534;
+      background: #dcfce7;
+    }
+
+    .mensagem.erro-msg {
+      display: block;
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .resumo-texto {
+      width: 100%;
+      min-height: 260px;
+      padding: 14px;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      background: #f8fafc;
+      white-space: pre-wrap;
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 760px) {
+      .barra {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 13px 16px;
+      }
+
+      nav {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 3px;
+      }
+
+      main {
+        margin-top: 14px;
+        padding: 0 10px;
+      }
+
+      .card {
+        padding: 17px;
+        border-radius: 12px;
+      }
+
+      .periodo {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .periodo button {
+        width: 100%;
+      }
+
+      .resumos {
+        grid-template-columns:
+          repeat(2, 1fr);
+      }
+
+      .detalhes {
+        grid-template-columns:
+          repeat(2, 1fr);
+      }
+
+      .cabecalho-painel,
+      .topo {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .mensagem {
+        top: 120px;
+      }
+    }
+
+    @media (max-width: 470px) {
+      .marca small {
+        display: none;
+      }
+
+      .periodo,
+      .detalhes {
+        grid-template-columns: 1fr;
+      }
+
+      .acoes button {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      header,
+      .periodo-card,
+      .abas,
+      .mensagem,
+      .nao-imprimir,
+      #painel-aprovacao {
+        display: none !important;
+      }
+
+      body {
+        background: white;
+      }
+
+      main {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      .card {
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      #painel-comunicacao {
+        display: block !important;
+      }
+
+      .escala {
+        break-inside: avoid;
+      }
+    }
+  </style>
+
+  <link rel="stylesheet" href="/assets/lj-core.css">
+  <link rel="stylesheet" href="/assets/lj-core-aprovacoes.css">
+
+  </head>
+
+<body class="lj-pagina-aprovacoes">
+  <div class="lj-app">
+    <aside class="lj-sidebar" aria-label="Menu principal">
+      <a class="lj-marca" href="/" aria-label="Página inicial do LJ CORE">
+        <img src="/assets/lj-core-logo.png" alt="LJ CORE — Gestão Integrada">
+      </a>
+
+      <nav class="lj-menu">
+        <a href="/"><span class="lj-menu-sigla">IN</span><span>Início</span></a>
+        <a href="/rh.html"><span class="lj-menu-sigla">RH</span><span>Recursos Humanos</span></a>
+        <a href="/equipes.html"><span class="lj-menu-sigla">OP</span><span>Operacional</span></a>
+        <a class="ativo" href="/aprovacoes.html"><span class="lj-menu-sigla">AP</span><span>Aprovações</span></a>
+        <a href="/rastreador.html"><span class="lj-menu-sigla">RT</span><span>Rastreador</span></a>
+        <a href="/relatorio-mensal.html"><span class="lj-menu-sigla">RL</span><span>Relatórios</span></a>
+        <a href="/configuracoes.html"><span class="lj-menu-sigla">CF</span><span>Configurações</span></a>
+      </nav>
+
+      <div class="lj-sidebar-rodape">
+        <strong>LJ Core</strong><br>
+        LJ Core<br><br>
+        Soluções hoje.<br>
+        Um ambiente melhor amanhã.
+      </div>
+    </aside>
+
+    <div class="lj-overlay" data-fechar-menu></div>
+
+    <div class="lj-conteudo">
+      <header class="lj-topo">
+        <div class="lj-topo-esquerda">
+          <button class="lj-botao-menu" type="button" data-abrir-menu aria-label="Abrir menu" aria-expanded="false">☰</button>
+
+          <div class="lj-contexto">
+            <small>Área atual</small>
+          </div>
+        </div>
+      </header>
+
+  <main>
+    <section class="card periodo-card">
+      <h2>Semana analisada</h2>
+
+      <p class="apoio">
+        As escalações do Operacional são salvas sem aprovação.
+        Este módulo permanece disponível para outros fluxos e para consultar aprovações anteriores.
+      </p>
+
+      <div
+        class="periodo"
+        style="margin-top:15px"
+      >
+        <button
+          id="semana-anterior"
+          class="secundario"
+          type="button"
+        >
+          ← Anterior
+        </button>
+
+        <div>
+          <label for="inicio">Início</label>
+
+          <input
+            id="inicio"
+            type="date"
+          >
+        </div>
+
+        <div>
+          <label for="fim">Fim</label>
+
+          <input
+            id="fim"
+            type="date"
+          >
+        </div>
+
+        <button
+          id="proxima-semana"
+          class="secundario"
+          type="button"
+        >
+          Próxima →
+        </button>
+      </div>
+
+      <div class="resumos">
+        <div class="resumo">
+          <span>Total</span>
+          <strong id="total">0</strong>
+        </div>
+
+        <div class="resumo">
+          <span>Aguardando</span>
+          <strong id="aguardando">0</strong>
+        </div>
+
+        <div class="resumo">
+          <span>Aprovadas</span>
+          <strong id="aprovadas">0</strong>
+        </div>
+
+        <div class="resumo">
+          <span>Ajustes solicitados</span>
+          <strong id="rejeitadas">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <div
+      id="mensagem"
+      class="mensagem"
+    ></div>
+
+    <div class="abas nao-imprimir">
+      <button
+        class="aba ativa"
+        type="button"
+        data-painel="aprovacao"
+      >
+        Aprovação do gestor
+      </button>
+
+      <button
+        class="aba"
+        type="button"
+        data-painel="comunicacao"
+      >
+        Comunicação das equipes
+      </button>
+    </div>
+
+    <section
+      id="painel-aprovacao"
+      class="painel"
+    >
+      <div class="card">
+        <div class="cabecalho-painel">
+          <div>
+            <h2>Para revisar</h2>
+
+            <p class="apoio">
+              O chefe aprova a programação ou solicita
+              as mudanças necessárias.
+            </p>
+          </div>
+
+          <button
+            id="aprovar-todas"
+            class="sucesso"
+            type="button"
+          >
+            Aprovar todas pendentes
+          </button>
+        </div>
+
+        <div
+          id="lista-aprovacao"
+          class="lista"
+        ></div>
+      </div>
+    </section>
+
+    <section
+      id="painel-comunicacao"
+      class="painel"
+      hidden
+    >
+      <div class="card">
+        <div class="cabecalho-painel">
+          <div>
+            <h2>Programação aprovada</h2>
+
+            <p class="apoio">
+              Área do João para conferir e avisar as equipes.
+            </p>
+          </div>
+
+          <div
+            class="acoes nao-imprimir"
+            style="margin-top:0"
+          >
+            <button
+              id="copiar-whatsapp"
+              class="sucesso"
+              type="button"
+            >
+              Copiar para WhatsApp
+            </button>
+
+            <button
+              id="imprimir"
+              class="primario"
+              type="button"
+            >
+              Imprimir
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="lista-comunicacao"
+          class="lista"
+        ></div>
+      </div>
+
+      <div class="card nao-imprimir">
+        <h2>Resumo para WhatsApp</h2>
+
+        <p class="apoio">
+          O texto considera somente as escalações aprovadas
+          e não canceladas.
+        </p>
+
+        <div
+          id="resumo-whatsapp"
+          class="resumo-texto"
+        ></div>
+      </div>
+    </section>
+  </main>
+    </div>
+  </div>
+
+  <script>
+    const estado = {
+      formacoes: [],
+    };
+
+        const $ = (seletor) =>
+      document.querySelector(seletor);
+
+    function escapar(valor) {
+      return String(valor ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function dataIso(data) {
+      const ano = data.getFullYear();
+
+      const mes = String(
+        data.getMonth() + 1
+      ).padStart(2, "0");
+
+      const dia = String(
+        data.getDate()
+      ).padStart(2, "0");
+
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function dataBr(data) {
+      return data
+        ? data.split("-").reverse().join("/")
+        : "Sem previsão";
+    }
+
+    function segundaSemanaAtual() {
+  const hoje = new Date();
+
+  const diaSemana =
+    hoje.getDay();
+
+  const dias =
+    diaSemana === 0
+      ? -6
+      : 1 - diaSemana;
+
+  hoje.setDate(
+    hoje.getDate() + dias
+  );
+
+  hoje.setHours(12, 0, 0, 0);
+
+  return hoje;
+}
+
+    function definirSemana(segunda) {
+      const sexta = new Date(segunda);
+
+      sexta.setDate(
+        segunda.getDate() + 4
+      );
+
+      $("#inicio").value =
+        dataIso(segunda);
+
+      $("#fim").value =
+        dataIso(sexta);
+    }
+
+    function alterarSemana(dias) {
+      const inicio = new Date(
+        `${$("#inicio").value}T12:00:00`
+      );
+
+      inicio.setDate(
+        inicio.getDate() + dias
+      );
+
+      definirSemana(inicio);
+
+      carregar();
+    }
+
+    function mensagem(
+      texto,
+      tipo = "sucesso"
+    ) {
+      const elemento = $("#mensagem");
+
+      elemento.textContent = texto;
+
+      elemento.className =
+        `mensagem ${
+          tipo === "erro"
+            ? "erro-msg"
+            : "sucesso-msg"
+        }`;
+
+      clearTimeout(mensagem.tempo);
+
+      mensagem.tempo = setTimeout(
+        () => elemento.className = "mensagem",
+        6000
+      );
+    }
+
+    async function api(
+      url,
+      opcoes = {}
+    ) {
+      const resposta = await fetch(
+        url,
+        opcoes
+      );
+
+      const dados = await resposta
+        .json()
+        .catch(() => ({}));
+
+      if (!resposta.ok) {
+        throw new Error(
+          dados.erro ||
+            "Não foi possível concluir a operação."
+        );
+      }
+
+      return dados;
+    }
+
+    function obrasDoItem(item) {
+      return item.obras?.length ? item.obras : [{
+        servico: item.servico || item.equipeNome, contratante: item.contratante,
+        localizacaoNome: item.localizacaoNome, localizacaoUrl: item.localizacaoUrl,
+        dataInicio: item.dataInicio, dataFimPrevista: item.dataFimPrevista,
+        observacoes: null,
+      }];
+    }
+
+    function detalhesObras(item) {
+      return `<div class="detalhe largo"><span>Obras planejadas</span><div>
+        ${obrasDoItem(item).map((obra, i) => `<p>
+          <strong>${i + 1}. ${escapar(obra.servico)}</strong> · ${escapar(obra.contratante || "Cliente não informado")}<br>
+          ${dataBr(obra.dataInicio)} a ${dataBr(obra.dataFimPrevista)}
+          ${obra.localizacaoUrl ? ` · <a class="mapa" href="${escapar(obra.localizacaoUrl)}" target="_blank" rel="noopener">${escapar(obra.localizacaoNome || "Abrir mapa")}</a>` : obra.localizacaoNome ? ` · ${escapar(obra.localizacaoNome)}` : ""}
+          ${obra.observacoes ? `<br><strong>Observações da obra:</strong> ${escapar(obra.observacoes)}` : ""}
+        </p>`).join("")}</div></div>`;
+    }
+
+    function linhasObras(item) {
+      return obrasDoItem(item).map((obra, i) => [
+        `Obra ${i + 1}: ${obra.servico}`,
+        `Cliente: ${obra.contratante || "Não informado"}`,
+        `Período: ${dataBr(obra.dataInicio)} a ${dataBr(obra.dataFimPrevista)}`,
+        obra.localizacaoNome ? `Local: ${obra.localizacaoNome}` : null,
+        obra.localizacaoUrl ? `Mapa: ${obra.localizacaoUrl}` : null,
+        obra.observacoes ? `Observações da obra: ${obra.observacoes}` : null,
+      ].filter(Boolean).join("\n")).join("\n\n");
+    }
+
+    function detalheFormacao(item) {
+      const placas =
+        item.veiculos
+          .map(
+            (veiculo) =>
+              veiculo.placa
+          )
+          .join(", ");
+
+      const pessoas =
+        item.integrantes
+          .map(
+            (pessoa) =>
+              pessoa.nome
+          )
+          .join(", ");
+
+      return `
+        <div class="detalhes">
+          ${detalhesObras(item)}
+          <div class="detalhe">
+            <span>Período</span>
+
+            <strong>
+              ${dataBr(item.dataInicio)}
+              a
+              ${dataBr(item.dataFimPrevista)}
+            </strong>
+          </div>
+
+          <div class="detalhe">
+            <span>Líder</span>
+            <strong>
+              ${escapar(item.liderNome)}
+            </strong>
+          </div>
+
+          <div class="detalhe">
+            <span>Veículos</span>
+            <strong>
+              ${escapar(placas || "-")}
+            </strong>
+          </div>
+
+          <div class="detalhe">
+            <span>Localização</span>
+
+            <strong>
+              ${
+                item.localizacaoUrl
+                  ? `
+                    <a
+                      class="mapa"
+                      href="${escapar(
+                        item.localizacaoUrl
+                      )}"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      ${escapar(
+                        item.localizacaoNome ||
+                          "Abrir mapa"
+                      )}
+                    </a>
+                  `
+                  : escapar(
+                    item.localizacaoNome ||
+                      "Não informada"
+                  )
+              }
+            </strong>
+          </div>
+
+          <div class="detalhe largo">
+            <span>Integrantes</span>
+
+            <strong>
+              ${escapar(pessoas || "-")}
+            </strong>
+          </div>
+        </div>
+
+        ${
+          item.observacoes
+            ? `
+              <p
+                class="apoio"
+                style="margin-top:13px"
+              >
+                <strong>Observações gerais:</strong>
+                ${escapar(item.observacoes)}
+              </p>
+            `
+            : ""
+        }
+      `;
+    }
+
+    function renderizarAprovacao() {
+      const itens =
+        estado.formacoes.filter(
+          (item) =>
+            [
+              "AGUARDANDO_APROVACAO",
+              "REJEITADA",
+            ].includes(
+              item.statusAprovacao
+            ) &&
+            item.situacaoExecucao !==
+              "CANCELADA"
+        );
+
+      $("#lista-aprovacao").innerHTML =
+        itens
+          .map((item) => {
+            const aguardando =
+              item.statusAprovacao ===
+              "AGUARDANDO_APROVACAO";
+
+            return `
+              <article
+                class="escala ${
+                  aguardando
+                    ? ""
+                    : "rejeitada"
+                }"
+              >
+                <div class="topo">
+                  <div>
+                    <h3>
+                      ${escapar(
+                        item.obras?.length > 1
+                          ? `Escalação #${item.id} · ${item.obras.length} obras`
+                          : item.servico || item.equipeNome
+                      )}
+                    </h3>
+
+                    ${item.obras?.length > 1 ? "" : `
+                    <p>
+                      ${escapar(
+                        item.contratante ||
+                          "Contratante não informado"
+                      )}
+                      ·
+                      ${escapar(item.equipeNome)}
+                    </p>
+                    `}
+                  </div>
+
+                  <span
+                    class="tag ${
+                      aguardando
+                        ? "tag-amarela"
+                        : "tag-vermelha"
+                    }"
+                  >
+                    ${
+                      aguardando
+                        ? "Aguardando análise"
+                        : "Ajustes solicitados"
+                    }
+                  </span>
+                </div>
+
+                ${detalheFormacao(item)}
+
+                ${
+                  item.motivoRejeicao
+                    ? `
+                      <p style="color:#991b1b">
+                        <strong>
+                          Sugestão do chefe:
+                        </strong>
+                        ${escapar(
+                          item.motivoRejeicao
+                        )}
+                      </p>
+                    `
+                    : ""
+                }
+
+                ${
+                  aguardando
+                    ? `
+                      <div class="acoes">
+                        <button
+                          class="pequeno sucesso"
+                          data-acao="aprovar"
+                          data-id="${item.id}"
+                        >
+                          Aprovar
+                        </button>
+
+                        <button
+                          class="pequeno perigo"
+                          data-acao="ajustes"
+                          data-id="${item.id}"
+                        >
+                          Solicitar ajustes
+                        </button>
+                      </div>
+                    `
+                    : ""
+                }
+              </article>
+            `;
+          })
+          .join("") ||
+        `<div class="vazio">
+          Nenhuma escalação aguardando análise nesta semana.
+        </div>`;
+    }
+
+    function aprovadasComunicacao() {
+      return estado.formacoes.filter(
+        (item) =>
+          item.statusAprovacao ===
+            "APROVADA" &&
+          item.situacaoExecucao !==
+            "CANCELADA"
+      );
+    }
+
+        function renderizarComunicacao() {
+      const itens = aprovadasComunicacao();
+
+      $("#lista-comunicacao").innerHTML = itens
+        .map(
+          (item) => `
+            <article class="escala aprovada">
+              <div class="topo">
+                <div>
+                  <h3>
+                    ${escapar(
+                      item.obras?.length > 1
+                        ? `Escalação #${item.id} · ${item.obras.length} obras`
+                        : item.servico || item.equipeNome
+                    )}
+                  </h3>
+
+                  ${item.obras?.length > 1 ? "" : `
+                  <p>
+                    ${escapar(
+                      item.contratante ||
+                        "Contratante não informado"
+                    )}
+                    ·
+                    ${escapar(
+                      item.equipeNome
+                    )}
+                  </p>
+                  `}
+                </div>
+
+                <span class="tag tag-verde">
+                  Aprovada
+                </span>
+              </div>
+                            ${detalheFormacao(item)}
+            </article>
+          `
+        )
+        .join("") ||
+        `
+          <div class="vazio">
+            Nenhuma escalação aprovada nesta semana.
+          </div>
+        `;
+
+      $("#resumo-whatsapp").textContent =
+        gerarResumo();
+    }
+
+    function gerarResumo() {
+      const itens =
+        aprovadasComunicacao();
+
+      const cabecalho =
+        `PROGRAMAÇÃO DAS EQUIPES\n` +
+        `Semana de ${dataBr(
+          $("#inicio").value
+        )} a ${dataBr(
+          $("#fim").value
+        )}`;
+
+      if (!itens.length) {
+        return (
+          `${cabecalho}\n\n` +
+          "Nenhuma escalação aprovada."
+        );
+      }
+
+      const blocos = itens.map((item) => {
+        const placas = item.veiculos
+          .map(
+            (veiculo) => veiculo.placa
+          )
+          .join(", ");
+
+        const pessoas = item.integrantes
+          .map(
+            (pessoa) => pessoa.nome
+          )
+          .join(", ");
+
+        return [
+          `Escalação #${item.id} — ${item.equipeNome}`,
+          `Líder: ${item.liderNome}`,
+          `Integrantes: ${pessoas}`,
+          `Veículos: ${placas}`,
+          linhasObras(item),
+
+          item.observacoes
+            ? `Observações gerais: ${item.observacoes}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join("\n");
+      });
+
+      return (
+        `${cabecalho}\n\n` +
+        blocos.join(
+          "\n\n--------------------\n\n"
+        )
+      );
+    }
+
+    function atualizarResumo(dados) {
+      $("#total").textContent =
+        dados.quantidade;
+
+      $("#aguardando").textContent =
+        dados.quantidadeAguardandoAprovacao;
+
+      $("#aprovadas").textContent =
+        dados.quantidadeAprovadas;
+
+      $("#rejeitadas").textContent =
+        dados.quantidadeRejeitadas;
+
+      $("#aprovar-todas").disabled =
+        dados.quantidadeAguardandoAprovacao === 0;
+    }
+
+    async function carregar() {
+      try {
+        const inicio = $("#inicio").value;
+        const fim = $("#fim").value;
+
+        const dados = await api(
+          `/api/formacoes/periodo/${inicio}/${fim}`
+        );
+
+        estado.formacoes = dados.formacoes.filter((item) => item.statusAprovacao !== "LIBERADA");
+        dados.quantidade = estado.formacoes.filter((item) => item.situacaoExecucao !== "CANCELADA").length;
+
+        atualizarResumo(dados);
+        renderizarAprovacao();
+        renderizarComunicacao();
+      } catch (erro) {
+        mensagem(
+          erro.message,
+          "erro"
+        );
+      }
+    }
+
+    async function copiarTexto() {
+      const texto = gerarResumo();
+
+      try {
+        await navigator.clipboard.writeText(
+          texto
+        );
+      } catch {
+        const area =
+          document.createElement(
+            "textarea"
+          );
+
+        area.value = texto;
+        document.body.appendChild(area);
+        area.select();
+
+        document.execCommand("copy");
+
+        area.remove();
+      }
+
+      mensagem(
+        "Resumo copiado. Agora é só colar no WhatsApp."
+      );
+    }
+
+    document
+      .querySelectorAll(".aba")
+      .forEach((aba) =>
+        aba.addEventListener(
+          "click",
+          () => {
+            document
+              .querySelectorAll(".aba")
+              .forEach((item) =>
+                item.classList.remove(
+                  "ativa"
+                )
+              );
+
+            document
+              .querySelectorAll(".painel")
+              .forEach((item) => {
+                item.hidden = true;
+              });
+
+            aba.classList.add("ativa");
+
+            $(
+              `#painel-${aba.dataset.painel}`
+            ).hidden = false;
+          }
+        )
+      );
+
+    $("#semana-anterior").addEventListener(
+      "click",
+      () => alterarSemana(-7)
+    );
+
+    $("#proxima-semana").addEventListener(
+      "click",
+      () => alterarSemana(7)
+    );
+
+    $("#inicio").addEventListener(
+      "change",
+      carregar
+    );
+
+    $("#fim").addEventListener(
+      "change",
+      carregar
+    );
+
+    $("#copiar-whatsapp").addEventListener(
+      "click",
+      copiarTexto
+    );
+
+    $("#imprimir").addEventListener(
+      "click",
+      () => window.print()
+    );
+
+    $("#lista-aprovacao").addEventListener(
+      "click",
+      async (evento) => {
+        const botao = evento.target.closest(
+          "[data-acao]"
+        );
+
+        if (!botao) {
+          return;
+        }
+
+        const id =
+          Number(botao.dataset.id);
+
+        try {
+          if (
+            botao.dataset.acao ===
+            "aprovar"
+          ) {
+            await api(
+              `/api/formacoes/${id}/aprovar`,
+              {
+                method: "POST",
+              }
+            );
+
+            mensagem(
+              "Escalação aprovada com sucesso."
+            );
+          }
+
+          if (
+            botao.dataset.acao ===
+            "ajustes"
+          ) {
+            const motivo = window.prompt(
+              "Descreva o que precisa ser alterado:"
+            );
+
+            if (!motivo) {
+              return;
+            }
+
+            await api(
+              `/api/formacoes/${id}/rejeitar`,
+              {
+                method: "POST",
+
+                headers: {
+                  "Content-Type":
+                    "application/json",
+                },
+
+                body: JSON.stringify({
+                  motivo,
+                }),
+              }
+            );
+
+            mensagem(
+              "Solicitação de ajustes registrada."
+            );
+          }
+
+          await carregar();
+        } catch (erro) {
+          mensagem(
+            erro.message,
+            "erro"
+          );
+        }
+      }
+    );
+
+    $("#aprovar-todas").addEventListener(
+      "click",
+      async () => {
+        const ids = estado.formacoes
+          .filter(
+            (item) =>
+              item.statusAprovacao ===
+                "AGUARDANDO_APROVACAO" &&
+              item.situacaoExecucao !==
+                "CANCELADA"
+          )
+          .map((item) => item.id);
+
+        if (
+          !ids.length ||
+          !window.confirm(
+            `Aprovar as ${ids.length} escalações pendentes desta semana?`
+          )
+        ) {
+          return;
+        }
+
+        const botao =
+          $("#aprovar-todas");
+
+        botao.disabled = true;
+
+        try {
+          await api(
+            "/api/formacoes/aprovar-lote",
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
+
+              body: JSON.stringify({
+                formacoesIds: ids,
+              }),
+            }
+          );
+
+          mensagem(
+            "Programação da semana aprovada com sucesso."
+          );
+
+          await carregar();
+        } catch (erro) {
+          mensagem(
+            erro.message,
+            "erro"
+          );
+
+          botao.disabled = false;
+        }
+      }
+    );
+
+    definirSemana(
+    segundaSemanaAtual()    
+  );
+
+    carregar();
+  </script>
+
+  <script src="/assets/lj-core.js"></script>
+</body>
+</html>
